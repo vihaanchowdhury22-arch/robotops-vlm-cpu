@@ -20,11 +20,13 @@ jobs:
       - name: Run benchmark
         env:
           TORCH_THREADS: "4"
+          VIS_BF16: "1"
+          GRAD_CKPT: "1"
         run: |
           mkdir -p out
           { echo "== CPU =="; lscpu | grep -E 'Model name|^CPU\(s\)|Flags' | cut -c1-160; echo "== MEM =="; free -h; echo "== DISK =="; df -h .; } > out/bench.txt
-          python bench_cpu.py >> out/bench.txt 2>&1 || echo "BENCH_FAILED" >> out/bench.txt
-          cat out/bench.txt
+          set -o pipefail
+          python -u bench_cpu.py 2>&1 | tee -a out/bench.txt
       - name: Commit result
         if: always()
         run: |
