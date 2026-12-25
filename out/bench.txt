@@ -1,23 +1,30 @@
 == CPU ==
 CPU(s):                                  4
-Model name:                              AMD EPYC 9V74 80-Core Processor
-Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext 
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
+CPU(s) scaling MHz:                      135%
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe
 == MEM ==
                total        used        free      shared  buff/cache   available
-Mem:            15Gi       1.4Gi        11Gi        42Mi       3.5Gi        14Gi
+Mem:            15Gi       1.3Gi        11Gi        43Mi       3.5Gi        14Gi
 Swap:          3.0Gi          0B       3.0Gi
 == DISK ==
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/root       145G   61G   85G  42% /
-torch 2.16.0+cpu | threads 4 | cap AVX512 | avx512_bf16 True
+torch 2.16.0+cpu | threads 4 | cap AVX512 | avx512_bf16 False | dtype torch.bfloat16
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:41<00:41, 41.92s/it]Fetching 2 files: 100%|██████████| 2/2 [00:44<00:00, 18.93s/it]Fetching 2 files: 100%|██████████| 2/2 [00:44<00:00, 22.38s/it]
-Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:   0%|          | 1/824 [00:00<03:04,  4.45it/s]Loading weights:   9%|▉         | 78/824 [00:00<00:02, 301.76it/s]Loading weights:  15%|█▌        | 124/824 [00:00<00:02, 244.68it/s]Loading weights:  19%|█▉        | 158/824 [00:00<00:02, 252.29it/s]Loading weights:  23%|██▎       | 190/824 [00:00<00:02, 237.48it/s]Loading weights:  26%|██▋       | 218/824 [00:01<00:05, 119.46it/s]Loading weights:  29%|██▉       | 238/824 [00:01<00:07, 75.00it/s] Loading weights:  31%|███       | 253/824 [00:02<00:09, 62.07it/s]Loading weights:  32%|███▏      | 264/824 [00:02<00:11, 50.80it/s]Loading weights:  33%|███▎      | 273/824 [00:03<00:13, 40.93it/s]Loading weights:  34%|███▍      | 280/824 [00:03<00:14, 36.95it/s]Loading weights:  35%|███▌      | 291/824 [00:03<00:15, 33.71it/s]Loading weights:  37%|███▋      | 303/824 [00:04<00:16, 32.14it/s]Loading weights:  37%|███▋      | 307/824 [00:05<00:27, 18.66it/s]Loading weights:  38%|███▊      | 315/824 [00:07<01:01,  8.27it/s]Loading weights:  39%|███▊      | 318/824 [00:10<01:55,  4.37it/s]Loading weights:  39%|███▉      | 320/824 [00:11<01:50,  4.57it/s]Loading weights:  41%|████      | 339/824 [00:14<01:31,  5.33it/s]Loading weights:  41%|████▏     | 341/824 [00:14<01:32,  5.24it/s]Loading weights:  42%|████▏     | 342/824 [00:14<01:30,  5.31it/s]Loading weights:  42%|████▏     | 343/824 [00:14<01:27,  5.49it/s]Loading weights:  43%|████▎     | 351/824 [00:16<01:28,  5.37it/s]Loading weights:  43%|████▎     | 352/824 [00:16<01:32,  5.13it/s]Loading weights:  43%|████▎     | 353/824 [00:17<01:35,  4.91it/s]Loading weights:  43%|████▎     | 354/824 [00:17<01:53,  4.15it/s]Loading weights:  44%|████▍     | 363/824 [00:19<01:48,  4.24it/s]Loading weights:  44%|████▍     | 364/824 [00:20<02:15,  3.39it/s]Loading weights:  44%|████▍     | 365/824 [00:20<02:16,  3.36it/s]Loading weights:  45%|████▍     | 367/824 [00:21<01:57,  3.89it/s]Loading weights:  45%|████▍     | 368/824 [00:21<01:52,  4.05it/s]Loading weights:  45%|████▍     | 369/824 [00:21<02:05,  3.62it/s]Loading weights:  45%|████▍     | 370/824 [00:21<01:51,  4.06it/s]Loading weights:  46%|████▌     | 375/824 [00:23<01:44,  4.31it/s]Loading weights:  46%|████▌     | 376/824 [00:23<01:43,  4.31it/s]Loading weights:  46%|████▌     | 377/824 [00:23<01:39,  4.51it/s]Loading weights:  46%|████▌     | 378/824 [00:25<03:47,  1.96it/s]Loading weights:  47%|████▋     | 387/824 [00:25<01:14,  5.85it/s]Loading weights:  48%|████▊     | 399/824 [00:25<00:37, 11.41it/s]Loading weights:  49%|████▉     | 407/824 [00:25<00:25, 16.39it/s]Loading weights:  50%|████▉     | 411/824 [00:26<00:23, 17.59it/s]Loading weights:  51%|█████▏    | 423/824 [00:26<00:17, 23.14it/s]Loading weights:  52%|█████▏    | 427/824 [00:26<00:15, 25.02it/s]Loading weights:  53%|█████▎    | 438/824 [00:26<00:10, 36.50it/s]Loading weights:  54%|█████▍    | 449/824 [00:26<00:07, 48.44it/s]Loading weights:  58%|█████▊    | 474/824 [00:26<00:04, 86.46it/s]Loading weights:  59%|█████▉    | 490/824 [00:26<00:03, 99.96it/s]Loading weights:  62%|██████▏   | 510/824 [00:27<00:02, 105.89it/s]Loading weights:  63%|██████▎   | 523/824 [00:27<00:02, 101.85it/s]Loading weights:  66%|██████▌   | 545/824 [00:27<00:02, 121.93it/s]Loading weights:  68%|██████▊   | 559/824 [00:27<00:02, 124.37it/s]Loading weights:  70%|██████▉   | 573/824 [00:27<00:02, 124.92it/s]Loading weights:  71%|███████   | 587/824 [00:27<00:02, 112.57it/s]Loading weights:  73%|███████▎  | 599/824 [00:27<00:02, 91.54it/s] Loading weights:  75%|███████▌  | 618/824 [00:28<00:01, 108.36it/s]Loading weights:  77%|███████▋  | 636/824 [00:28<00:01, 121.15it/s]Loading weights:  79%|███████▉  | 650/824 [00:28<00:01, 120.83it/s]Loading weights:  81%|████████  | 666/824 [00:28<00:01, 123.69it/s]Loading weights:  83%|████████▎ | 685/824 [00:28<00:01, 137.70it/s]Loading weights:  85%|████████▍ | 700/824 [00:28<00:00, 126.08it/s]Loading weights:  87%|████████▋ | 714/824 [00:28<00:00, 124.55it/s]Loading weights:  88%|████████▊ | 727/824 [00:28<00:00, 119.55it/s]Loading weights:  90%|████████▉ | 740/824 [00:28<00:00, 117.06it/s]Loading weights:  91%|█████████▏| 752/824 [00:29<00:00, 91.24it/s] Loading weights:  92%|█████████▏| 762/824 [00:29<00:00, 72.71it/s]Loading weights:  94%|█████████▍| 776/824 [00:29<00:00, 72.24it/s]Loading weights:  97%|█████████▋| 798/824 [00:29<00:00, 99.14it/s]Loading weights:  98%|█████████▊| 810/824 [00:29<00:00, 94.64it/s]Loading weights: 100%|█████████▉| 821/824 [00:30<00:00, 69.17it/s]Loading weights: 100%|██████████| 824/824 [00:30<00:00, 27.33it/s]
-load sec 83.7 | rss GB 12.81 | maxrss GB 15.36
-Traceback (most recent call last):
-  File "/home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu/bench_cpu.py", line 29, in <module>
-    model.visual.to(torch.bfloat16)
-    ^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1977, in __getattr__
-    raise AttributeError(
-AttributeError: 'Qwen2_5_VLForConditionalGeneration' object has no attribute 'visual'
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:41<00:41, 41.61s/it]Fetching 2 files: 100%|██████████| 2/2 [00:47<00:00, 20.48s/it]Fetching 2 files: 100%|██████████| 2/2 [00:47<00:00, 23.65s/it]
+Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:  72%|███████▏  | 592/824 [00:00<00:00, 5889.00it/s]Loading weights: 100%|██████████| 824/824 [00:00<00:00, 5646.99it/s]
+load sec 49.3 | rss GB 1.81 | maxrss GB 2.39
+after lora | rss GB 1.88 | maxrss GB 2.39 | grad_ckpt False
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+  warnings.warn(
+input_ids (1, 277) | pixel_values (396, 1176)
+/home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu/bench_cpu.py:57: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  return float(out.loss)
+warmup step sec 79.72 loss 1.122 | rss GB 12.05
+train step sec 79.52 loss 1.122 | rss GB 12.08 | maxrss GB 12.72
+train step sec 79.91 loss 1.122 | rss GB 12.06 | maxrss GB 12.72
+MEAN_TRAIN_STEP_SEC 79.71
+GEN_SEC 40.6 | raw '{"obstacle_ahead": false, "target_visible": false, "action' | rss GB 12.06
+DONE
