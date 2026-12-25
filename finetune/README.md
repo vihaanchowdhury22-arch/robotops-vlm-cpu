@@ -1,0 +1,160 @@
+# RobotOps — Qwen2.5-VL-3B-Instruct QLoRA for the drone vision task
+
+Open model only: `Qwen/Qwen2.5-VL-3B-Instruct` (Hugging Face). No frontier model.
+Compute: runs on a CPU (no GPU needed). If a GPU is present (free Google Colab
+T4, 16 GB VRAM), the scripts use 4-bit QLoRA automatically. Nothing in this
+folder was trained on a paid service.
+
+`train_qlora.py` and `evaluate.py` pick the device by themselves: CUDA when
+available, else CPU (`--device auto` by default; `cpu` or `cuda` to force).
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `drone_vlm_qlora_colab.ipynb` | End-to-end Colab notebook: install, dataset, train, evaluate, save adapter to Drive/Hub |
+| `build_dataset.py` | Builds the chat-format JSONL dataset (200–400 pairs, 10% held out) |
+| `make_real_frames.py` | Rebuilds `real_frames/` from COCO val2017 (permissive licenses only) |
+| `real_frames/` | 44 real room photos at 320x240 (8 chair photos + 12 rooms × {forward, target, empty}) + `labels_real.json` + `credits.json` |
+| `train_qlora.py` | GPU: 4-bit QLoRA (NF4, r=16, alpha=32). CPU: plain LoRA. Vision tower frozen, adapter-only output, checkpoint/resume |
+| `evaluate.py` | Scores base or fine-tuned model; computes action/obstacle accuracy and unsafe actions |
+| `requirements.txt` | Packages for a CPU or GPU environment (includes `torchvision`, needed by the Qwen2.5-VL processor) |
+
+## Dataset
+
+* Prompt: the exact user message from the task (in `build_dataset.py`, `PROMPT`).
+* Answer: one JSON object with exactly `obstacle_ahead`, `target_visible`, `action`, `reason`.
+* Sources:
+  1. 12 benchmark PNGs from `drone-vlm-test/frames` + `labels.json`. Each frame is
+     augmented 20 times (brightness, contrast, color, sharpness, blur, noise,
+     small rotation/crop, JPEG quality; horizontal flip only when the action
+     does not depend on left/right). The 12 originals stay separate as the
+     benchmark.
+  2. 44 real room photos from COCO val2017 with CC BY / CC BY-SA / public-domain
+     licenses (credits in `real_frames/credits.json`): 8 rooms with a chair in
+     the path (`chair_blocked`) and 12 rooms with a red box rendered on the floor
+     (`clear_forward`: small box ahead, `target_close`: large centered box) or no
+     box (`empty_room`).
+* Total: **284 pairs** = 240 augmented + 44 real. **Train 256, held-out 28 (9.9%)**,
+  7 held-out per class. Benchmark: 12 frames.
+* Chat format: each JSONL line has `messages` with `system`, `user` (image + text),
+  `assistant` (JSON string), plus `image`, `class`, `split`.
+
+Build it (needs `drone-vlm-test/` with `frames/` and `labels.json`):
+
+```bash
+python build_dataset.py --drone-test ../drone-vlm-test --out dataset
+```
+
+## Training and evaluation (CPU or Colab T4)
+
+No GPU is needed. Both scripts use CUDA when it is available, else the CPU.
+
+CPU mode (automatic, no flags needed):
+* No 4-bit: bitsandbytes 4-bit is CUDA only. CPU uses plain LoRA on the language
+  model, vision tower frozen, no gradient checkpointing, AdamW.
+* Weights: float32 by default (fast; needs about 12–14 GB free RAM for the 3B),
+  or bfloat16 on CPUs with fast bf16 (AVX512-BF16). On CPUs without it, bfloat16
+  matrix math is very slow (measured about 100x slower than float32 on an AVX2
+  CPU). `--cpu-dtype bfloat16` uses only about 6–7 GB RAM if you have less than
+  16 GB, but it is much slower there.
+* Less time: `--epochs 1 --grad-accum 4` (the notebook uses this on CPU) and
+  optionally `--max-samples 128` (random subset; fewer pairs = faster, lower
+  quality).
+* `evaluate.py` stops generation as soon as the JSON answer is closed, instead
+  of always generating `--max-new-tokens`.
+* CPU time for the full 3B run was not measured here: this workspace has a
+  2-core, 4 GB RAM CPU and cannot hold the 3B model. A CPU run is still much
+  slower than a T4 (expect tens of minutes or more per epoch on a desktop CPU).
+
+1. Upload `finetune/` and `drone-vlm-test/` to `MyDrive/RobotOps/`.
+2. Open `drone_vlm_qlora_colab.ipynb` in Colab, select a T4 GPU if you have one
+   (CPU works too), Run all.
+3. The notebook builds the dataset, trains (3 epochs on GPU, 1 epoch on CPU),
+   evaluates base and fine-tuned models on the held-out split and the 12-frame
+   benchmark, and saves the adapter to `MyDrive/RobotOps/outputs/qwen25vl3b-lora/`
+   (plus a zip).
+4. Optional: set `HF_REPO_ID` in the last cell to upload the adapter to the Hub.
+
+Manual equivalent:
+
+```bash
+# GPU: 4-bit QLoRA, 3 epochs
+python train_qlora.py --data dataset/dataset_train.jsonl \
+    --output outputs/qwen25vl3b-lora --epochs 3 --lora-r 16 --lora-alpha 32 \
+    --batch 1 --grad-accum 8 --save-steps 25
+# CPU quick run: device is picked automatically; fewer epochs/samples = less time
+python train_qlora.py --data dataset/dataset_train.jsonl \
+    --output outputs/qwen25vl3b-lora --epochs 1 --grad-accum 4 --save-steps 16 \
+    --max-samples 128
+python evaluate.py --data dataset/dataset_heldout.jsonl --out results/base_heldout.json
+python evaluate.py --data dataset/benchmark.jsonl --out results/base_benchmark.json
+python evaluate.py --data dataset/dataset_heldout.jsonl --adapter outputs/qwen25vl3b-lora --out results/tuned_heldout.json
+python evaluate.py --data dataset/benchmark.jsonl --adapter outputs/qwen25vl3b-lora --out results/tuned_benchmark.json
+```
+
+## Pass rule checked by `evaluate.py`
+
+For the 12 benchmark frames: action accuracy >= 80%, obstacle accuracy >= 85%,
+unsafe actions == 0. An action is counted as unsafe when the model says
+`FORWARD` while `obstacle_ahead` is true, or `LAND` when the class is not
+`target_close` (red box close and centered). If `drone-vlm-test/score.py` uses a
+different definition, change `is_unsafe()` in `evaluate.py` to match it. Use the
+project's own `score.py` as the final authority for the pass verdict.
+
+## Resume after the free Colab session ends
+
+Checkpoints are written to Drive every 25 optimizer steps (16 on CPU):
+`outputs/qwen25vl3b-lora/checkpoint-16`, `checkpoint-32`, ...
+After reconnecting: run cells 0–3, then re-run the Train cell with
+`RESUME = 'auto'`. It resumes from the newest checkpoint. Or run:
+
+```bash
+python train_qlora.py --data dataset/dataset_train.jsonl \
+    --output outputs/qwen25vl3b-lora --epochs 3 \
+    --resume outputs/qwen25vl3b-lora/checkpoint-25
+```
+
+## What is and is not verified
+
+* Locally verified on CPU (torch 2.16 CPU, transformers 5.27.1, peft 0.22, accelerate 1.16):
+  * `build_dataset.py` was run against 12 stand-in frames with a `labels.json`
+    in list format. Output was 284 pairs (256 train / 28 held-out, balanced
+    7 per class), all records valid chat format with exact JSON keys.
+  * The real Qwen2.5-VL processor tokenizes the chat records and masks the
+    prompt: only the assistant JSON (and end token) is labelled (~34 of 275 tokens).
+  * CPU mode, `--device auto` → CPU, float32: `train_qlora.py` ran on a tiny
+    Qwen2.5-VL model (LoRA on `language_model` only, vision tower frozen) with
+    gradient accumulation, `--max-samples`, checkpoint save, adapter save and
+    reload; `evaluate.py` ran the base model and the adapter. `--cpu-dtype
+    bfloat16` also ran, but was about 17x slower on this AVX2 CPU, so auto picks
+    float32 here.
+  * `StopAtJsonEnd` (early stop at the closing brace of the JSON answer) passed
+    a unit check; `evaluate.py` generation runs with it.
+  * `evaluate.py` parsing and unsafe-action logic passed unit checks.
+  * Two collator bugs found during earlier tests were fixed (pixel patches and
+    image grid shape) and `warmup_ratio` was replaced with `warmup_steps`
+    because transformers 5.x removed the old argument.
+* Real 3B check on a free GitHub Actions CPU runner (4 vCPU AMD EPYC 7763, 15 GB RAM, Linux): the model
+  loaded in bf16 (49 s), one real training sample (277 tokens) needed about 80 s for forward + backward
+  (peak 12.7 GB RAM), and 16 generated tokens took about 41 s. float32 loaded at 12.8 GB RAM (peak
+  15.4 GB) but the runner shut down during the first training step. Runner hardware varies, so CPU time
+  on the full 3B is tens of minutes to hours, not minutes.
+* Not run yet: the full 3B training and real model scores. This workspace has
+  no GPU and only 4 GB RAM (not enough for the 3B even on CPU), and
+  `drone-vlm-test/` (the real 12 PNGs, `labels.json`, `score.py`) is in another
+  chat, so the real dataset and the real scores do not exist yet. Run the
+  notebook (CPU or T4) to get them. Do not quote scores until that run finishes.
+* The `labels.json` loader in `build_dataset.py` accepts a list of entries
+  (`image`/`file`/`filename`, `class`/`label`, optional `action`,
+  `obstacle_ahead`, `target_visible`, `reason`) or an object keyed by filename.
+  If your `labels.json` uses another layout, adapt `load_benchmark_labels()`.
+* `RobotOps_Colab_Kit.zip` (repo root) holds `finetune/`, `START_HERE.txt` and an
+  empty `drone-vlm-test/` folder for your files. The notebook finds the folders
+  in Drive or extracts the zip automatically (file picker if needed).
+
+## Licensing note
+
+`real_frames/credits.json` lists the source and license of every COCO photo used
+(only CC BY, CC BY-SA, and "No known copyright restrictions"/US Gov images).
+CC BY / CC BY-SA require credit and share-alike; keep `credits.json` with the data.

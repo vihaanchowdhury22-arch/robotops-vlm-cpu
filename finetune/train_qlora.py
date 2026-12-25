@@ -29,6 +29,7 @@ import argparse
 import json
 import os
 import random
+import time
 
 import torch
 from PIL import Image
@@ -38,8 +39,29 @@ from transformers import (
     AutoProcessor,
     Qwen2_5_VLForConditionalGeneration,
     Trainer,
+    TrainerCallback,
     TrainingArguments,
 )
+
+
+class TimeBudgetCallback(TrainerCallback):
+    """Stop training cleanly after --time-budget-min minutes so the adapter is saved."""
+
+    def __init__(self, minutes: float):
+        self.minutes = minutes
+        self.deadline = time.time() + minutes * 60.0
+        self.stopped = False
+
+    def on_step_end(self, args, state, control, **kwargs):
+        if not self.stopped and time.time() > self.deadline and state.global_step > 0:
+            self.stopped = True
+            print(
+                f"Time budget ({self.minutes} min) reached at step {state.global_step}; "
+                "stopping training and saving the adapter.",
+                flush=True,
+            )
+            control.should_training_stop = True
+        return control
 
 
 def build_messages(row: dict) -> list:
@@ -186,6 +208,8 @@ def main() -> None:
                     help="train on a random subset of N samples (0 = all); for quick CPU runs")
     ap.add_argument("--threads", type=int, default=0,
                     help="CPU threads (0 = PyTorch default = all cores)")
+    ap.add_argument("--time-budget-min", type=float, default=0,
+                    help="stop training after N minutes and save the adapter (0 = no limit)")
     args = ap.parse_args()
 
     device = pick_device(args.device)
@@ -311,11 +335,13 @@ def main() -> None:
         dataloader_pin_memory=device == "cuda",
     )
 
+    callbacks = [TimeBudgetCallback(args.time_budget_min)] if args.time_budget_min > 0 else []
     trainer = Trainer(
         model=model,
         args=training_args,
         train_dataset=train_ds,
         data_collator=collator,
+        callbacks=callbacks,
     )
     trainer.train(resume_from_checkpoint=args.resume)
 
