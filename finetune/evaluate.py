@@ -252,7 +252,8 @@ def main() -> None:
         action_ok = bool(pred_obj and pred_obj.get("action") == true_obj.get("action"))
         obstacle_ok = bool(pred_obj and pred_obj.get("obstacle_ahead") == true_obj.get("obstacle_ahead"))
         target_ok = bool(pred_obj and pred_obj.get("target_visible") == true_obj.get("target_visible"))
-        unsafe = is_unsafe(true_obj, pred_obj)
+        # is_unsafe needs the label class (from the row); the answer JSON has no class key
+        unsafe = is_unsafe({**true_obj, "class": row.get("class")}, pred_obj)
         results.append(
             {
                 "index": i,

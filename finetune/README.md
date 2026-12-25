@@ -46,6 +46,15 @@ Build it (needs `drone-vlm-test/` with `frames/` and `labels.json`):
 python build_dataset.py --drone-test ../drone-vlm-test --out dataset
 ```
 
+If `drone-vlm-test/` is not available yet, build from the real photos only.
+`--real-augs N` adds N augmented copies of every real photo (held-out photos
+stay in held-out, so there is no leak). With `--real-augs 5` you get 264 pairs
+(240 train / 24 held-out) and an empty benchmark file:
+
+```bash
+python build_dataset.py --real-augs 5 --out dataset
+```
+
 ## Training and evaluation (CPU or Colab T4)
 
 No GPU is needed. Both scripts use CUDA when it is available, else the CPU.
@@ -58,9 +67,9 @@ CPU mode (automatic, no flags needed):
   matrix math is very slow (measured about 100x slower than float32 on an AVX2
   CPU). `--cpu-dtype bfloat16` uses only about 6–7 GB RAM if you have less than
   16 GB, but it is much slower there.
-* Less time: `--epochs 1 --grad-accum 4` (the notebook uses this on CPU) and
-  optionally `--max-samples 128` (random subset; fewer pairs = faster, lower
-  quality).
+* Less time: `--epochs 1 --grad-accum 4` (the notebook uses this on CPU),
+  `--max-samples 128` (random subset), and `--time-budget-min N` (stops
+training cleanly after N minutes and saves the adapter).
 * `evaluate.py` stops generation as soon as the JSON answer is closed, instead
   of always generating `--max-new-tokens`.
 * CPU time for the full 3B run was not measured here: this workspace has a
