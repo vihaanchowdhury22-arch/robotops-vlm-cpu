@@ -1,0 +1,59 @@
+name: cpu-train
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: |
+          python -m pip install -q --upgrade pip
+          python -m pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q "transformers>=4.49.0" "peft>=0.14.0" "accelerate>=1.0.0" "qwen-vl-utils>=0.0.8" pillow
+      - name: Environment info
+        run: |
+          mkdir -p results logs
+          { echo "== CPU =="; lscpu | grep -E 'Model name|^CPU\(s\)|Flags' | cut -c1-160; echo "== MEM =="; free -h; echo "== DISK =="; df -h .; python -c "import torch; print('torch', torch.__version__); print('avx512_bf16', torch.cpu._is_avx512_bf16_supported())"; } | tee logs/env.txt
+      - name: Build dataset
+        run: |
+          # Real room photos only (drone-vlm-test frames are not in the repo yet).
+          python -u finetune/build_dataset.py --real-augs 5 --out dataset 2>&1 | tee logs/build.txt
+      - name: Train LoRA
+        env:
+          TORCH_THREADS: "4"
+        run: |
+          set -o pipefail
+          python -u finetune/train_qlora.py \
+            --data dataset/dataset_train.jsonl \
+            --output outputs/qwen25vl3b-lora \
+            --epochs 1 --batch 1 --grad-accum 4 --lr 2e-4 \
+            --lora-r 16 --lora-alpha 32 \
+            --save-steps 8 --logging-steps 1 \
+            --device cpu --cpu-dtype auto --grad-checkpoint on --threads 4 \
+            --time-budget-min 100 2>&1 | tee logs/train.txt
+      - name: Evaluate base and tuned on held-out split
+        env:
+          TORCH_THREADS: "4"
+        run: |
+          set -o pipefail
+          python -u finetune/evaluate.py --data dataset/dataset_heldout.jsonl --limit 12 \
+            --device cpu --dtype auto --threads 4 --out results/base_heldout.json 2>&1 | tee logs/eval_base.txt
+          python -u finetune/evaluate.py --data dataset/dataset_heldout.jsonl --limit 12 \
+            --adapter outputs/qwen25vl3b-lora \
+            --device cpu --dtype auto --threads 4 --out results/tuned_heldout.json 2>&1 | tee logs/eval_tuned.txt
+      - name: Commit results and adapter
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf outputs/qwen25vl3b-lora/checkpoint-*
+          git add -f results logs outputs dataset/stats.json 2>/dev/null || true
+          git commit -m "cpu train results [skip ci]" || true
+          git push || true
