@@ -1,0 +1,39 @@
+== CPU ==
+CPU(s):                                  4
+Model name:                              AMD EPYC 7763 64-Core Processor
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext 
+== MEM ==
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.3Gi        11Gi        42Mi       3.5Gi        14Gi
+Swap:          3.0Gi          0B       3.0Gi
+== DISK ==
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   61G   85G  42% /
+torch 2.16.0+cpu | threads 2 | cap AVX2 | avx512_bf16 False
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Traceback (most recent call last):
+  File "/home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu/bench_cpu.py", line 17, in <module>
+    proc = AutoProcessor.from_pretrained(MODEL, min_pixels=4 * 28 * 28, max_pixels=512 * 28 * 28)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/auto/processing_auto.py", line 354, in from_pretrained
+    return processor_class.from_pretrained(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/processing_utils.py", line 1974, in from_pretrained
+    processor_dict, kwargs = cls._resolve_subprocessors(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/processing_utils.py", line 2119, in _resolve_subprocessors
+    sub_processor = auto_processor_class.from_pretrained(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/auto/video_processing_auto.py", line 483, in from_pretrained
+    return video_processor_class.from_dict(config_dict, *inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/utils/import_utils.py", line 2560, in __getattribute__
+    requires_backends(cls, cls._backends)
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/utils/import_utils.py", line 2546, in requires_backends
+    raise ImportError("".join(failed))
+ImportError: 
+Qwen2VLVideoProcessor requires the Torchvision library but it was not found in your environment. Check out the instructions on the
+installation page: https://pytorch.org/get-started/locally/ and follow the ones that match your environment.
+Please note that you may need to restart your runtime after installation.
+
+BENCH_FAILED
