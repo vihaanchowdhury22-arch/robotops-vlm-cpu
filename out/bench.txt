@@ -1,8 +1,7 @@
 == CPU ==
 CPU(s):                                  4
-Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
-CPU(s) scaling MHz:                      135%
-Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe
+Model name:                              AMD EPYC 7763 64-Core Processor
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext 
 == MEM ==
                total        used        free      shared  buff/cache   available
 Mem:            15Gi       1.3Gi        11Gi        43Mi       3.5Gi        14Gi
@@ -10,21 +9,12 @@ Swap:          3.0Gi          0B       3.0Gi
 == DISK ==
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/root       145G   61G   85G  42% /
-torch 2.16.0+cpu | threads 4 | cap AVX512 | avx512_bf16 False | dtype torch.bfloat16
+torch 2.16.0+cpu | threads 4 | cap AVX2 | avx512_bf16 False | dtype torch.bfloat16
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:41<00:41, 41.61s/it]Fetching 2 files: 100%|██████████| 2/2 [00:47<00:00, 20.48s/it]Fetching 2 files: 100%|██████████| 2/2 [00:47<00:00, 23.65s/it]
-Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:  72%|███████▏  | 592/824 [00:00<00:00, 5889.00it/s]Loading weights: 100%|██████████| 824/824 [00:00<00:00, 5646.99it/s]
-load sec 49.3 | rss GB 1.81 | maxrss GB 2.39
-after lora | rss GB 1.88 | maxrss GB 2.39 | grad_ckpt False
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:18<00:18, 18.87s/it]Fetching 2 files: 100%|██████████| 2/2 [00:20<00:00,  8.92s/it]Fetching 2 files: 100%|██████████| 2/2 [00:20<00:00, 10.42s/it]
+Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:  58%|█████▊    | 475/824 [00:00<00:00, 4749.64it/s]Loading weights: 100%|██████████| 824/824 [00:00<00:00, 6898.42it/s]
+load sec 22.6 | rss GB 1.72 | maxrss GB 2.35
+after lora | rss GB 1.83 | maxrss GB 2.35 | grad_ckpt False
 /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
   warnings.warn(
 input_ids (1, 277) | pixel_values (396, 1176)
-/home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu/bench_cpu.py:57: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
-Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
-  return float(out.loss)
-warmup step sec 79.72 loss 1.122 | rss GB 12.05
-train step sec 79.52 loss 1.122 | rss GB 12.08 | maxrss GB 12.72
-train step sec 79.91 loss 1.122 | rss GB 12.06 | maxrss GB 12.72
-MEAN_TRAIN_STEP_SEC 79.71
-GEN_SEC 40.6 | raw '{"obstacle_ahead": false, "target_visible": false, "action' | rss GB 12.06
-DONE
