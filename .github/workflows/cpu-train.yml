@@ -58,12 +58,7 @@ jobs:
           if [ -f outputs/qwen25vl3b-lora/adapter_model.safetensors ]; then
             split -b 80m -d outputs/qwen25vl3b-lora/adapter_model.safetensors outputs/qwen25vl3b-lora/adapter_model.safetensors.part-
             rm outputs/qwen25vl3b-lora/adapter_model.safetensors
-            cat > outputs/qwen25vl3b-lora/HOW_TO_LOAD.txt <<'EOF'
-The LoRA weights are split into parts (GitHub rejects files over 100 MB).
-Rejoin them first, then load the adapter folder with peft:
-  cat adapter_model.safetensors.part-* > adapter_model.safetensors
-  python finetune/evaluate.py --data dataset/dataset_heldout.jsonl --adapter outputs/qwen25vl3b-lora --out results/tuned_heldout.json
-EOF
+            printf '%s\n' "The LoRA weights are split into parts (GitHub rejects files over 100 MB)." "Rejoin them first, then load the adapter folder with peft:" "  cat adapter_model.safetensors.part-* > adapter_model.safetensors" "  python finetune/evaluate.py --data dataset/dataset_heldout.jsonl --adapter outputs/qwen25vl3b-lora --out results/tuned_heldout.json" > outputs/qwen25vl3b-lora/HOW_TO_LOAD.txt
           fi
           git add -f results logs outputs dataset/stats.json
           git commit -m "cpu train results [skip ci]"
