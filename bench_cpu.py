@@ -1,5 +1,5 @@
 """CPU speed check for Qwen2.5-VL-3B LoRA on a GitHub Actions runner."""
-import json, os, resource, sys, time
+import gc, json, os, resource, sys, time
 import torch
 from PIL import Image
 from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
@@ -19,7 +19,16 @@ t = time.time()
 proc = AutoProcessor.from_pretrained(MODEL, min_pixels=4 * 28 * 28, max_pixels=512 * 28 * 28)
 model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
     MODEL, torch_dtype=torch.float32, attn_implementation="sdpa")
-print("load sec", round(time.time() - t, 1), "| maxrss GB", round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 2), flush=True)
+gc.collect()
+def rss_gb():
+    for l in open("/proc/self/status"):
+        if l.startswith("VmRSS:"):
+            return round(int(l.split()[1]) / 1e6, 2)
+print("load sec", round(time.time() - t, 1), "| rss GB", rss_gb(), "| maxrss GB", round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 2), flush=True)
+if os.environ.get("VIS_BF16"):
+    model.visual.to(torch.bfloat16)
+    gc.collect()
+    print("visual bf16 | rss GB", rss_gb(), flush=True)
 for n, p in model.named_parameters():
     if "visual" in n:
         p.requires_grad_(False)
@@ -28,7 +37,9 @@ lora = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, bias="none", task_type
 model = get_peft_model(model, lora)
 model.config.use_cache = False
 model.enable_input_require_grads()
-print("maxrss after lora GB", round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 2), flush=True)
+if os.environ.get("GRAD_CKPT"):
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+print("after lora | rss GB", rss_gb(), "| maxrss GB", round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 2), flush=True)
 
 ds = VLJsonlDataset("bench_sample.jsonl", proc, ".")
 col = VLCollator(proc.tokenizer.pad_token_id, torch.float32)
@@ -46,7 +57,7 @@ ts = []
 for i in range(2):
     t = time.time(); l = step(); dt = time.time() - t; ts.append(dt)
     print("train step sec", round(dt, 2), "loss", round(l, 3),
-          "maxrss GB", round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 2), flush=True)
+          "rss GB", rss_gb(), "| maxrss GB", round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 2), flush=True)
 print("MEAN_TRAIN_STEP_SEC", round(sum(ts) / len(ts), 2), flush=True)
 
 model.eval()
