@@ -10,6 +10,8 @@ from train_qlora import VLJsonlDataset, VLCollator
 from evaluate import build_messages, generate_one
 
 MODEL = "Qwen/Qwen2.5-VL-3B-Instruct"
+if os.environ.get("TORCH_THREADS"):
+    torch.set_num_threads(int(os.environ["TORCH_THREADS"]))
 print("torch", torch.__version__, "| threads", torch.get_num_threads(),
       "| cap", torch.backends.cpu.get_cpu_capability(),
       "| avx512_bf16", bool(getattr(torch.cpu, "_is_avx512_bf16_supported", lambda: False)()), flush=True)
