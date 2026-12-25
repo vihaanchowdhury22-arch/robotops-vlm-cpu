@@ -20,8 +20,7 @@ jobs:
       - name: Run benchmark
         env:
           TORCH_THREADS: "4"
-          VIS_BF16: "1"
-          GRAD_CKPT: "1"
+          DTYPE: "bf16"
         run: |
           mkdir -p out
           { echo "== CPU =="; lscpu | grep -E 'Model name|^CPU\(s\)|Flags' | cut -c1-160; echo "== MEM =="; free -h; echo "== DISK =="; df -h .; } > out/bench.txt
