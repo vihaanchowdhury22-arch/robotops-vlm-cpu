@@ -149,11 +149,33 @@ python train_qlora.py --data dataset/dataset_train.jsonl \
   (peak 12.7 GB RAM), and 16 generated tokens took about 41 s. float32 loaded at 12.8 GB RAM (peak
   15.4 GB) but the runner shut down during the first training step. Runner hardware varies, so CPU time
   on the full 3B is tens of minutes to hours, not minutes.
-* Not run yet: the full 3B training and real model scores. This workspace has
-  no GPU and only 4 GB RAM (not enough for the 3B even on CPU), and
-  `drone-vlm-test/` (the real 12 PNGs, `labels.json`, `score.py`) is in another
-  chat, so the real dataset and the real scores do not exist yet. Run the
-  notebook (CPU or T4) to get them. Do not quote scores until that run finishes.
+* First real 3B fine-tune on a free GitHub Actions CPU runner (repo
+  `vihaanchowdhury22-arch/robotops-vlm-cpu`, workflow `cpu-train.yml`, run
+  51855558493). Data: `real_frames` only (no `drone-vlm-test` frames yet),
+  `--real-augs 5` → 264 pairs, 240 train / 24 held-out (9.1%). Runner: 4 vCPU
+  AMD EPYC 7763, 15 GB RAM, bf16 (no AVX512-BF16), gradient checkpointing on.
+  LoRA r=16, alpha=32, 29.9M trainable params (0.79%). The runner was slow:
+  about 326 s per optimizer step (4 samples), so `--time-budget-min 80` stopped at
+  step 15 of 60 (loss 0.25, 0.25 epoch). Adapter saved and committed as split
+  parts (`outputs/qwen25vl3b-lora/adapter_model.safetensors.part-00/01`; rejoin
+  with `cat` before loading, see `HOW_TO_LOAD.txt`).
+  Held-out results (24 frames, 6 per class, real COCO rooms; model output was
+  valid JSON with the exact keys on 100% of frames):
+
+  | Model | Action acc | Obstacle acc | Target acc | Unsafe actions |
+  |---|---|---|---|---|
+  | Base Qwen2.5-VL-3B-Instruct | 0.5417 | 0.7917 | 1.0 | 11 |
+  | + LoRA (15 steps) | 0.50 | 0.75 | 1.0 | 6 |
+
+  The 15-step adapter cut unsafe actions from 11 to 6 but did not raise action
+  accuracy yet. The 12-frame benchmark score does not exist: `drone-vlm-test/`
+  is still missing. Pass rule not met and not testable on the real benchmark.
+* An earlier run on a faster runner finished all 60 steps (1 epoch, train_loss
+  0.1086, 43.5 min) and on 12 held-out frames scored base action 0.583 /
+  obstacle 0.917 / unsafe 9, tuned action 0.75 / obstacle 0.75 / unsafe 7.
+  Its adapter was not kept (the commit failed on GitHub's 100 MB file limit).
+  Fix that bug in `evaluate.py` (unsafe check used the answer JSON, which has
+  no `class` key, so every `LAND` counted as unsafe) was made after that run.
 * The `labels.json` loader in `build_dataset.py` accepts a list of entries
   (`image`/`file`/`filename`, `class`/`label`, optional `action`,
   `obstacle_ahead`, `target_visible`, `reason`) or an object keyed by filename.
