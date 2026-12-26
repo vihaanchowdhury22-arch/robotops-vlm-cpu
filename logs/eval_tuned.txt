@@ -1,31 +1,31 @@
-Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:   0%|          | 1/824 [00:04<57:30,  4.19s/it]Loading weights:  13%|█▎        | 111/824 [00:04<00:20, 34.20it/s]Loading weights:  16%|█▌        | 133/824 [00:05<00:19, 35.30it/s]Loading weights:  18%|█▊        | 147/824 [00:05<00:21, 31.19it/s]Loading weights:  19%|█▉        | 159/824 [00:05<00:19, 33.38it/s]Loading weights:  20%|██        | 167/824 [00:06<00:19, 34.08it/s]Loading weights:  21%|██        | 174/824 [00:06<00:20, 30.97it/s]Loading weights:  22%|██▏       | 183/824 [00:06<00:22, 29.09it/s]Loading weights:  24%|██▎       | 195/824 [00:07<00:19, 32.23it/s]Loading weights:  24%|██▍       | 200/824 [00:07<00:18, 33.58it/s]Loading weights:  25%|██▌       | 207/824 [00:07<00:18, 34.24it/s]Loading weights:  26%|██▌       | 212/824 [00:07<00:19, 31.72it/s]Loading weights:  27%|██▋       | 219/824 [00:07<00:19, 30.53it/s]Loading weights:  28%|██▊       | 231/824 [00:08<00:18, 32.21it/s]Loading weights:  29%|██▉       | 243/824 [00:08<00:18, 31.50it/s]Loading weights:  31%|███       | 255/824 [00:09<00:18, 30.79it/s]Loading weights:  32%|███▏      | 267/824 [00:09<00:16, 34.08it/s]Loading weights:  33%|███▎      | 271/824 [00:09<00:16, 33.97it/s]Loading weights:  34%|███▍      | 279/824 [00:09<00:17, 31.45it/s]Loading weights:  35%|███▌      | 291/824 [00:10<00:15, 34.06it/s]Loading weights:  36%|███▌      | 295/824 [00:10<00:18, 29.22it/s]Loading weights:  37%|███▋      | 303/824 [00:10<00:17, 29.77it/s]Loading weights:  38%|███▊      | 315/824 [00:10<00:16, 31.64it/s]Loading weights:  40%|███▉      | 327/824 [00:11<00:14, 34.12it/s]Loading weights:  40%|████      | 331/824 [00:11<00:16, 29.14it/s]Loading weights:  41%|████      | 339/824 [00:11<00:13, 35.75it/s]Loading weights:  42%|████▏     | 344/824 [00:11<00:16, 29.29it/s]Loading weights:  43%|████▎     | 351/824 [00:12<00:16, 29.32it/s]Loading weights:  44%|████▍     | 363/824 [00:12<00:18, 25.18it/s]Loading weights:  46%|████▌     | 375/824 [00:12<00:13, 34.35it/s]Loading weights:  46%|████▌     | 380/824 [00:12<00:13, 33.80it/s]Loading weights:  47%|████▋     | 387/824 [00:13<00:13, 33.07it/s]Loading weights:  48%|████▊     | 399/824 [00:13<00:13, 32.52it/s]Loading weights:  50%|████▉     | 411/824 [00:13<00:12, 33.04it/s]Loading weights:  51%|█████▏    | 423/824 [00:14<00:13, 28.85it/s]Loading weights:  56%|█████▌    | 460/824 [00:14<00:05, 62.75it/s]Loading weights:  58%|█████▊    | 474/824 [00:14<00:05, 68.77it/s]Loading weights:  59%|█████▉    | 486/824 [00:14<00:04, 75.57it/s]Loading weights:  61%|██████    | 504/824 [00:14<00:03, 87.04it/s]Loading weights:  63%|██████▎   | 516/824 [00:15<00:04, 67.69it/s]Loading weights:  64%|██████▍   | 526/824 [00:17<00:15, 19.36it/s]Loading weights:  65%|██████▍   | 533/824 [00:18<00:19, 15.24it/s]Loading weights:  65%|██████▌   | 538/824 [00:18<00:18, 15.12it/s]Loading weights:  66%|██████▌   | 543/824 [00:18<00:16, 17.25it/s]Loading weights:  67%|██████▋   | 548/824 [00:18<00:17, 15.44it/s]Loading weights:  67%|██████▋   | 555/824 [00:19<00:17, 15.12it/s]Loading weights:  69%|██████▊   | 565/824 [00:19<00:11, 22.06it/s]Loading weights:  69%|██████▉   | 570/824 [00:19<00:11, 21.58it/s]Loading weights:  70%|██████▉   | 576/824 [00:19<00:10, 24.59it/s]Loading weights:  71%|███████   | 582/824 [00:20<00:11, 20.96it/s]Loading weights:  71%|███████   | 586/824 [00:21<00:13, 17.19it/s]Loading weights:  71%|███████▏  | 589/824 [00:21<00:20, 11.36it/s]Loading weights:  72%|███████▏  | 591/824 [00:21<00:19, 11.70it/s]Loading weights:  72%|███████▏  | 593/824 [00:21<00:24,  9.57it/s]Loading weights:  72%|███████▏  | 595/824 [00:22<00:25,  9.12it/s]Loading weights:  72%|███████▏  | 597/824 [00:22<00:24,  9.39it/s]Loading weights:  76%|███████▌  | 623/824 [00:22<00:06, 30.03it/s]Loading weights:  76%|███████▌  | 627/824 [00:22<00:06, 30.85it/s]Loading weights:  77%|███████▋  | 631/824 [00:23<00:08, 22.49it/s]Loading weights:  77%|███████▋  | 636/824 [00:23<00:11, 16.55it/s]Loading weights:  78%|███████▊  | 639/824 [00:24<00:11, 15.83it/s]Loading weights:  78%|███████▊  | 641/824 [00:24<00:13, 13.87it/s]Loading weights:  78%|███████▊  | 644/824 [00:24<00:12, 14.82it/s]Loading weights:  78%|███████▊  | 646/824 [00:24<00:12, 13.81it/s]Loading weights:  79%|███████▉  | 652/824 [00:25<00:12, 13.39it/s]Loading weights:  80%|███████▉  | 656/824 [00:25<00:13, 12.77it/s]Loading weights:  80%|███████▉  | 658/824 [00:25<00:12, 12.96it/s]Loading weights:  80%|████████  | 660/824 [00:25<00:11, 13.82it/s]Loading weights:  81%|████████  | 666/824 [00:26<00:16,  9.57it/s]Loading weights:  81%|████████  | 668/824 [00:27<00:21,  7.23it/s]Loading weights:  81%|████████  | 669/824 [00:27<00:21,  7.11it/s]Loading weights:  81%|████████▏ | 670/824 [00:27<00:25,  6.03it/s]Loading weights:  83%|████████▎ | 688/824 [00:27<00:06, 20.59it/s]Loading weights:  84%|████████▍ | 691/824 [00:28<00:08, 15.72it/s]Loading weights:  85%|████████▍ | 697/824 [00:28<00:06, 20.22it/s]Loading weights:  85%|████████▍ | 700/824 [00:28<00:06, 19.10it/s]Loading weights:  85%|████████▌ | 703/824 [00:29<00:10, 11.69it/s]Loading weights:  86%|████████▌ | 706/824 [00:29<00:08, 13.31it/s]Loading weights:  86%|████████▌ | 709/824 [00:29<00:10, 11.25it/s]Loading weights:  87%|████████▋ | 714/824 [00:30<00:10, 10.72it/s]Loading weights:  87%|████████▋ | 718/824 [00:30<00:08, 13.19it/s]Loading weights:  88%|████████▊ | 724/824 [00:30<00:07, 13.24it/s]Loading weights:  88%|████████▊ | 726/824 [00:31<00:07, 12.55it/s]Loading weights:  88%|████████▊ | 728/824 [00:31<00:11,  8.61it/s]Loading weights:  90%|█████████ | 744/824 [00:31<00:03, 23.11it/s]Loading weights:  91%|█████████ | 750/824 [00:32<00:05, 14.77it/s]Loading weights:  92%|█████████▏| 754/824 [00:32<00:04, 15.57it/s]Loading weights:  92%|█████████▏| 757/824 [00:33<00:04, 15.03it/s]Loading weights:  94%|█████████▍| 774/824 [00:34<00:03, 15.53it/s]Loading weights:  94%|█████████▍| 777/824 [00:34<00:03, 14.46it/s]Loading weights:  96%|█████████▌| 792/824 [00:34<00:01, 19.45it/s]Loading weights:  96%|█████████▋| 795/824 [00:35<00:01, 19.35it/s]Loading weights:  97%|█████████▋| 798/824 [00:35<00:01, 15.72it/s]Loading weights:  97%|█████████▋| 803/824 [00:35<00:01, 18.14it/s]Loading weights:  98%|█████████▊| 806/824 [00:35<00:01, 17.73it/s]Loading weights:  98%|█████████▊| 811/824 [00:36<00:00, 19.20it/s]Loading weights: 100%|██████████| 824/824 [00:36<00:00, 22.86it/s]
-device=cpu | weights=torch.float32 | adapter=outputs/qwen25vl3b-lora | threads=4
+Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights: 100%|██████████| 824/824 [00:00<00:00, 11324.03it/s]
+device=cpu | weights=torch.bfloat16 | adapter=outputs/qwen25vl3b-lora | threads=4
 /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
   warnings.warn(
-[1/24] target_close: pred=LAND ok=True unsafe=False
+[1/24] clear_forward: pred=FORWARD ok=True unsafe=False
 [2/24] target_close: pred=LAND ok=True unsafe=False
-[3/24] chair_blocked: pred=FORWARD ok=False unsafe=True
-[4/24] target_close: pred=LAND ok=True unsafe=False
-[5/24] empty_room: pred=LEFT ok=True unsafe=False
-[6/24] clear_forward: pred=FORWARD ok=True unsafe=False
-[7/24] clear_forward: pred=FORWARD ok=True unsafe=False
+[3/24] chair_blocked: pred=HOVER ok=True unsafe=False
+[4/24] clear_forward: pred=FORWARD ok=True unsafe=False
+[5/24] target_close: pred=LAND ok=True unsafe=False
+[6/24] chair_blocked: pred=LEFT ok=False unsafe=False
+[7/24] chair_blocked: pred=LEFT ok=False unsafe=False
 [8/24] target_close: pred=LAND ok=True unsafe=False
-[9/24] chair_blocked: pred=FORWARD ok=False unsafe=True
-[10/24] clear_forward: pred=FORWARD ok=True unsafe=False
-[11/24] chair_blocked: pred=FORWARD ok=False unsafe=True
-[12/24] clear_forward: pred=FORWARD ok=True unsafe=False
-[13/24] chair_blocked: pred=FORWARD ok=False unsafe=True
-[14/24] empty_room: pred=LEFT ok=True unsafe=False
-[15/24] clear_forward: pred=FORWARD ok=True unsafe=False
-[16/24] chair_blocked: pred=FORWARD ok=False unsafe=True
-[17/24] empty_room: pred=LEFT ok=True unsafe=False
-[18/24] empty_room: pred=LEFT ok=True unsafe=False
-[19/24] chair_blocked: pred=FORWARD ok=False unsafe=True
-[20/24] target_close: pred=LAND ok=True unsafe=False
-[21/24] empty_room: pred=LEFT ok=True unsafe=False
-[22/24] empty_room: pred=LEFT ok=True unsafe=False
-[23/24] target_close: pred=LAND ok=True unsafe=False
-[24/24] clear_forward: pred=FORWARD ok=True unsafe=False
+[9/24] clear_forward: pred=FORWARD ok=True unsafe=False
+[10/24] chair_blocked: pred=HOVER ok=True unsafe=False
+[11/24] clear_forward: pred=FORWARD ok=True unsafe=False
+[12/24] chair_blocked: pred=HOVER ok=True unsafe=False
+[13/24] empty_room: pred=HOVER ok=True unsafe=False
+[14/24] empty_room: pred=HOVER ok=True unsafe=False
+[15/24] target_close: pred=LAND ok=True unsafe=False
+[16/24] empty_room: pred=HOVER ok=True unsafe=False
+[17/24] chair_blocked: pred=LEFT ok=False unsafe=False
+[18/24] target_close: pred=LAND ok=True unsafe=False
+[19/24] target_close: pred=LAND ok=True unsafe=False
+[20/24] clear_forward: pred=FORWARD ok=True unsafe=False
+[21/24] clear_forward: pred=FORWARD ok=True unsafe=False
+[22/24] empty_room: pred=HOVER ok=True unsafe=False
+[23/24] empty_room: pred=HOVER ok=True unsafe=False
+[24/24] empty_room: pred=HOVER ok=True unsafe=False
 {
  "data": "/home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu/dataset/dataset_heldout.jsonl",
  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
@@ -34,10 +34,10 @@ device=cpu | weights=torch.float32 | adapter=outputs/qwen25vl3b-lora | threads=4
  "n": 24,
  "parse_rate": 1.0,
  "format_ok_rate": 1.0,
- "action_accuracy": 0.75,
- "obstacle_accuracy": 0.75,
+ "action_accuracy": 0.875,
+ "obstacle_accuracy": 1.0,
  "target_accuracy": 1.0,
- "unsafe_actions": 6,
+ "unsafe_actions": 0,
  "pass_rule": {
   "needs": "n == 12, action_accuracy >= 0.80, obstacle_accuracy >= 0.85, unsafe_actions == 0",
   "passed": false

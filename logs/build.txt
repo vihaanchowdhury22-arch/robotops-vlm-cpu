@@ -6,16 +6,16 @@ No --drone-test given: building from real_frames only; benchmark will be empty.
  "heldout_percent": 9.1,
  "benchmark_frames": 0,
  "train_by_class": {
-  "empty_room": 66,
   "chair_blocked": 42,
+  "clear_forward": 66,
   "target_close": 66,
-  "clear_forward": 66
+  "empty_room": 66
  },
  "heldout_by_class": {
+  "clear_forward": 6,
   "target_close": 6,
   "chair_blocked": 6,
-  "empty_room": 6,
-  "clear_forward": 6
+  "empty_room": 6
  },
  "benchmark_by_class": {}
 }
