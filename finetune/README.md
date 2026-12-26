@@ -239,6 +239,25 @@ python train_qlora.py --data dataset/dataset_train.jsonl \
   errors are not unsafe. Next run: warm start (`--init-adapter`) from the run-4
   adapter on the same data, so the model keeps its actions and learns the chair
   obstacle.
+* Fifth real CPU run (run 51978697750, warm start from the run-4 adapter, `--lr 1e-4`,
+  same 62 photos, 2 epochs, `--time-budget-min 150`). About 95 s per optimizer step:
+  the budget stopped training at step 95 of 174 (1.09 epoch, train_loss 0.02806,
+  150 min). Held-out results (24 frames, clean labels):
+
+  | Model | Action acc | Obstacle acc | Target acc | Unsafe actions |
+  |---|---|---|---|---|
+  | Base Qwen2.5-VL-3B-Instruct | 0.625 | 0.8333 | 1.0 | 9 |
+  | + LoRA (95 steps, warm start, 1.09 epoch) | 1.0 | 1.0 | 1.0 | 0 |
+
+  All 24 held-out frames are correct (parse rate 1.0, format rate 1.0), including
+  the 6 `chair_06` frames that failed in run 4. The pass rule is still not
+  testable: it needs the 12 benchmark frames, and `drone-vlm-test/` is missing.
+  The adapter and results were NOT saved to the repo: another session pushed
+  commits to `main` while this run trained, the `git pull --rebase` step failed
+  (unstaged results files) and the final `git push` was rejected. The job log
+  keeps the scores. The workflow commit step was fixed (commit first, then
+  `git pull --rebase --autostash`, 5 push attempts), and run 6 (52001290571)
+  repeats the same training to save the adapter.
 * An earlier run on a faster runner finished all 60 steps (1 epoch, train_loss
   0.1086, 43.5 min) and on 12 held-out frames scored base action 0.583 /
   obstacle 0.917 / unsafe 9, tuned action 0.75 / obstacle 0.75 / unsafe 7.
