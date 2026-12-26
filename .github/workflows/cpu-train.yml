@@ -20,7 +20,7 @@ jobs:
       - name: Environment info
         run: |
           mkdir -p results logs
-          { echo "== CPU =="; lscpu | grep -E 'Model name|^CPU\(s\)|Flags' | cut -c1-160; echo "== MEM =="; free -h; echo "== DISK =="; df -h .; python -c "import torch; print('torch', torch.__version__); print('avx512_bf16', torch.cpu._is_avx512_bf16_supported())"; } | tee logs/env.txt
+          { echo "== CPU =="; lscpu | grep -E 'Model name|^CPU\\(s\\)|Flags' | cut -c1-160; echo "== MEM =="; free -h; echo "== DISK =="; df -h .; python -c "import torch; print('torch', torch.__version__); print('avx512_bf16', torch.cpu._is_avx512_bf16_supported())"; } | tee logs/env.txt
       - name: Build dataset
         run: |
           # Use the 12 benchmark frames when drone-vlm-test/ is in the repo; else real photos only.
@@ -78,7 +78,6 @@ jobs:
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin main || true
           rm -rf outputs/qwen25vl3b-lora/checkpoint-*
           rm -f outputs/qwen25vl3b-lora/adapter_model.safetensors.part-*
           if [ -f outputs/qwen25vl3b-lora/adapter_model.safetensors ]; then
@@ -88,4 +87,13 @@ jobs:
           fi
           git add -f results logs outputs dataset/stats.json
           git commit -m "cpu train results [skip ci]"
-          git push
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash origin main && git push; then
+              echo "Pushed results and adapter."
+              break
+            fi
+            git rebase --abort || true
+            echo "Push attempt $i failed; retrying."
+            sleep 15
+          done
+          git status --short | head -20
