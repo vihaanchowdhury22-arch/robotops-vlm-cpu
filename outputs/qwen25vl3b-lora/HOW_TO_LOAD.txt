@@ -1,0 +1,4 @@
+The LoRA weights are split into parts (GitHub rejects files over 100 MB).
+Rejoin them first, then load the adapter folder with peft:
+  cat adapter_model.safetensors.part-* > adapter_model.safetensors
+  python finetune/evaluate.py --data dataset/dataset_heldout.jsonl --adapter outputs/qwen25vl3b-lora --out results/tuned_heldout.json

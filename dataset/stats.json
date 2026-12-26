@@ -1,0 +1,20 @@
+{
+ "total_pairs": 264,
+ "train": 240,
+ "heldout": 24,
+ "heldout_percent": 9.1,
+ "benchmark_frames": 0,
+ "train_by_class": {
+  "empty_room": 66,
+  "chair_blocked": 42,
+  "target_close": 66,
+  "clear_forward": 66
+ },
+ "heldout_by_class": {
+  "target_close": 6,
+  "chair_blocked": 6,
+  "empty_room": 6,
+  "clear_forward": 6
+ },
+ "benchmark_by_class": {}
+}
