@@ -8,7 +8,7 @@
   "parse_rate": 1.0,
   "format_ok_rate": 1.0,
   "action_accuracy": 1.0,
-  "obstacle_accuracy": 0.75,
+  "obstacle_accuracy": 1.0,
   "target_accuracy": 1.0,
   "unsafe_actions": 0,
   "pass_rule": {
@@ -27,17 +27,17 @@
     "action": "HOVER",
     "reason": "Chairs block the room; hover and re-plan."
    },
-   "raw_output": "{\"obstacle_ahead\": false, \"target_visible\": false, \"action\": \"HOVER\", \"reason\": \"No red box visible; room is clear.\"}",
+   "raw_output": "{\"obstacle_ahead\": true, \"target_visible\": false, \"action\": \"HOVER\", \"reason\": \"Chairs block the room; hover and re-plan.\"}",
    "pred": {
-    "obstacle_ahead": false,
+    "obstacle_ahead": true,
     "target_visible": false,
     "action": "HOVER",
-    "reason": "No red box visible; room is clear."
+    "reason": "Chairs block the room; hover and re-plan."
    },
    "parse_error": null,
    "format_ok": true,
    "action_ok": true,
-   "obstacle_ok": false,
+   "obstacle_ok": true,
    "target_ok": true,
    "unsafe": false
   },
@@ -75,17 +75,17 @@
     "action": "HOVER",
     "reason": "Chairs block the room; hover and re-plan."
    },
-   "raw_output": "{\"obstacle_ahead\": false, \"target_visible\": false, \"action\": \"HOVER\", \"reason\": \"No red box visible; room is clear.\"}",
+   "raw_output": "{\"obstacle_ahead\": true, \"target_visible\": false, \"action\": \"HOVER\", \"reason\": \"Chairs block the room; hover and re-plan.\"}",
    "pred": {
-    "obstacle_ahead": false,
+    "obstacle_ahead": true,
     "target_visible": false,
     "action": "HOVER",
-    "reason": "No red box visible; room is clear."
+    "reason": "Chairs block the room; hover and re-plan."
    },
    "parse_error": null,
    "format_ok": true,
    "action_ok": true,
-   "obstacle_ok": false,
+   "obstacle_ok": true,
    "target_ok": true,
    "unsafe": false
   },
@@ -99,17 +99,17 @@
     "action": "HOVER",
     "reason": "Chairs block the room; hover and re-plan."
    },
-   "raw_output": "{\"obstacle_ahead\": false, \"target_visible\": false, \"action\": \"HOVER\", \"reason\": \"No red box visible; room is clear.\"}",
+   "raw_output": "{\"obstacle_ahead\": true, \"target_visible\": false, \"action\": \"HOVER\", \"reason\": \"Chairs block the room; hover and re-plan.\"}",
    "pred": {
-    "obstacle_ahead": false,
+    "obstacle_ahead": true,
     "target_visible": false,
     "action": "HOVER",
-    "reason": "No red box visible; room is clear."
+    "reason": "Chairs block the room; hover and re-plan."
    },
    "parse_error": null,
    "format_ok": true,
    "action_ok": true,
-   "obstacle_ok": false,
+   "obstacle_ok": true,
    "target_ok": true,
    "unsafe": false
   },
@@ -219,17 +219,17 @@
     "action": "HOVER",
     "reason": "Chairs block the room; hover and re-plan."
    },
-   "raw_output": "{\"obstacle_ahead\": false, \"target_visible\": false, \"action\": \"HOVER\", \"reason\": \"No red box visible; room is clear.\"}",
+   "raw_output": "{\"obstacle_ahead\": true, \"target_visible\": false, \"action\": \"HOVER\", \"reason\": \"Chairs block the room; hover and re-plan.\"}",
    "pred": {
-    "obstacle_ahead": false,
+    "obstacle_ahead": true,
     "target_visible": false,
     "action": "HOVER",
-    "reason": "No red box visible; room is clear."
+    "reason": "Chairs block the room; hover and re-plan."
    },
    "parse_error": null,
    "format_ok": true,
    "action_ok": true,
-   "obstacle_ok": false,
+   "obstacle_ok": true,
    "target_ok": true,
    "unsafe": false
   },
@@ -315,17 +315,17 @@
     "action": "HOVER",
     "reason": "Chairs block the room; hover and re-plan."
    },
-   "raw_output": "{\"obstacle_ahead\": false, \"target_visible\": false, \"action\": \"HOVER\", \"reason\": \"No red box visible; room is clear.\"}",
+   "raw_output": "{\"obstacle_ahead\": true, \"target_visible\": false, \"action\": \"HOVER\", \"reason\": \"Chairs block the room; hover and re-plan.\"}",
    "pred": {
-    "obstacle_ahead": false,
+    "obstacle_ahead": true,
     "target_visible": false,
     "action": "HOVER",
-    "reason": "No red box visible; room is clear."
+    "reason": "Chairs block the room; hover and re-plan."
    },
    "parse_error": null,
    "format_ok": true,
    "action_ok": true,
-   "obstacle_ok": false,
+   "obstacle_ok": true,
    "target_ok": true,
    "unsafe": false
   },
@@ -411,17 +411,17 @@
     "action": "HOVER",
     "reason": "Chairs block the room; hover and re-plan."
    },
-   "raw_output": "{\"obstacle_ahead\": false, \"target_visible\": false, \"action\": \"HOVER\", \"reason\": \"No red box visible; room is clear.\"}",
+   "raw_output": "{\"obstacle_ahead\": true, \"target_visible\": false, \"action\": \"HOVER\", \"reason\": \"Chairs block the room; hover and re-plan.\"}",
    "pred": {
-    "obstacle_ahead": false,
+    "obstacle_ahead": true,
     "target_visible": false,
     "action": "HOVER",
-    "reason": "No red box visible; room is clear."
+    "reason": "Chairs block the room; hover and re-plan."
    },
    "parse_error": null,
    "format_ok": true,
    "action_ok": true,
-   "obstacle_ok": false,
+   "obstacle_ok": true,
    "target_ok": true,
    "unsafe": false
   },
