@@ -24,10 +24,12 @@ scoring rules, so the two fine-tunes can be compared directly.
 The BF16 model is 20.6 GB; the runner has 15 GB RAM, so full-weight training does not
 fit. bitsandbytes 0.50+ has a CPU backend for NF4 4-bit linear layers (QLoRA), so the
 base weights take about 6 GB and only the LoRA adapter trains. Compute dtype on CPU is
-`auto`: bfloat16 on CPUs with AVX512-BF16, else float32 (measured about 17x faster than
-emulated bf16 on CPUs without it). `--cpu-load float32|bfloat16` loads full weights
-instead (needs 20+ GB RAM). On a CUDA GPU the script uses the normal bitsandbytes 4-bit
-path (`--device auto` picks CUDA when present).
+`auto`: bfloat16 on CPUs with AVX512-BF16, else float32. **For runs force
+`cpu_dtype=float32`**: the first smoke run (auto -> bfloat16 compute on an EPYC 9V74 with
+AVX512-BF16) was killed by the runner (exit 143) during the benchmark; the same run with
+float32 compute finished. `--cpu-load float32|bfloat16` loads full weights instead
+(needs 20+ GB RAM). On a CUDA GPU the script uses the normal bitsandbytes 4-bit path
+(`--device auto` picks CUDA when present).
 
 ## Thinking mode
 
@@ -44,11 +46,13 @@ COCO room photos in `finetune/real_frames/`. The 12 `drone-vlm-test` frames and
 `labels.json` are still missing from the repo; when added, the same command also builds
 the 12-frame benchmark.
 
-## Workflows (branch `glm`)
+## How the runs were started
 
-The Qwen run was still using `main`, so GLM work lives on branch `glm` until the Qwen
-run finishes. Dispatch with the GitHub UI (Actions -> workflow -> Run workflow, branch
-`glm`) or the API (`ref: glm`).
+GitHub only starts a `workflow_dispatch` workflow from the default branch, and `main` was
+busy with the Qwen run when GLM started. So GLM ran from the parallel repo
+`vihaanchowdhury22-arch/robotops-glm-cpu`: its workflows fetch `finetune/glm/*.py` and the
+data from `robotops-vlm-cpu`, and push results to its own `main`. The same workflow files
+are now on `main` here too.
 
 Order: `glm-smoke` (one short run, real timings) -> `glm-train` -> `glm-eval`.
 
@@ -58,6 +62,39 @@ Resume:
 * Evaluation hit its time budget: the partial result is committed
   (`complete: false`, `missing: N`). Dispatch `glm-eval` again; `--skip-done` continues
   from the first missing frame.
+
+## Real run results (runner logs and result files in this repo)
+
+Smoke (`logs/glm_bench.txt`, `logs/glm_env.txt`), AMD EPYC 7763, 4 vCPU, 15 GB RAM,
+NF4 4-bit, float32 compute:
+
+| Item | Result |
+|---|---|
+| Model load | 226.0 s, peak RAM 14.5 GB |
+| Trainable params | 47,595,520 / 10,340,372,992 (0.4603%) |
+| Sample | 273 tokens, 33 labelled |
+| One train step (forward + backward) | 149.7 s, loss 0.7245, peak RAM 14.67 GB |
+| One generated answer | 534.8 s, valid JSON, 4 keys (`parse_error=None`, `format_ok=True`) |
+| Total | 914.5 s |
+
+Base model, held-out set (`results/glm_base_heldout.json`), 24 frames, 6 per class:
+
+| Metric | Value |
+|---|---|
+| Valid JSON / format ok | 1.0 / 1.0 |
+| Action accuracy | 1.0 (24/24) |
+| Obstacle accuracy | 1.0 (24/24) |
+| Target accuracy | 1.0 (24/24) |
+| Unsafe actions | 0 |
+| Pass rule (needs n == 12 benchmark frames) | not checked: `drone-vlm-test/` missing |
+
+Reason text also matched the labels on all 24 frames. One runner was slow (~535 s/answer);
+the eval runner was fast (~23 s/frame), so speed numbers across runners are not comparable.
+
+Fine-tuned adapter: training was still in progress when this file was last updated
+(run `glm-train`: time budget 300 min, 2 epochs, grad accum 4, gradient checkpointing on,
+`cpu_dtype=float32`, dataset 348 train). The tuned held-out score will be added to
+`results/glm_tuned_heldout.json` when its evaluation finishes.
 
 ## Verified locally (this workspace)
 
@@ -72,8 +109,3 @@ torch 2.16.0+cpu, transformers 5.27.1, peft 0.22.0, bitsandbytes 0.51.0, AVX2 CP
   the closing brace, incremental result file, `--time-budget-min`, `--skip-done` resume.
 * `bench_glm.py` ran with the tiny model (4-bit NF4 load, forward+backward, generate).
 * Workflows parse as YAML; all Python files parse.
-
-## Not verified yet
-
-Real GLM-4.6V-Flash training and scores on a runner: see the tables below (filled in
-only from real run logs and result files).
