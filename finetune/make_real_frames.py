@@ -6,8 +6,10 @@ CC BY 2.0/4.0, CC BY-SA, or "No known copyright restrictions".
 
 What it does
 ------------
-1. Takes 9 real indoor photos that contain a chair in the path  -> chair_blocked.
-2. Takes 12 real indoor photos with open floor and no blocking chair.
+1. Takes real indoor photos that contain a chair in the path      -> chair_blocked
+   (14 photos).
+2. Takes real indoor photos with open floor and no blocking chair
+   (16 photos).
    For each base photo it writes three 320x240 frames:
      - forward : a small red box rendered ahead on the floor  -> clear_forward
      - target  : a large, centered red box rendered close     -> target_close
@@ -39,6 +41,13 @@ CHAIR_PHOTOS = [
     ("000000319935.jpg", "RIGHT", False, "Armchair blocks the path; go right."),
     ("000000277197.jpg", "HOVER", False, "Chairs block the room; hover and re-plan."),
     ("000000458410.jpg", "LEFT",  False, "Chair blocks the path; move left."),
+    # Added in round 2 (more rooms so an unseen chair photo generalizes better).
+    ("000000228144.jpg", "HOVER", False, "Chairs block the room; hover and re-plan."),
+    ("000000446522.jpg", "LEFT",  False, "Armchair blocks the path; move left."),
+    ("000000189820.jpg", "RIGHT", False, "Office chair blocks the path; go right."),
+    ("000000546964.jpg", "HOVER", False, "Chairs block the room; hover and re-plan."),
+    ("000000293804.jpg", "LEFT",  False, "Chairs block the room; move left."),
+    ("000000030213.jpg", "LEFT",  False, "Chair blocks the path; move left."),
 ]
 
 # (COCO file_name) - open indoor floor, no blocking chair.
@@ -55,6 +64,11 @@ BASE_PHOTOS = [
     "000000007574.jpg",
     "000000445846.jpg",
     "000000031735.jpg",
+    # Added in round 2 (more room types for forward / target / empty).
+    "000000233825.jpg",
+    "000000435880.jpg",
+    "000000175364.jpg",
+    "000000429598.jpg",
 ]
 
 

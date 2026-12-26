@@ -56,6 +56,48 @@
   "note": "Cropped/resized to 320x240; red box may be rendered synthetically."
  },
  {
+  "file": "000000228144.jpg",
+  "coco_id": 228144,
+  "flickr_url": "http://farm4.staticflickr.com/3800/9678757658_774e298ba2_z.jpg",
+  "license": "Attribution License",
+  "note": "Cropped/resized to 320x240; red box may be rendered synthetically."
+ },
+ {
+  "file": "000000446522.jpg",
+  "coco_id": 446522,
+  "flickr_url": "http://farm1.staticflickr.com/169/414738646_adafe60def_z.jpg",
+  "license": "Attribution License",
+  "note": "Cropped/resized to 320x240; red box may be rendered synthetically."
+ },
+ {
+  "file": "000000189820.jpg",
+  "coco_id": 189820,
+  "flickr_url": "http://farm1.staticflickr.com/23/32908206_2fa869b5bf_z.jpg",
+  "license": "Attribution-ShareAlike License",
+  "note": "Cropped/resized to 320x240; red box may be rendered synthetically."
+ },
+ {
+  "file": "000000546964.jpg",
+  "coco_id": 546964,
+  "flickr_url": "http://farm6.staticflickr.com/5058/5483923895_d3c3a20b21_z.jpg",
+  "license": "Attribution License",
+  "note": "Cropped/resized to 320x240; red box may be rendered synthetically."
+ },
+ {
+  "file": "000000293804.jpg",
+  "coco_id": 293804,
+  "flickr_url": "http://farm5.staticflickr.com/4025/4271070755_87bb15d4fa_z.jpg",
+  "license": "Attribution License",
+  "note": "Cropped/resized to 320x240; red box may be rendered synthetically."
+ },
+ {
+  "file": "000000030213.jpg",
+  "coco_id": 30213,
+  "flickr_url": "http://farm9.staticflickr.com/8376/8561578295_08827d4611_z.jpg",
+  "license": "Attribution License",
+  "note": "Cropped/resized to 320x240; red box may be rendered synthetically."
+ },
+ {
   "file": "000000366141.jpg",
   "coco_id": 366141,
   "flickr_url": "http://farm3.staticflickr.com/2585/3704586407_21804c6219_z.jpg",
@@ -136,6 +178,34 @@
   "file": "000000031735.jpg",
   "coco_id": 31735,
   "flickr_url": "http://farm9.staticflickr.com/8153/7139420803_11fba8234f_z.jpg",
+  "license": "Attribution License",
+  "note": "Cropped/resized to 320x240; red box may be rendered synthetically."
+ },
+ {
+  "file": "000000233825.jpg",
+  "coco_id": 233825,
+  "flickr_url": "http://farm5.staticflickr.com/4006/4421796357_62f0208d59_z.jpg",
+  "license": "Attribution-ShareAlike License",
+  "note": "Cropped/resized to 320x240; red box may be rendered synthetically."
+ },
+ {
+  "file": "000000435880.jpg",
+  "coco_id": 435880,
+  "flickr_url": "http://farm5.staticflickr.com/4073/4930877922_1fab517ac9_z.jpg",
+  "license": "Attribution License",
+  "note": "Cropped/resized to 320x240; red box may be rendered synthetically."
+ },
+ {
+  "file": "000000175364.jpg",
+  "coco_id": 175364,
+  "flickr_url": "http://farm7.staticflickr.com/6097/6267025876_3ee50e015f_z.jpg",
+  "license": "Attribution License",
+  "note": "Cropped/resized to 320x240; red box may be rendered synthetically."
+ },
+ {
+  "file": "000000429598.jpg",
+  "coco_id": 429598,
+  "flickr_url": "http://farm8.staticflickr.com/7162/6617685485_877d5cee57_z.jpg",
   "license": "Attribution License",
   "note": "Cropped/resized to 320x240; red box may be rendered synthetically."
  }

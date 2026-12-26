@@ -15,7 +15,7 @@ available, else CPU (`--device auto` by default; `cpu` or `cuda` to force).
 | `drone_vlm_qlora_colab.ipynb` | End-to-end Colab notebook: install, dataset, train, evaluate, save adapter to Drive/Hub |
 | `build_dataset.py` | Builds the chat-format JSONL dataset (200–400 pairs, 10% held out) |
 | `make_real_frames.py` | Rebuilds `real_frames/` from COCO val2017 (permissive licenses only) |
-| `real_frames/` | 44 real room photos at 320x240 (8 chair photos + 12 rooms × {forward, target, empty}) + `labels_real.json` + `credits.json` |
+| `real_frames/` | 62 real room photos at 320x240 (14 chair rooms + 16 rooms × {forward, target, empty}) + `labels_real.json` + `credits.json` |
 | `train_qlora.py` | GPU: 4-bit QLoRA (NF4, r=16, alpha=32). CPU: plain LoRA. Vision tower frozen, adapter-only output, checkpoint/resume |
 | `evaluate.py` | Scores base or fine-tuned model; computes action/obstacle accuracy and unsafe actions |
 | `requirements.txt` | Packages for a CPU or GPU environment (includes `torchvision`, needed by the Qwen2.5-VL processor) |
@@ -30,18 +30,23 @@ available, else CPU (`--device auto` by default; `cpu` or `cuda` to force).
      small rotation/crop, JPEG quality; horizontal flip only when the action
      does not depend on left/right). The 12 originals stay separate as the
      benchmark.
-  2. 44 real room photos from COCO val2017 with CC BY / CC BY-SA / public-domain
-     licenses (credits in `real_frames/credits.json`): 8 rooms with a chair in
-     the path (`chair_blocked`) and 12 rooms with a red box rendered on the floor
+  2. 62 real room photos from COCO val2017 with CC BY / CC BY-SA / public-domain
+     licenses (credits in `real_frames/credits.json`): 14 rooms with a chair
+     (`chair_blocked`) and 16 rooms with a red box rendered on the floor
      (`clear_forward`: small box ahead, `target_close`: large centered box) or no
-     box (`empty_room`).
+     box (`empty_room`). The first 44 photos were used in runs 1–3; 6 more
+     chair rooms and 4 more base rooms were added in round 2 (14 + 48 = 62) so
+     the model sees more room types.
 * Labels follow the prompt: `target_close` -> `LAND`, `clear_forward` -> `FORWARD`,
   `empty_room` -> `HOVER` (no red box), `chair_blocked` -> `LEFT`/`RIGHT`/`HOVER`
-  (5/2/1 photos). Earlier runs had random actions on some `target_close` and
+  (8/3/3 photos). Earlier runs had random actions on some `target_close` and
   `empty_room` photos (noise); this was fixed in `labels_real.json` and
   `make_real_frames.py`.
-* Total: **284 pairs** = 240 augmented + 44 real. **Train 256, held-out 28 (9.9%)**,
-  7 held-out per class. Benchmark: 12 frames.
+* Total with the 12 benchmark frames and 20 augs each: **284 pairs** = 240 augmented
+  + 44 real (benchmark runs 1 and 2 had no benchmark frames; `--real-augs 5`
+  gave 264 pairs = 240 train / 24 held-out).
+* With the round-2 photos and `--real-augs 5`: **372 pairs** = 348 train / 24
+  held-out (6.5%), 6 held-out per class. Benchmark: 12 frames.
 * Chat format: each JSONL line has `messages` with `system`, `user` (image + text),
   `assistant` (JSON string), plus `image`, `class`, `split`.
 
@@ -199,6 +204,22 @@ python train_qlora.py --data dataset/dataset_train.jsonl \
   says `FORWARD` (clear path) on it. `forward_07` and `empty_03` frames are now
   correct. So the model still does not detect an unseen chair photo well.
   Next data fix: more chair photos in the training set.
+* Third real CPU run (run 51887636289, clean labels, 44 photos, 2 epochs).
+  The runner was fast (about 45 s per optimizer step): all 120 steps (2 epochs)
+  finished in 90 min (train_loss 0.0505). Held-out results (24 frames, clean
+  labels):
+
+  | Model | Action acc | Obstacle acc | Target acc | Unsafe actions |
+  |---|---|---|---|---|
+  | Base Qwen2.5-VL-3B-Instruct | 0.7083 | 0.9583 | 1.0 | 7 |
+  | + LoRA (120 steps, 2 epochs) | 0.875 | 1.0 | 1.0 | 0 |
+
+  All 6 `clear_forward`, 6 `target_close` and 6 `empty_room` frames are correct.
+  Base action accuracy is higher than in run 2 (0.54) because the clean labels
+  changed `empty_03` true action to `HOVER`, which base already predicts. The
+  3 remaining errors are 3 of the 6 frames of held-out `chair_06` (a room full
+  of chairs, true action `HOVER`): the model says `LEFT`. These errors are not
+  unsafe. Pass rule still not testable: the 12-frame benchmark is missing.
 * An earlier run on a faster runner finished all 60 steps (1 epoch, train_loss
   0.1086, 43.5 min) and on 12 held-out frames scored base action 0.583 /
   obstacle 0.917 / unsafe 9, tuned action 0.75 / obstacle 0.75 / unsafe 7.

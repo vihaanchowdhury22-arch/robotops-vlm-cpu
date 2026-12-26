@@ -1,0 +1,1009 @@
+﻿2026-12-26T03:02:42.1342383Z Current runner version: '2.338.2'
+2026-12-26T03:02:42.1359340Z ##[group]Runner Image Provisioner
+2026-12-26T03:02:42.1360086Z Hosted Compute Agent
+2026-12-26T03:02:42.1360553Z Version: 20261207.648
+2026-12-26T03:02:42.1360985Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-26T03:02:42.1361480Z Build Date: 2026-12-07T12:11:09Z
+2026-12-26T03:02:42.1361977Z Worker ID: {0dc5f6b0-6b07-4c69-84f9-3a72c378a621}
+2026-12-26T03:02:42.1362488Z Region: us-west-2
+2026-12-26T03:02:42.1362878Z Cloud: AWS
+2026-12-26T03:02:42.1363259Z ##[endgroup]
+2026-12-26T03:02:42.1364564Z ##[group]Operating System
+2026-12-26T03:02:42.1365046Z Ubuntu
+2026-12-26T03:02:42.1365421Z 26.04.1
+2026-12-26T03:02:42.1365778Z LTS
+2026-12-26T03:02:42.1366139Z ##[endgroup]
+2026-12-26T03:02:42.1366522Z ##[group]Runner Image
+2026-12-26T03:02:42.1366935Z Image: ubuntu-26.04
+2026-12-26T03:02:42.1367342Z Version: 20261214.36.1
+2026-12-26T03:02:42.1368247Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-26T03:02:42.1369312Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-26T03:02:42.1369984Z ##[endgroup]
+2026-12-26T03:02:42.1370843Z ##[group]GITHUB_TOKEN Permissions
+2026-12-26T03:02:42.1372422Z Contents: write
+2026-12-26T03:02:42.1372820Z Metadata: read
+2026-12-26T03:02:42.1373200Z ##[endgroup]
+2026-12-26T03:02:42.1375040Z Secret source: Actions
+2026-12-26T03:02:42.1375681Z Cache mode: write
+2026-12-26T03:02:42.1376190Z Prepare workflow directory
+2026-12-26T03:02:42.1604561Z Prepare all required actions
+2026-12-26T03:02:42.1655622Z Getting action download info
+2026-12-26T03:02:42.5859010Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-26T03:02:43.4650609Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-26T03:02:43.6903773Z Complete job name: train
+2026-12-26T03:02:43.7583343Z ##[group]Run actions/checkout@v4
+2026-12-26T03:02:43.7584460Z with:
+2026-12-26T03:02:43.7584955Z   repository: vihaanchowdhury22-arch/robotops-vlm-cpu
+2026-12-26T03:02:43.7588342Z   token: ***
+2026-12-26T03:02:43.7588756Z   ssh-strict: true
+2026-12-26T03:02:43.7589169Z   ssh-user: git
+2026-12-26T03:02:43.7589599Z   persist-credentials: true
+2026-12-26T03:02:43.7590046Z   clean: true
+2026-12-26T03:02:43.7590496Z   sparse-checkout-cone-mode: true
+2026-12-26T03:02:43.7591014Z   fetch-depth: 1
+2026-12-26T03:02:43.7591419Z   fetch-tags: false
+2026-12-26T03:02:43.7591836Z   show-progress: true
+2026-12-26T03:02:43.7592271Z   lfs: false
+2026-12-26T03:02:43.7592674Z   submodules: false
+2026-12-26T03:02:43.7593352Z   set-safe-directory: true
+2026-12-26T03:02:43.7594052Z   allow-unsafe-pr-checkout: false
+2026-12-26T03:02:43.7594739Z ##[endgroup]
+2026-12-26T03:02:43.8374837Z Syncing repository: vihaanchowdhury22-arch/robotops-vlm-cpu
+2026-12-26T03:02:43.8377899Z ##[group]Getting Git version info
+2026-12-26T03:02:43.8378982Z Working directory is '/home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu'
+2026-12-26T03:02:43.8380326Z [command]/usr/bin/git version
+2026-12-26T03:02:43.8381133Z git version 2.56.1
+2026-12-26T03:02:43.8383374Z ##[endgroup]
+2026-12-26T03:02:43.8389353Z Temporarily overriding HOME='/home/runner/work/_temp/b1d2a4d3-d9f8-40d6-a626-f87b0fd1cd8a' before making global git config changes
+2026-12-26T03:02:43.8394487Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-26T03:02:43.8396113Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu
+2026-12-26T03:02:43.8809465Z Deleting the contents of '/home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu'
+2026-12-26T03:02:43.8813797Z ##[group]Initializing the repository
+2026-12-26T03:02:43.8817917Z [command]/usr/bin/git init /home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu
+2026-12-26T03:02:43.9642848Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-26T03:02:43.9644102Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-26T03:02:43.9645091Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-26T03:02:43.9645819Z hint: call:
+2026-12-26T03:02:43.9646195Z hint:
+2026-12-26T03:02:43.9646694Z hint: 	git config --global init.defaultBranch <name>
+2026-12-26T03:02:43.9647290Z hint:
+2026-12-26T03:02:43.9647816Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-26T03:02:43.9648635Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-26T03:02:43.9649306Z hint:
+2026-12-26T03:02:43.9649684Z hint: 	git branch -m <name>
+2026-12-26T03:02:43.9650132Z hint:
+2026-12-26T03:02:43.9650675Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-26T03:02:43.9663279Z Initialized empty Git repository in /home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu/.git/
+2026-12-26T03:02:43.9671747Z [command]/usr/bin/git remote add origin https://github.com/vihaanchowdhury22-arch/robotops-vlm-cpu
+2026-12-26T03:02:43.9726970Z ##[endgroup]
+2026-12-26T03:02:43.9727714Z ##[group]Disabling automatic garbage collection
+2026-12-26T03:02:43.9729302Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-26T03:02:43.9750232Z ##[endgroup]
+2026-12-26T03:02:43.9750900Z ##[group]Setting up auth
+2026-12-26T03:02:43.9754162Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T03:02:43.9775798Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T03:02:44.3417493Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T03:02:44.3463634Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T03:02:44.3635020Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-26T03:02:44.3658502Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-26T03:02:44.3836475Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-26T03:02:44.3859976Z ##[endgroup]
+2026-12-26T03:02:44.3861540Z ##[group]Fetching the repository
+2026-12-26T03:02:44.3868066Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +8b054233b927beabb221b8d1a05dfd8e1e93393e:refs/remotes/origin/main
+2026-12-26T03:02:49.2174102Z From https://github.com/vihaanchowdhury22-arch/robotops-vlm-cpu
+2026-12-26T03:02:49.2175710Z  * [new ref]         8b054233b927beabb221b8d1a05dfd8e1e93393e -> origin/main
+2026-12-26T03:02:49.2178356Z ##[endgroup]
+2026-12-26T03:02:49.2179125Z ##[group]Determining the checkout info
+2026-12-26T03:02:49.2179924Z ##[endgroup]
+2026-12-26T03:02:49.2185259Z [command]/usr/bin/git sparse-checkout disable
+2026-12-26T03:02:49.2233546Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-26T03:02:49.2254381Z ##[group]Checking out the ref
+2026-12-26T03:02:49.2257113Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-26T03:02:49.8762743Z Switched to a new branch 'main'
+2026-12-26T03:02:49.8770409Z branch 'main' set up to track 'origin/main'.
+2026-12-26T03:02:49.8776052Z ##[endgroup]
+2026-12-26T03:02:49.8826397Z [command]/usr/bin/git log -1 --format=%H
+2026-12-26T03:02:49.8846155Z 8b054233b927beabb221b8d1a05dfd8e1e93393e
+2026-12-26T03:02:49.9047726Z ##[group]Run actions/setup-python@v5
+2026-12-26T03:02:49.9048056Z with:
+2026-12-26T03:02:49.9048268Z   python-version: 3.11
+2026-12-26T03:02:49.9048549Z   check-latest: false
+2026-12-26T03:02:49.9050454Z   token: ***
+2026-12-26T03:02:49.9050725Z   update-environment: true
+2026-12-26T03:02:49.9051169Z   allow-prereleases: false
+2026-12-26T03:02:49.9051399Z   freethreaded: false
+2026-12-26T03:02:49.9051653Z ##[endgroup]
+2026-12-26T03:02:50.0007519Z ##[group]Installed versions
+2026-12-26T03:02:50.2625375Z (node:2300) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-26T03:02:50.2626384Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-26T03:02:50.2626842Z Successfully set up CPython (3.11.18)
+2026-12-26T03:02:50.2635073Z ##[endgroup]
+2026-12-26T03:02:50.2749584Z ##[group]Run python -m pip install -q --upgrade pip
+2026-12-26T03:02:50.2750325Z [36;1mpython -m pip install -q --upgrade pip[0m
+2026-12-26T03:02:50.2751113Z [36;1mpython -m pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu[0m
+2026-12-26T03:02:50.2752076Z [36;1mpython -m pip install -q "transformers>=4.49.0" "peft>=0.14.0" "accelerate>=1.0.0" "qwen-vl-utils>=0.0.8" pillow[0m
+2026-12-26T03:02:50.4941349Z shell: /usr/bin/bash -e {0}
+2026-12-26T03:02:50.4941733Z env:
+2026-12-26T03:02:50.4942030Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:02:50.4942426Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-26T03:02:50.4942989Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:02:50.4943350Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:02:50.4943912Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:02:50.4944408Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-26T03:02:50.4944715Z ##[endgroup]
+2026-12-26T03:03:23.7132172Z ##[group]Run mkdir -p results logs
+2026-12-26T03:03:23.7132533Z [36;1mmkdir -p results logs[0m
+2026-12-26T03:03:23.7133305Z [36;1m{ echo "== CPU =="; lscpu | grep -E 'Model name|^CPU\(s\)|Flags' | cut -c1-160; echo "== MEM =="; free -h; echo "== DISK =="; df -h .; python -c "import torch; print('torch', torch.__version__); print('avx512_bf16', torch.cpu._is_avx512_bf16_supported())"; } | tee logs/env.txt[0m
+2026-12-26T03:03:23.7161918Z shell: /usr/bin/bash -e {0}
+2026-12-26T03:03:23.7162223Z env:
+2026-12-26T03:03:23.7162500Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:03:23.7162905Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-26T03:03:23.7163292Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:03:23.7163796Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:03:23.7164136Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:03:23.7164582Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-26T03:03:23.7164873Z ##[endgroup]
+2026-12-26T03:03:23.7253088Z == CPU ==
+2026-12-26T03:03:23.7621913Z CPU(s):                                  4
+2026-12-26T03:03:23.7622410Z Model name:                              Intel(R) Xeon(R) 6975P-C
+2026-12-26T03:03:23.7623138Z Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe
+2026-12-26T03:03:23.7625215Z == MEM ==
+2026-12-26T03:03:23.8091885Z                total        used        free      shared  buff/cache   available
+2026-12-26T03:03:23.8092472Z Mem:            15Gi       1.3Gi        10Gi        45Mi       3.7Gi        14Gi
+2026-12-26T03:03:23.8092868Z Swap:          3.0Gi          0B       3.0Gi
+2026-12-26T03:03:23.8093129Z == DISK ==
+2026-12-26T03:03:23.8099174Z Filesystem            Size  Used Avail Use% Mounted on
+2026-12-26T03:03:23.8099704Z /dev/mapper/cow-root  145G   58G   88G  40% /
+2026-12-26T03:03:24.9799465Z torch 2.16.0+cpu
+2026-12-26T03:03:24.9799997Z avx512_bf16 True
+2026-12-26T03:03:25.1678207Z ##[group]Run # Real room photos only (drone-vlm-test frames are not in the repo yet).
+2026-12-26T03:03:25.1678784Z [36;1m# Real room photos only (drone-vlm-test frames are not in the repo yet).[0m
+2026-12-26T03:03:25.1679397Z [36;1mpython -u finetune/build_dataset.py --real-augs 5 --out dataset 2>&1 | tee logs/build.txt[0m
+2026-12-26T03:03:25.1708702Z shell: /usr/bin/bash -e {0}
+2026-12-26T03:03:25.1709090Z env:
+2026-12-26T03:03:25.1709380Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:03:25.1709808Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-26T03:03:25.1710225Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:03:25.1710575Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:03:25.1710911Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:03:25.1711293Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-26T03:03:25.1711708Z ##[endgroup]
+2026-12-26T03:03:25.2047437Z No --drone-test given: building from real_frames only; benchmark will be empty.
+2026-12-26T03:03:26.0954441Z {
+2026-12-26T03:03:26.0955020Z  "total_pairs": 264,
+2026-12-26T03:03:26.0955351Z  "train": 240,
+2026-12-26T03:03:26.0955668Z  "heldout": 24,
+2026-12-26T03:03:26.0955933Z  "heldout_percent": 9.1,
+2026-12-26T03:03:26.0956248Z  "benchmark_frames": 0,
+2026-12-26T03:03:26.0956537Z  "train_by_class": {
+2026-12-26T03:03:26.0956798Z   "chair_blocked": 42,
+2026-12-26T03:03:26.0957091Z   "clear_forward": 66,
+2026-12-26T03:03:26.0957355Z   "target_close": 66,
+2026-12-26T03:03:26.0957627Z   "empty_room": 66
+2026-12-26T03:03:26.0957916Z  },
+2026-12-26T03:03:26.0958156Z  "heldout_by_class": {
+2026-12-26T03:03:26.0958429Z   "clear_forward": 6,
+2026-12-26T03:03:26.0958727Z   "target_close": 6,
+2026-12-26T03:03:26.0959034Z   "chair_blocked": 6,
+2026-12-26T03:03:26.0959325Z   "empty_room": 6
+2026-12-26T03:03:26.0959628Z  },
+2026-12-26T03:03:26.0959947Z  "benchmark_by_class": {}
+2026-12-26T03:03:26.0960281Z }
+2026-12-26T03:03:26.1080428Z ##[group]Run set -o pipefail
+2026-12-26T03:03:26.1080789Z [36;1mset -o pipefail[0m
+2026-12-26T03:03:26.1081073Z [36;1mpython -u finetune/train_qlora.py \[0m
+2026-12-26T03:03:26.1081396Z [36;1m  --data dataset/dataset_train.jsonl \[0m
+2026-12-26T03:03:26.1081709Z [36;1m  --output outputs/qwen25vl3b-lora \[0m
+2026-12-26T03:03:26.1082036Z [36;1m  --epochs 2 --batch 1 --grad-accum 4 --lr 2e-4 \[0m
+2026-12-26T03:03:26.1082354Z [36;1m  --lora-r 16 --lora-alpha 32 \[0m
+2026-12-26T03:03:26.1082655Z [36;1m  --save-steps 20 --logging-steps 1 \[0m
+2026-12-26T03:03:26.1083033Z [36;1m  --device cpu --cpu-dtype auto --grad-checkpoint on --threads 4 \[0m
+2026-12-26T03:03:26.1083749Z [36;1m  --time-budget-min 105 2>&1 | tee logs/train.txt[0m
+2026-12-26T03:03:26.1112304Z shell: /usr/bin/bash -e {0}
+2026-12-26T03:03:26.1112605Z env:
+2026-12-26T03:03:26.1112960Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:03:26.1113778Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-26T03:03:26.1114205Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:03:26.1114546Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:03:26.1114942Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T03:03:26.1115298Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-26T03:03:26.1115598Z   TORCH_THREADS: 4
+2026-12-26T03:03:26.1115830Z ##[endgroup]
+2026-12-26T03:03:29.1903942Z Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-26T03:03:31.2938958Z 
+2026-12-26T03:04:09.1883220Z Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]
+2026-12-26T03:04:09.5356805Z Fetching 2 files:  50%|█████     | 1/2 [00:37<00:37, 37.89s/it]
+2026-12-26T03:04:09.5357856Z Fetching 2 files: 100%|██████████| 2/2 [00:38<00:00, 15.81s/it]
+2026-12-26T03:04:09.5358644Z Fetching 2 files: 100%|██████████| 2/2 [00:38<00:00, 19.12s/it]
+2026-12-26T03:04:09.8598152Z 
+2026-12-26T03:04:09.9207016Z Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]
+2026-12-26T03:04:09.9207921Z Loading weights: 100%|██████████| 824/824 [00:00<00:00, 13575.40it/s]
+2026-12-26T03:04:10.0520678Z device=cpu | weights=torch.bfloat16 | LoRA | threads=4
+2026-12-26T03:04:10.4269959Z trainable params: 29,933,568 || all params: 3,784,556,544 || trainable%: 0.7909
+2026-12-26T03:04:10.4284061Z train samples=240 | optimizer steps/epoch=60 | total steps=120 | epochs=2.0 | grad_accum=4 | grad_checkpointing=True
+2026-12-26T03:04:10.4285041Z CPU run: each sample needs a full forward + backward pass. Use --epochs 1 or --max-samples N for a faster run.
+2026-12-26T03:04:10.4288443Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/training_args.py:1541: FutureWarning: `gradient_checkpointing` is deprecated and will be removed in v6. Use `activation_checkpointing` instead.
+2026-12-26T03:04:10.4290105Z   warnings.warn(f"`{old}` is deprecated and will be removed in v6. Use `{new}` instead.", FutureWarning)
+2026-12-26T03:04:10.4291280Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/training_args.py:1541: FutureWarning: `gradient_checkpointing_kwargs` is deprecated and will be removed in v6. Use `activation_checkpointing_kwargs` instead.
+2026-12-26T03:04:10.4292489Z   warnings.warn(f"`{old}` is deprecated and will be removed in v6. Use `{new}` instead.", FutureWarning)
+2026-12-26T03:04:10.6558380Z 
+2026-12-26T03:04:10.7123742Z   0%|          | 0/120 [00:00<?, ?it/s]/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+2026-12-26T03:04:10.7125037Z   warnings.warn(
+2026-12-26T03:04:11.4796022Z [transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+2026-12-26T03:04:56.1184072Z 
+2026-12-26T03:04:56.1187554Z   1%|          | 1/120 [00:45<1:30:10, 45.46s/it]
+2026-12-26T03:04:56.1188050Z                                                  
+2026-12-26T03:04:56.1192379Z {'loss': '0.674', 'grad_norm': '1.883', 'learning_rate': '0', 'epoch': '0.01667'}
+2026-12-26T03:04:56.1192612Z 
+2026-12-26T03:05:41.7971012Z   1%|          | 1/120 [00:45<1:30:10, 45.46s/it]
+2026-12-26T03:05:41.7971966Z   2%|▏         | 2/120 [01:31<1:29:39, 45.59s/it]
+2026-12-26T03:05:41.7972350Z                                                  
+2026-12-26T03:05:41.7972923Z {'loss': '0.579', 'grad_norm': '1.536', 'learning_rate': '6.667e-05', 'epoch': '0.03333'}
+2026-12-26T03:05:41.7973299Z 
+2026-12-26T03:06:27.5982097Z   2%|▏         | 2/120 [01:31<1:29:39, 45.59s/it]
+2026-12-26T03:06:27.5983566Z   2%|▎         | 3/120 [02:16<1:29:05, 45.69s/it]
+2026-12-26T03:06:27.5984403Z                                                  
+2026-12-26T03:06:27.5984888Z {'loss': '0.616', 'grad_norm': '1.528', 'learning_rate': '0.0001333', 'epoch': '0.05'}
+2026-12-26T03:06:27.5985204Z 
+2026-12-26T03:07:12.4134997Z   2%|▎         | 3/120 [02:16<1:29:05, 45.69s/it]
+2026-12-26T03:07:12.4135745Z   3%|▎         | 4/120 [03:01<1:27:39, 45.34s/it]
+2026-12-26T03:07:12.4136557Z                                                  
+2026-12-26T03:07:12.4137061Z {'loss': '0.3635', 'grad_norm': '0.9102', 'learning_rate': '0.0002', 'epoch': '0.06667'}
+2026-12-26T03:07:12.4137467Z 
+2026-12-26T03:07:57.0066414Z   3%|▎         | 4/120 [03:01<1:27:39, 45.34s/it]
+2026-12-26T03:07:57.0067717Z   4%|▍         | 5/120 [03:46<1:26:23, 45.07s/it]
+2026-12-26T03:07:57.0068057Z                                                  
+2026-12-26T03:07:57.0068673Z {'loss': '0.3522', 'grad_norm': '0.7377', 'learning_rate': '0.0002', 'epoch': '0.08333'}
+2026-12-26T03:07:57.0068950Z 
+2026-12-26T03:08:42.1471244Z   4%|▍         | 5/120 [03:46<1:26:23, 45.07s/it]
+2026-12-26T03:08:42.1471923Z   5%|▌         | 6/120 [04:31<1:25:40, 45.10s/it]
+2026-12-26T03:08:42.1472589Z                                                  
+2026-12-26T03:08:42.1473095Z {'loss': '0.2756', 'grad_norm': '0.883', 'learning_rate': '0.0001999', 'epoch': '0.1'}
+2026-12-26T03:08:42.1474140Z 
+2026-12-26T03:09:26.1080250Z   5%|▌         | 6/120 [04:31<1:25:40, 45.10s/it]
+2026-12-26T03:09:26.1081624Z   6%|▌         | 7/120 [05:15<1:24:13, 44.72s/it]
+2026-12-26T03:09:26.1082002Z                                                  
+2026-12-26T03:09:26.1082632Z {'loss': '0.2083', 'grad_norm': '0.7171', 'learning_rate': '0.0001997', 'epoch': '0.1167'}
+2026-12-26T03:09:26.1083115Z 
+2026-12-26T03:10:10.1665674Z   6%|▌         | 7/120 [05:15<1:24:13, 44.72s/it]
+2026-12-26T03:10:10.1666846Z   7%|▋         | 8/120 [05:59<1:23:05, 44.51s/it]
+2026-12-26T03:10:10.1667370Z                                                  
+2026-12-26T03:10:10.1667853Z {'loss': '0.2141', 'grad_norm': '1.488', 'learning_rate': '0.0001994', 'epoch': '0.1333'}
+2026-12-26T03:10:10.1668222Z 
+2026-12-26T03:10:54.7990572Z   7%|▋         | 8/120 [05:59<1:23:05, 44.51s/it]
+2026-12-26T03:10:54.7991352Z   8%|▊         | 9/120 [06:44<1:22:25, 44.55s/it]
+2026-12-26T03:10:54.7991667Z                                                  
+2026-12-26T03:10:54.8014701Z {'loss': '0.1428', 'grad_norm': '0.6662', 'learning_rate': '0.0001991', 'epoch': '0.15'}
+2026-12-26T03:10:54.8043982Z 
+2026-12-26T03:11:39.3808183Z   8%|▊         | 9/120 [06:44<1:22:25, 44.55s/it]
+2026-12-26T03:11:39.3812642Z   8%|▊         | 10/120 [07:28<1:21:41, 44.56s/it]
+2026-12-26T03:11:39.3813015Z                                                   
+2026-12-26T03:11:39.3813805Z {'loss': '0.03551', 'grad_norm': '0.4292', 'learning_rate': '0.0001987', 'epoch': '0.1667'}
+2026-12-26T03:11:39.3814095Z 
+2026-12-26T03:12:23.9010248Z   8%|▊         | 10/120 [07:28<1:21:41, 44.56s/it]
+2026-12-26T03:12:23.9014166Z   9%|▉         | 11/120 [08:13<1:20:55, 44.55s/it]
+2026-12-26T03:12:23.9014753Z                                                   
+2026-12-26T03:12:23.9015215Z {'loss': '0.0916', 'grad_norm': '0.3628', 'learning_rate': '0.0001982', 'epoch': '0.1833'}
+2026-12-26T03:12:23.9015461Z 
+2026-12-26T03:13:08.8003637Z   9%|▉         | 11/120 [08:13<1:20:55, 44.55s/it]
+2026-12-26T03:13:08.8004477Z  10%|█         | 12/120 [08:58<1:20:22, 44.65s/it]
+2026-12-26T03:13:08.8004776Z                                                   
+2026-12-26T03:13:08.8005138Z {'loss': '0.1657', 'grad_norm': '1.051', 'learning_rate': '0.0001977', 'epoch': '0.2'}
+2026-12-26T03:13:08.8005452Z 
+2026-12-26T03:13:53.5211398Z  10%|█         | 12/120 [08:58<1:20:22, 44.65s/it]
+2026-12-26T03:13:53.5216045Z  11%|█         | 13/120 [09:42<1:19:40, 44.67s/it]
+2026-12-26T03:13:53.5216401Z                                                   
+2026-12-26T03:13:53.5216877Z {'loss': '0.006082', 'grad_norm': '0.0932', 'learning_rate': '0.0001971', 'epoch': '0.2167'}
+2026-12-26T03:13:53.5217157Z 
+2026-12-26T03:14:38.0928165Z  11%|█         | 13/120 [09:42<1:19:40, 44.67s/it]
+2026-12-26T03:14:38.0929434Z  12%|█▏        | 14/120 [10:27<1:18:52, 44.64s/it]
+2026-12-26T03:14:38.0929968Z                                                   
+2026-12-26T03:14:38.0930498Z {'loss': '0.006268', 'grad_norm': '0.1238', 'learning_rate': '0.0001964', 'epoch': '0.2333'}
+2026-12-26T03:14:38.0931088Z 
+2026-12-26T03:15:22.5585339Z  12%|█▏        | 14/120 [10:27<1:18:52, 44.64s/it]
+2026-12-26T03:15:22.5586142Z  12%|█▎        | 15/120 [11:11<1:18:01, 44.59s/it]
+2026-12-26T03:15:22.5624764Z                                                   
+2026-12-26T03:15:22.5654650Z {'loss': '0.08622', 'grad_norm': '0.4423', 'learning_rate': '0.0001957', 'epoch': '0.25'}
+2026-12-26T03:15:22.5674013Z 
+2026-12-26T03:16:07.2240769Z  12%|█▎        | 15/120 [11:11<1:18:01, 44.59s/it]
+2026-12-26T03:16:07.2241933Z  13%|█▎        | 16/120 [11:56<1:17:19, 44.61s/it]
+2026-12-26T03:16:07.2242494Z                                                   
+2026-12-26T03:16:07.2243109Z {'loss': '0.01682', 'grad_norm': '0.1976', 'learning_rate': '0.0001949', 'epoch': '0.2667'}
+2026-12-26T03:16:07.2243730Z 
+2026-12-26T03:16:51.5565384Z  13%|█▎        | 16/120 [11:56<1:17:19, 44.61s/it]
+2026-12-26T03:16:51.5605022Z  14%|█▍        | 17/120 [12:40<1:16:26, 44.53s/it]
+2026-12-26T03:16:51.5634334Z                                                   
+2026-12-26T03:16:51.5664359Z {'loss': '0.05917', 'grad_norm': '0.4679', 'learning_rate': '0.000194', 'epoch': '0.2833'}
+2026-12-26T03:16:51.5693683Z 
+2026-12-26T03:17:35.6064777Z  14%|█▍        | 17/120 [12:40<1:16:26, 44.53s/it]
+2026-12-26T03:17:35.6104441Z  15%|█▌        | 18/120 [13:24<1:15:27, 44.38s/it]
+2026-12-26T03:17:35.6114727Z                                                   
+2026-12-26T03:17:35.6164171Z {'loss': '0.05246', 'grad_norm': '0.4014', 'learning_rate': '0.000193', 'epoch': '0.3'}
+2026-12-26T03:17:35.6193575Z 
+2026-12-26T03:18:20.2935807Z  15%|█▌        | 18/120 [13:24<1:15:27, 44.38s/it]
+2026-12-26T03:18:20.2936942Z  16%|█▌        | 19/120 [14:09<1:14:52, 44.48s/it]
+2026-12-26T03:18:20.2937553Z                                                   
+2026-12-26T03:18:20.2938179Z {'loss': '0.03573', 'grad_norm': '0.4494', 'learning_rate': '0.000192', 'epoch': '0.3167'}
+2026-12-26T03:18:20.2938652Z 
+2026-12-26T03:19:04.5484819Z  16%|█▌        | 19/120 [14:09<1:14:52, 44.48s/it]
+2026-12-26T03:19:04.5485421Z  17%|█▋        | 20/120 [14:53<1:14:00, 44.41s/it]
+2026-12-26T03:19:04.5486158Z                                                   
+2026-12-26T03:19:04.5486562Z {'loss': '0.04384', 'grad_norm': '0.4332', 'learning_rate': '0.0001909', 'epoch': '0.3333'}
+2026-12-26T03:19:04.5486856Z 
+2026-12-26T03:19:05.0797857Z  17%|█▋        | 20/120 [14:53<1:14:00, 44.41s/it]/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+2026-12-26T03:19:05.0799306Z   warnings.warn(
+2026-12-26T03:19:49.1456705Z 
+2026-12-26T03:19:49.1470229Z  18%|█▊        | 21/120 [15:38<1:13:22, 44.47s/it]
+2026-12-26T03:19:49.1471006Z                                                   
+2026-12-26T03:19:49.1471706Z {'loss': '0.03861', 'grad_norm': '0.3502', 'learning_rate': '0.0001898', 'epoch': '0.35'}
+2026-12-26T03:19:49.1472055Z 
+2026-12-26T03:20:33.7355678Z  18%|█▊        | 21/120 [15:38<1:13:22, 44.47s/it]
+2026-12-26T03:20:33.7357550Z  18%|█▊        | 22/120 [16:23<1:12:41, 44.50s/it]
+2026-12-26T03:20:33.7358044Z                                                   
+2026-12-26T03:20:33.7358505Z {'loss': '0.01302', 'grad_norm': '0.1515', 'learning_rate': '0.0001885', 'epoch': '0.3667'}
+2026-12-26T03:20:33.7358860Z 
+2026-12-26T03:21:19.1446828Z  18%|█▊        | 22/120 [16:23<1:12:41, 44.50s/it]
+2026-12-26T03:21:19.1448768Z  19%|█▉        | 23/120 [17:08<1:12:23, 44.77s/it]
+2026-12-26T03:21:19.1449561Z                                                   
+2026-12-26T03:21:19.1450085Z {'loss': '0.1584', 'grad_norm': '0.8584', 'learning_rate': '0.0001873', 'epoch': '0.3833'}
+2026-12-26T03:21:19.1450409Z 
+2026-12-26T03:22:03.8442117Z  19%|█▉        | 23/120 [17:08<1:12:23, 44.77s/it]
+2026-12-26T03:22:03.8454579Z  20%|██        | 24/120 [17:53<1:11:36, 44.75s/it]
+2026-12-26T03:22:03.8455172Z                                                   
+2026-12-26T03:22:03.8455617Z {'loss': '0.167', 'grad_norm': '0.6965', 'learning_rate': '0.0001859', 'epoch': '0.4'}
+2026-12-26T03:22:03.8455965Z 
+2026-12-26T03:22:49.2421670Z  20%|██        | 24/120 [17:53<1:11:36, 44.75s/it]
+2026-12-26T03:22:49.2422531Z  21%|██        | 25/120 [18:38<1:11:09, 44.95s/it]
+2026-12-26T03:22:49.2427041Z                                                   
+2026-12-26T03:22:49.2427777Z {'loss': '0.03593', 'grad_norm': '0.6958', 'learning_rate': '0.0001845', 'epoch': '0.4167'}
+2026-12-26T03:22:49.2428182Z 
+2026-12-26T03:23:34.2155524Z  21%|██        | 25/120 [18:38<1:11:09, 44.95s/it]
+2026-12-26T03:23:34.2156293Z  22%|██▏       | 26/120 [19:23<1:10:25, 44.95s/it]
+2026-12-26T03:23:34.2156726Z                                                   
+2026-12-26T03:23:34.2157154Z {'loss': '0.019', 'grad_norm': '0.1784', 'learning_rate': '0.0001831', 'epoch': '0.4333'}
+2026-12-26T03:23:34.2157798Z 
+2026-12-26T03:24:19.4142215Z  22%|██▏       | 26/120 [19:23<1:10:25, 44.95s/it]
+2026-12-26T03:24:19.4142897Z  22%|██▎       | 27/120 [20:08<1:09:47, 45.03s/it]
+2026-12-26T03:24:19.4154362Z                                                   
+2026-12-26T03:24:19.4154791Z {'loss': '0.01196', 'grad_norm': '0.1876', 'learning_rate': '0.0001815', 'epoch': '0.45'}
+2026-12-26T03:24:19.4155110Z 
+2026-12-26T03:25:05.2214183Z  22%|██▎       | 27/120 [20:08<1:09:47, 45.03s/it]
+2026-12-26T03:25:05.2215112Z  23%|██▎       | 28/120 [20:54<1:09:24, 45.26s/it]
+2026-12-26T03:25:05.2215484Z                                                   
+2026-12-26T03:25:05.2215947Z {'loss': '0.0139', 'grad_norm': '0.1609', 'learning_rate': '0.0001799', 'epoch': '0.4667'}
+2026-12-26T03:25:05.2216390Z 
+2026-12-26T03:25:51.4325047Z  23%|██▎       | 28/120 [20:54<1:09:24, 45.26s/it]
+2026-12-26T03:25:51.4326124Z  24%|██▍       | 29/120 [21:40<1:09:04, 45.55s/it]
+2026-12-26T03:25:51.4326734Z                                                   
+2026-12-26T03:25:51.4327231Z {'loss': '0.01436', 'grad_norm': '0.07892', 'learning_rate': '0.0001783', 'epoch': '0.4833'}
+2026-12-26T03:25:51.4334167Z 
+2026-12-26T03:26:37.5085129Z  24%|██▍       | 29/120 [21:40<1:09:04, 45.55s/it]
+2026-12-26T03:26:37.5086874Z  25%|██▌       | 30/120 [22:26<1:08:33, 45.71s/it]
+2026-12-26T03:26:37.5087449Z                                                   
+2026-12-26T03:26:37.5088024Z {'loss': '0.07084', 'grad_norm': '0.305', 'learning_rate': '0.0001766', 'epoch': '0.5'}
+2026-12-26T03:26:37.5088542Z 
+2026-12-26T03:27:23.6072618Z  25%|██▌       | 30/120 [22:26<1:08:33, 45.71s/it]
+2026-12-26T03:27:23.6076834Z  26%|██▌       | 31/120 [23:12<1:07:58, 45.82s/it]
+2026-12-26T03:27:23.6077565Z                                                   
+2026-12-26T03:27:23.6077934Z {'loss': '0.06177', 'grad_norm': '0.3646', 'learning_rate': '0.0001749', 'epoch': '0.5167'}
+2026-12-26T03:27:23.6078209Z 
+2026-12-26T03:28:09.7116995Z  26%|██▌       | 31/120 [23:12<1:07:58, 45.82s/it]
+2026-12-26T03:28:09.7118732Z  27%|██▋       | 32/120 [23:59<1:07:19, 45.91s/it]
+2026-12-26T03:28:09.7119517Z                                                   
+2026-12-26T03:28:09.7120095Z {'loss': '0.006231', 'grad_norm': '0.05945', 'learning_rate': '0.000173', 'epoch': '0.5333'}
+2026-12-26T03:28:09.7120944Z 
+2026-12-26T03:28:55.0927477Z  27%|██▋       | 32/120 [23:59<1:07:19, 45.91s/it]
+2026-12-26T03:28:55.0935694Z  28%|██▊       | 33/120 [24:44<1:06:20, 45.75s/it]
+2026-12-26T03:28:55.0936495Z                                                   
+2026-12-26T03:28:55.0937460Z {'loss': '0.03547', 'grad_norm': '0.1735', 'learning_rate': '0.0001712', 'epoch': '0.55'}
+2026-12-26T03:28:55.0937872Z 
+2026-12-26T03:29:40.5182148Z  28%|██▊       | 33/120 [24:44<1:06:20, 45.75s/it]
+2026-12-26T03:29:40.5183332Z  28%|██▊       | 34/120 [25:29<1:05:26, 45.65s/it]
+2026-12-26T03:29:40.5184914Z                                                   
+2026-12-26T03:29:40.5185683Z {'loss': '0.01085', 'grad_norm': '0.1606', 'learning_rate': '0.0001693', 'epoch': '0.5667'}
+2026-12-26T03:29:40.5186304Z 
+2026-12-26T03:30:26.5189587Z  28%|██▊       | 34/120 [25:29<1:05:26, 45.65s/it]
+2026-12-26T03:30:26.5190122Z  29%|██▉       | 35/120 [26:15<1:04:49, 45.76s/it]
+2026-12-26T03:30:26.5190719Z                                                   
+2026-12-26T03:30:26.5191082Z {'loss': '0.005539', 'grad_norm': '0.07653', 'learning_rate': '0.0001673', 'epoch': '0.5833'}
+2026-12-26T03:30:26.5191339Z 
+2026-12-26T03:31:11.8778146Z  29%|██▉       | 35/120 [26:15<1:04:49, 45.76s/it]
+2026-12-26T03:31:11.8785203Z  30%|███       | 36/120 [27:01<1:03:53, 45.64s/it]
+2026-12-26T03:31:11.8785737Z                                                   
+2026-12-26T03:31:11.8786332Z {'loss': '0.006687', 'grad_norm': '0.07163', 'learning_rate': '0.0001653', 'epoch': '0.6'}
+2026-12-26T03:31:11.8786763Z 
+2026-12-26T03:31:57.5914578Z  30%|███       | 36/120 [27:01<1:03:53, 45.64s/it]
+2026-12-26T03:31:57.5916154Z  31%|███       | 37/120 [27:46<1:03:09, 45.66s/it]
+2026-12-26T03:31:57.5917224Z                                                   
+2026-12-26T03:31:57.5917709Z {'loss': '0.03862', 'grad_norm': '0.27', 'learning_rate': '0.0001632', 'epoch': '0.6167'}
+2026-12-26T03:31:57.5917990Z 
+2026-12-26T03:32:43.4923918Z  31%|███       | 37/120 [27:46<1:03:09, 45.66s/it]
+2026-12-26T03:32:43.4924703Z  32%|███▏      | 38/120 [28:32<1:02:30, 45.73s/it]
+2026-12-26T03:32:43.4925491Z                                                   
+2026-12-26T03:32:43.4925920Z {'loss': '0.03854', 'grad_norm': '0.3605', 'learning_rate': '0.0001611', 'epoch': '0.6333'}
+2026-12-26T03:32:43.4926162Z 
+2026-12-26T03:33:28.2869469Z  32%|███▏      | 38/120 [28:32<1:02:30, 45.73s/it]
+2026-12-26T03:33:28.2871107Z  32%|███▎      | 39/120 [29:17<1:01:21, 45.45s/it]
+2026-12-26T03:33:28.2871812Z                                                   
+2026-12-26T03:33:28.2873040Z {'loss': '0.006847', 'grad_norm': '0.3407', 'learning_rate': '0.000159', 'epoch': '0.65'}
+2026-12-26T03:33:28.2873707Z 
+2026-12-26T03:34:13.2238576Z  32%|███▎      | 39/120 [29:17<1:01:21, 45.45s/it]
+2026-12-26T03:34:13.2239953Z  33%|███▎      | 40/120 [30:02<1:00:23, 45.30s/it]
+2026-12-26T03:34:13.2240674Z                                                   
+2026-12-26T03:34:13.2242112Z {'loss': '0.04853', 'grad_norm': '0.2768', 'learning_rate': '0.0001568', 'epoch': '0.6667'}
+2026-12-26T03:34:13.2242562Z 
+2026-12-26T03:34:13.7711308Z  33%|███▎      | 40/120 [30:02<1:00:23, 45.30s/it]/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+2026-12-26T03:34:13.7734493Z   warnings.warn(
+2026-12-26T03:34:58.9515281Z 
+2026-12-26T03:34:58.9521519Z  34%|███▍      | 41/120 [30:48<59:48, 45.43s/it]  
+2026-12-26T03:34:58.9522198Z                                                 
+2026-12-26T03:34:58.9523131Z {'loss': '0.04736', 'grad_norm': '0.3431', 'learning_rate': '0.0001546', 'epoch': '0.6833'}
+2026-12-26T03:34:58.9523847Z 
+2026-12-26T03:35:44.7417147Z  34%|███▍      | 41/120 [30:48<59:48, 45.43s/it]
+2026-12-26T03:35:44.7418498Z  35%|███▌      | 42/120 [31:34<59:11, 45.54s/it]
+2026-12-26T03:35:44.7418968Z                                                 
+2026-12-26T03:35:44.7419443Z {'loss': '0.02231', 'grad_norm': '0.1702', 'learning_rate': '0.0001523', 'epoch': '0.7'}
+2026-12-26T03:35:44.7424207Z 
+2026-12-26T03:36:30.0888056Z  35%|███▌      | 42/120 [31:34<59:11, 45.54s/it]
+2026-12-26T03:36:30.0888682Z  36%|███▌      | 43/120 [32:19<58:21, 45.48s/it]
+2026-12-26T03:36:30.0889042Z                                                 
+2026-12-26T03:36:30.0889524Z {'loss': '0.007806', 'grad_norm': '0.1613', 'learning_rate': '0.00015', 'epoch': '0.7167'}
+2026-12-26T03:36:30.0889829Z 
+2026-12-26T03:37:15.6676271Z  36%|███▌      | 43/120 [32:19<58:21, 45.48s/it]
+2026-12-26T03:37:15.6677177Z  37%|███▋      | 44/120 [33:05<57:38, 45.51s/it]
+2026-12-26T03:37:15.6677501Z                                                 
+2026-12-26T03:37:15.6677913Z {'loss': '0.007964', 'grad_norm': '0.3218', 'learning_rate': '0.0001477', 'epoch': '0.7333'}
+2026-12-26T03:37:15.6678248Z 
+2026-12-26T03:38:01.0875093Z  37%|███▋      | 44/120 [33:05<57:38, 45.51s/it]
+2026-12-26T03:38:01.0876213Z  38%|███▊      | 45/120 [33:50<56:51, 45.48s/it]
+2026-12-26T03:38:01.0876798Z                                                 
+2026-12-26T03:38:01.0877264Z {'loss': '0.00208', 'grad_norm': '0.05045', 'learning_rate': '0.0001453', 'epoch': '0.75'}
+2026-12-26T03:38:01.0877510Z 
+2026-12-26T03:38:46.4154722Z  38%|███▊      | 45/120 [33:50<56:51, 45.48s/it]
+2026-12-26T03:38:46.4155653Z  38%|███▊      | 46/120 [34:35<56:02, 45.44s/it]
+2026-12-26T03:38:46.4194794Z                                                 
+2026-12-26T03:38:46.4224096Z {'loss': '0.02845', 'grad_norm': '0.4573', 'learning_rate': '0.0001429', 'epoch': '0.7667'}
+2026-12-26T03:38:46.4253781Z 
+2026-12-26T03:39:32.1219097Z  38%|███▊      | 46/120 [34:35<56:02, 45.44s/it]
+2026-12-26T03:39:32.1235351Z  39%|███▉      | 47/120 [35:21<55:22, 45.52s/it]
+2026-12-26T03:39:32.1236184Z                                                 
+2026-12-26T03:39:32.1236718Z {'loss': '0.01355', 'grad_norm': '0.1723', 'learning_rate': '0.0001404', 'epoch': '0.7833'}
+2026-12-26T03:39:32.1237137Z 
+2026-12-26T03:40:18.2038302Z  39%|███▉      | 47/120 [35:21<55:22, 45.52s/it]
+2026-12-26T03:40:18.2047109Z  40%|████      | 48/120 [36:07<54:49, 45.69s/it]
+2026-12-26T03:40:18.2047888Z                                                 
+2026-12-26T03:40:18.2051106Z {'loss': '0.04193', 'grad_norm': '0.3082', 'learning_rate': '0.000138', 'epoch': '0.8'}
+2026-12-26T03:40:18.2051557Z 
+2026-12-26T03:41:04.4553657Z  40%|████      | 48/120 [36:07<54:49, 45.69s/it]
+2026-12-26T03:41:04.4555003Z  41%|████      | 49/120 [36:53<54:15, 45.86s/it]
+2026-12-26T03:41:04.4555480Z                                                 
+2026-12-26T03:41:04.4555985Z {'loss': '0.009545', 'grad_norm': '0.1463', 'learning_rate': '0.0001355', 'epoch': '0.8167'}
+2026-12-26T03:41:04.4556270Z 
+2026-12-26T03:41:50.7210428Z  41%|████      | 49/120 [36:53<54:15, 45.86s/it]
+2026-12-26T03:41:50.7212619Z  42%|████▏     | 50/120 [37:40<53:38, 45.98s/it]
+2026-12-26T03:41:50.7213572Z                                                 
+2026-12-26T03:41:50.7214413Z {'loss': '0.01655', 'grad_norm': '0.7807', 'learning_rate': '0.0001329', 'epoch': '0.8333'}
+2026-12-26T03:41:50.7215120Z 
+2026-12-26T03:42:36.7165083Z  42%|████▏     | 50/120 [37:40<53:38, 45.98s/it]
+2026-12-26T03:42:36.7165895Z  42%|████▎     | 51/120 [38:26<52:52, 45.98s/it]
+2026-12-26T03:42:36.7166243Z                                                 
+2026-12-26T03:42:36.7167022Z {'loss': '0.01033', 'grad_norm': '0.2953', 'learning_rate': '0.0001304', 'epoch': '0.85'}
+2026-12-26T03:42:36.7168124Z 
+2026-12-26T03:43:22.4416434Z  42%|████▎     | 51/120 [38:26<52:52, 45.98s/it]
+2026-12-26T03:43:22.4417818Z  43%|████▎     | 52/120 [39:11<52:01, 45.91s/it]
+2026-12-26T03:43:22.4418558Z                                                 
+2026-12-26T03:43:22.4419139Z {'loss': '0.005466', 'grad_norm': '0.07954', 'learning_rate': '0.0001278', 'epoch': '0.8667'}
+2026-12-26T03:43:22.4419438Z 
+2026-12-26T03:44:07.7759671Z  43%|████▎     | 52/120 [39:11<52:01, 45.91s/it]
+2026-12-26T03:44:07.7761471Z  44%|████▍     | 53/120 [39:57<51:04, 45.73s/it]
+2026-12-26T03:44:07.7763051Z                                                 
+2026-12-26T03:44:07.7764069Z {'loss': '0.008292', 'grad_norm': '0.1057', 'learning_rate': '0.0001252', 'epoch': '0.8833'}
+2026-12-26T03:44:07.7764442Z 
+2026-12-26T03:44:53.9504640Z  44%|████▍     | 53/120 [39:57<51:04, 45.73s/it]
+2026-12-26T03:44:53.9515158Z  45%|████▌     | 54/120 [40:43<50:27, 45.87s/it]
+2026-12-26T03:44:53.9515529Z                                                 
+2026-12-26T03:44:53.9515986Z {'loss': '0.02241', 'grad_norm': '0.211', 'learning_rate': '0.0001226', 'epoch': '0.9'}
+2026-12-26T03:44:53.9516308Z 
+2026-12-26T03:45:39.4483841Z  45%|████▌     | 54/120 [40:43<50:27, 45.87s/it]
+2026-12-26T03:45:39.4485788Z  46%|████▌     | 55/120 [41:28<49:34, 45.76s/it]
+2026-12-26T03:45:39.4486224Z                                                 
+2026-12-26T03:45:39.4486745Z {'loss': '0.05577', 'grad_norm': '0.4667', 'learning_rate': '0.00012', 'epoch': '0.9167'}
+2026-12-26T03:45:39.4487117Z 
+2026-12-26T03:46:25.4080557Z  46%|████▌     | 55/120 [41:28<49:34, 45.76s/it]
+2026-12-26T03:46:25.4081624Z  47%|████▋     | 56/120 [42:14<48:52, 45.82s/it]
+2026-12-26T03:46:25.4082050Z                                                 
+2026-12-26T03:46:25.4082529Z {'loss': '0.05724', 'grad_norm': '0.2945', 'learning_rate': '0.0001174', 'epoch': '0.9333'}
+2026-12-26T03:46:25.4084514Z 
+2026-12-26T03:47:10.8550089Z  47%|████▋     | 56/120 [42:14<48:52, 45.82s/it]
+2026-12-26T03:47:10.8551531Z  48%|████▊     | 57/120 [43:00<47:59, 45.71s/it]
+2026-12-26T03:47:10.8551956Z                                                 
+2026-12-26T03:47:10.8553803Z {'loss': '0.0371', 'grad_norm': '0.2345', 'learning_rate': '0.0001147', 'epoch': '0.95'}
+2026-12-26T03:47:10.8554155Z 
+2026-12-26T03:47:56.6296440Z  48%|████▊     | 57/120 [43:00<47:59, 45.71s/it]
+2026-12-26T03:47:56.6298085Z  48%|████▊     | 58/120 [43:45<47:15, 45.73s/it]
+2026-12-26T03:47:56.6298779Z                                                 
+2026-12-26T03:47:56.6299296Z {'loss': '0.03073', 'grad_norm': '0.2352', 'learning_rate': '0.0001121', 'epoch': '0.9667'}
+2026-12-26T03:47:56.6299643Z 
+2026-12-26T03:48:42.4615716Z  48%|████▊     | 58/120 [43:45<47:15, 45.73s/it]
+2026-12-26T03:48:42.4635245Z  49%|████▉     | 59/120 [44:31<46:31, 45.76s/it]
+2026-12-26T03:48:42.4674537Z                                                 
+2026-12-26T03:48:42.4693958Z {'loss': '0.03269', 'grad_norm': '0.1921', 'learning_rate': '0.0001094', 'epoch': '0.9833'}
+2026-12-26T03:48:42.4723570Z 
+2026-12-26T03:49:28.4106616Z  49%|████▉     | 59/120 [44:31<46:31, 45.76s/it]
+2026-12-26T03:49:28.4107763Z  50%|█████     | 60/120 [45:17<45:48, 45.82s/it]
+2026-12-26T03:49:28.4108137Z                                                 
+2026-12-26T03:49:28.4109252Z {'loss': '0.01958', 'grad_norm': '0.2008', 'learning_rate': '0.0001067', 'epoch': '1'}
+2026-12-26T03:49:28.4109644Z 
+2026-12-26T03:49:28.9525888Z  50%|█████     | 60/120 [45:17<45:48, 45.82s/it]/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+2026-12-26T03:49:28.9527450Z   warnings.warn(
+2026-12-26T03:50:14.9128465Z 
+2026-12-26T03:50:14.9134787Z  51%|█████     | 61/120 [46:04<45:15, 46.02s/it]
+2026-12-26T03:50:14.9135763Z                                                 
+2026-12-26T03:50:14.9136382Z {'loss': '0.00301', 'grad_norm': '0.114', 'learning_rate': '0.000104', 'epoch': '1.017'}
+2026-12-26T03:50:14.9137607Z 
+2026-12-26T03:50:59.8342569Z  51%|█████     | 61/120 [46:04<45:15, 46.02s/it]
+2026-12-26T03:50:59.8344359Z  52%|█████▏    | 62/120 [46:49<44:10, 45.69s/it]
+2026-12-26T03:50:59.8344800Z                                                 
+2026-12-26T03:50:59.8345182Z {'loss': '0.04081', 'grad_norm': '0.4921', 'learning_rate': '0.0001013', 'epoch': '1.033'}
+2026-12-26T03:50:59.8345502Z 
+2026-12-26T03:51:44.1384381Z  52%|█████▏    | 62/120 [46:49<44:10, 45.69s/it]
+2026-12-26T03:51:44.1389303Z  52%|█████▎    | 63/120 [47:33<43:00, 45.28s/it]
+2026-12-26T03:51:44.1389822Z                                                 
+2026-12-26T03:51:44.1390552Z {'loss': '0.03801', 'grad_norm': '0.2072', 'learning_rate': '9.866e-05', 'epoch': '1.05'}
+2026-12-26T03:51:44.1390939Z 
+2026-12-26T03:52:28.3651338Z  52%|█████▎    | 63/120 [47:33<43:00, 45.28s/it]
+2026-12-26T03:52:28.3652490Z  53%|█████▎    | 64/120 [48:17<41:57, 44.96s/it]
+2026-12-26T03:52:28.3653029Z                                                 
+2026-12-26T03:52:28.3653845Z {'loss': '0.0002571', 'grad_norm': '0.006525', 'learning_rate': '9.597e-05', 'epoch': '1.067'}
+2026-12-26T03:52:28.3654383Z 
+2026-12-26T03:53:12.9182641Z  53%|█████▎    | 64/120 [48:17<41:57, 44.96s/it]
+2026-12-26T03:53:12.9184520Z  54%|█████▍    | 65/120 [49:02<41:06, 44.84s/it]
+2026-12-26T03:53:12.9194432Z                                                 
+2026-12-26T03:53:12.9194959Z {'loss': '0.02044', 'grad_norm': '0.3208', 'learning_rate': '9.329e-05', 'epoch': '1.083'}
+2026-12-26T03:53:12.9195308Z 
+2026-12-26T03:53:57.9076165Z  54%|█████▍    | 65/120 [49:02<41:06, 44.84s/it]
+2026-12-26T03:53:57.9078920Z  55%|█████▌    | 66/120 [49:47<40:23, 44.88s/it]
+2026-12-26T03:53:57.9079355Z                                                 
+2026-12-26T03:53:57.9079851Z {'loss': '0.00761', 'grad_norm': '0.134', 'learning_rate': '9.062e-05', 'epoch': '1.1'}
+2026-12-26T03:53:57.9080202Z 
+2026-12-26T03:54:43.4609116Z  55%|█████▌    | 66/120 [49:47<40:23, 44.88s/it]
+2026-12-26T03:54:43.4612785Z  56%|█████▌    | 67/120 [50:32<39:49, 45.08s/it]
+2026-12-26T03:54:43.4613250Z                                                 
+2026-12-26T03:54:43.4613883Z {'loss': '0.01542', 'grad_norm': '0.1125', 'learning_rate': '8.795e-05', 'epoch': '1.117'}
+2026-12-26T03:54:43.4614138Z 
+2026-12-26T03:55:28.3964831Z  56%|█████▌    | 67/120 [50:32<39:49, 45.08s/it]
+2026-12-26T03:55:28.3966492Z  57%|█████▋    | 68/120 [51:17<39:02, 45.04s/it]
+2026-12-26T03:55:28.3967191Z                                                 
+2026-12-26T03:55:28.3968564Z {'loss': '0.01465', 'grad_norm': '0.1361', 'learning_rate': '8.529e-05', 'epoch': '1.133'}
+2026-12-26T03:55:28.3968990Z 
+2026-12-26T03:56:13.2148359Z  57%|█████▋    | 68/120 [51:17<39:02, 45.04s/it]
+2026-12-26T03:56:13.2148808Z  57%|█████▊    | 69/120 [52:02<38:13, 44.97s/it]
+2026-12-26T03:56:13.2149325Z                                                 
+2026-12-26T03:56:13.2149700Z {'loss': '0.0001603', 'grad_norm': '0.002853', 'learning_rate': '8.264e-05', 'epoch': '1.15'}
+2026-12-26T03:56:13.2150005Z 
+2026-12-26T03:56:57.9325572Z  57%|█████▊    | 69/120 [52:02<38:13, 44.97s/it]
+2026-12-26T03:56:57.9327320Z  58%|█████▊    | 70/120 [52:47<37:24, 44.90s/it]
+2026-12-26T03:56:57.9328364Z                                                 
+2026-12-26T03:56:57.9328929Z {'loss': '0.0001926', 'grad_norm': '0.003333', 'learning_rate': '8e-05', 'epoch': '1.167'}
+2026-12-26T03:56:57.9329452Z 
+2026-12-26T03:57:42.8414457Z  58%|█████▊    | 70/120 [52:47<37:24, 44.90s/it]
+2026-12-26T03:57:42.8415203Z  59%|█████▉    | 71/120 [53:32<36:40, 44.90s/it]
+2026-12-26T03:57:42.8415767Z                                                 
+2026-12-26T03:57:42.8416463Z {'loss': '0.001827', 'grad_norm': '0.05817', 'learning_rate': '7.737e-05', 'epoch': '1.183'}
+2026-12-26T03:57:42.8416731Z 
+2026-12-26T03:58:28.0327406Z  59%|█████▉    | 71/120 [53:32<36:40, 44.90s/it]
+2026-12-26T03:58:28.0331084Z  60%|██████    | 72/120 [54:17<35:59, 44.99s/it]
+2026-12-26T03:58:28.0331653Z                                                 
+2026-12-26T03:58:28.0332420Z {'loss': '0.001157', 'grad_norm': '0.03164', 'learning_rate': '7.477e-05', 'epoch': '1.2'}
+2026-12-26T03:58:28.0332741Z 
+2026-12-26T03:59:13.3718695Z  60%|██████    | 72/120 [54:17<35:59, 44.99s/it]
+2026-12-26T03:59:13.3719288Z  61%|██████    | 73/120 [55:02<35:19, 45.09s/it]
+2026-12-26T03:59:13.3719992Z                                                 
+2026-12-26T03:59:13.3720438Z {'loss': '0.0119', 'grad_norm': '0.1327', 'learning_rate': '7.218e-05', 'epoch': '1.217'}
+2026-12-26T03:59:13.3720787Z 
+2026-12-26T03:59:58.7418486Z  61%|██████    | 73/120 [55:02<35:19, 45.09s/it]
+2026-12-26T03:59:58.7419044Z  62%|██████▏   | 74/120 [55:48<34:38, 45.18s/it]
+2026-12-26T03:59:58.7419738Z                                                 
+2026-12-26T03:59:58.7420121Z {'loss': '0.01323', 'grad_norm': '0.1628', 'learning_rate': '6.961e-05', 'epoch': '1.233'}
+2026-12-26T03:59:58.7420370Z 
+2026-12-26T04:00:43.0497617Z  62%|██████▏   | 74/120 [55:48<34:38, 45.18s/it]
+2026-12-26T04:00:43.0499274Z  62%|██████▎   | 75/120 [56:32<33:41, 44.92s/it]
+2026-12-26T04:00:43.0500051Z                                                 
+2026-12-26T04:00:43.0500795Z {'loss': '0.0177', 'grad_norm': '0.356', 'learning_rate': '6.706e-05', 'epoch': '1.25'}
+2026-12-26T04:00:43.0501388Z 
+2026-12-26T04:01:27.4374814Z  62%|██████▎   | 75/120 [56:32<33:41, 44.92s/it]
+2026-12-26T04:01:27.4375659Z  63%|██████▎   | 76/120 [57:16<32:49, 44.76s/it]
+2026-12-26T04:01:27.4376623Z                                                 
+2026-12-26T04:01:27.4377454Z {'loss': '0.0339', 'grad_norm': '0.2206', 'learning_rate': '6.454e-05', 'epoch': '1.267'}
+2026-12-26T04:01:27.4377841Z 
+2026-12-26T04:02:12.4933365Z  63%|██████▎   | 76/120 [57:16<32:49, 44.76s/it]
+2026-12-26T04:02:12.4934468Z  64%|██████▍   | 77/120 [58:01<32:08, 44.85s/it]
+2026-12-26T04:02:12.4934935Z                                                 
+2026-12-26T04:02:12.4935337Z {'loss': '0.02876', 'grad_norm': '0.2275', 'learning_rate': '6.204e-05', 'epoch': '1.283'}
+2026-12-26T04:02:12.4935639Z 
+2026-12-26T04:02:57.1184485Z  64%|██████▍   | 77/120 [58:01<32:08, 44.85s/it]
+2026-12-26T04:02:57.1185044Z  65%|██████▌   | 78/120 [58:46<31:20, 44.78s/it]
+2026-12-26T04:02:57.1185667Z                                                 
+2026-12-26T04:02:57.1186160Z {'loss': '0.001013', 'grad_norm': '0.0345', 'learning_rate': '5.957e-05', 'epoch': '1.3'}
+2026-12-26T04:02:57.1186415Z 
+2026-12-26T04:03:42.0263116Z  65%|██████▌   | 78/120 [58:46<31:20, 44.78s/it]
+2026-12-26T04:03:42.0263950Z  66%|██████▌   | 79/120 [59:31<30:37, 44.82s/it]
+2026-12-26T04:03:42.0264792Z                                                 
+2026-12-26T04:03:42.0265656Z {'loss': '0.02502', 'grad_norm': '0.215', 'learning_rate': '5.713e-05', 'epoch': '1.317'}
+2026-12-26T04:03:42.0266041Z 
+2026-12-26T04:04:26.8246373Z  66%|██████▌   | 79/120 [59:31<30:37, 44.82s/it]
+2026-12-26T04:04:26.8246910Z  67%|██████▋   | 80/120 [1:00:16<29:52, 44.81s/it]
+2026-12-26T04:04:26.8247501Z                                                   
+2026-12-26T04:04:26.8247918Z {'loss': '0.04231', 'grad_norm': '0.2762', 'learning_rate': '5.472e-05', 'epoch': '1.333'}
+2026-12-26T04:04:26.8248171Z 
+2026-12-26T04:04:27.3776062Z  67%|██████▋   | 80/120 [1:00:16<29:52, 44.81s/it]/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+2026-12-26T04:04:27.3805863Z   warnings.warn(
+2026-12-26T04:05:12.4530423Z 
+2026-12-26T04:05:12.4532022Z  68%|██████▊   | 81/120 [1:01:01<29:17, 45.06s/it]
+2026-12-26T04:05:12.4532444Z                                                   
+2026-12-26T04:05:12.4533065Z {'loss': '0.0006973', 'grad_norm': '0.02699', 'learning_rate': '5.234e-05', 'epoch': '1.35'}
+2026-12-26T04:05:12.4533334Z 
+2026-12-26T04:05:58.3402742Z  68%|██████▊   | 81/120 [1:01:01<29:17, 45.06s/it]
+2026-12-26T04:05:58.3404899Z  68%|██████▊   | 82/120 [1:01:47<28:41, 45.31s/it]
+2026-12-26T04:05:58.3444562Z                                                   
+2026-12-26T04:05:58.3474570Z {'loss': '0.01571', 'grad_norm': '0.21', 'learning_rate': '5e-05', 'epoch': '1.367'}
+2026-12-26T04:05:58.3533698Z 
+2026-12-26T04:06:44.2660983Z  68%|██████▊   | 82/120 [1:01:47<28:41, 45.31s/it]
+2026-12-26T04:06:44.2664056Z  69%|██████▉   | 83/120 [1:02:33<28:03, 45.49s/it]
+2026-12-26T04:06:44.2664410Z                                                   
+2026-12-26T04:06:44.2664820Z {'loss': '0.04113', 'grad_norm': '0.2596', 'learning_rate': '4.769e-05', 'epoch': '1.383'}
+2026-12-26T04:06:44.2665107Z 
+2026-12-26T04:07:29.0846520Z  69%|██████▉   | 83/120 [1:02:33<28:03, 45.49s/it]
+2026-12-26T04:07:29.0847711Z  70%|███████   | 84/120 [1:03:18<27:10, 45.29s/it]
+2026-12-26T04:07:29.0848095Z                                                   
+2026-12-26T04:07:29.0848842Z {'loss': '0.03235', 'grad_norm': '0.2546', 'learning_rate': '4.542e-05', 'epoch': '1.4'}
+2026-12-26T04:07:29.0849216Z 
+2026-12-26T04:08:13.6206034Z  70%|███████   | 84/120 [1:03:18<27:10, 45.29s/it]
+2026-12-26T04:08:13.6215866Z  71%|███████   | 85/120 [1:04:02<26:17, 45.06s/it]
+2026-12-26T04:08:13.6216240Z                                                   
+2026-12-26T04:08:13.6216729Z {'loss': '0.01829', 'grad_norm': '0.2597', 'learning_rate': '4.319e-05', 'epoch': '1.417'}
+2026-12-26T04:08:13.6216999Z 
+2026-12-26T04:08:58.9024113Z  71%|███████   | 85/120 [1:04:02<26:17, 45.06s/it]
+2026-12-26T04:08:58.9026026Z  72%|███████▏  | 86/120 [1:04:48<25:34, 45.13s/it]
+2026-12-26T04:08:58.9026393Z                                                   
+2026-12-26T04:08:58.9026852Z {'loss': '0.01704', 'grad_norm': '0.1639', 'learning_rate': '4.1e-05', 'epoch': '1.433'}
+2026-12-26T04:08:58.9027342Z 
+2026-12-26T04:09:43.6959593Z  72%|███████▏  | 86/120 [1:04:48<25:34, 45.13s/it]
+2026-12-26T04:09:43.6960144Z  72%|███████▎  | 87/120 [1:05:33<24:45, 45.03s/it]
+2026-12-26T04:09:43.6960525Z                                                   
+2026-12-26T04:09:43.6960935Z {'loss': '0.02595', 'grad_norm': '0.2501', 'learning_rate': '3.886e-05', 'epoch': '1.45'}
+2026-12-26T04:09:43.6961235Z 
+2026-12-26T04:10:28.2272350Z  72%|███████▎  | 87/120 [1:05:33<24:45, 45.03s/it]
+2026-12-26T04:10:28.2274204Z  73%|███████▎  | 88/120 [1:06:17<23:56, 44.88s/it]
+2026-12-26T04:10:28.2274515Z                                                   
+2026-12-26T04:10:28.2274979Z {'loss': '0.02105', 'grad_norm': '0.09366', 'learning_rate': '3.676e-05', 'epoch': '1.467'}
+2026-12-26T04:10:28.2275306Z 
+2026-12-26T04:11:12.8313255Z  73%|███████▎  | 88/120 [1:06:17<23:56, 44.88s/it]
+2026-12-26T04:11:12.8314508Z  74%|███████▍  | 89/120 [1:07:02<23:08, 44.80s/it]
+2026-12-26T04:11:12.8314928Z                                                   
+2026-12-26T04:11:12.8315349Z {'loss': '0.02438', 'grad_norm': '0.1766', 'learning_rate': '3.47e-05', 'epoch': '1.483'}
+2026-12-26T04:11:12.8315719Z 
+2026-12-26T04:11:57.2265098Z  74%|███████▍  | 89/120 [1:07:02<23:08, 44.80s/it]
+2026-12-26T04:11:57.2266212Z  75%|███████▌  | 90/120 [1:07:46<22:20, 44.68s/it]
+2026-12-26T04:11:57.2266496Z                                                   
+2026-12-26T04:11:57.2266851Z {'loss': '0.002264', 'grad_norm': '0.05909', 'learning_rate': '3.269e-05', 'epoch': '1.5'}
+2026-12-26T04:11:57.2274106Z 
+2026-12-26T04:12:41.8808200Z  75%|███████▌  | 90/120 [1:07:46<22:20, 44.68s/it]
+2026-12-26T04:12:41.8810205Z  76%|███████▌  | 91/120 [1:08:31<21:35, 44.67s/it]
+2026-12-26T04:12:41.8810479Z                                                   
+2026-12-26T04:12:41.8810784Z {'loss': '0.0001637', 'grad_norm': '0.00277', 'learning_rate': '3.073e-05', 'epoch': '1.517'}
+2026-12-26T04:12:41.8814622Z 
+2026-12-26T04:13:26.8642686Z  76%|███████▌  | 91/120 [1:08:31<21:35, 44.67s/it]
+2026-12-26T04:13:26.8643592Z  77%|███████▋  | 92/120 [1:09:16<20:53, 44.76s/it]
+2026-12-26T04:13:26.8643934Z                                                   
+2026-12-26T04:13:26.8644367Z {'loss': '0.001578', 'grad_norm': '0.0405', 'learning_rate': '2.882e-05', 'epoch': '1.533'}
+2026-12-26T04:13:26.8644664Z 
+2026-12-26T04:14:11.5537027Z  77%|███████▋  | 92/120 [1:09:16<20:53, 44.76s/it]
+2026-12-26T04:14:11.5554671Z  78%|███████▊  | 93/120 [1:10:00<20:08, 44.74s/it]
+2026-12-26T04:14:11.5584307Z                                                   
+2026-12-26T04:14:11.5644274Z {'loss': '0.01716', 'grad_norm': '0.1359', 'learning_rate': '2.696e-05', 'epoch': '1.55'}
+2026-12-26T04:14:11.5673808Z 
+2026-12-26T04:14:56.7751999Z  78%|███████▊  | 93/120 [1:10:00<20:08, 44.74s/it]
+2026-12-26T04:14:56.7753291Z  78%|███████▊  | 94/120 [1:10:46<19:27, 44.89s/it]
+2026-12-26T04:14:56.7753729Z                                                   
+2026-12-26T04:14:56.7754072Z {'loss': '0.02204', 'grad_norm': '0.1191', 'learning_rate': '2.515e-05', 'epoch': '1.567'}
+2026-12-26T04:14:56.7754303Z 
+2026-12-26T04:15:42.0174012Z  78%|███████▊  | 94/120 [1:10:46<19:27, 44.89s/it]
+2026-12-26T04:15:42.0175102Z  79%|███████▉  | 95/120 [1:11:31<18:44, 44.99s/it]
+2026-12-26T04:15:42.0175389Z                                                   
+2026-12-26T04:15:42.0175754Z {'loss': '0.0102', 'grad_norm': '0.08591', 'learning_rate': '2.34e-05', 'epoch': '1.583'}
+2026-12-26T04:15:42.0184043Z 
+2026-12-26T04:16:27.3733726Z  79%|███████▉  | 95/120 [1:11:31<18:44, 44.99s/it]
+2026-12-26T04:16:27.3734206Z  80%|████████  | 96/120 [1:12:16<18:02, 45.10s/it]
+2026-12-26T04:16:27.3734483Z                                                   
+2026-12-26T04:16:27.3734818Z {'loss': '0.01207', 'grad_norm': '0.1117', 'learning_rate': '2.17e-05', 'epoch': '1.6'}
+2026-12-26T04:16:27.3737525Z 
+2026-12-26T04:17:11.7424926Z  80%|████████  | 96/120 [1:12:16<18:02, 45.10s/it]
+2026-12-26T04:17:11.7426125Z  81%|████████  | 97/120 [1:13:01<17:12, 44.88s/it]
+2026-12-26T04:17:11.7426694Z                                                   
+2026-12-26T04:17:11.7427271Z {'loss': '0.0009573', 'grad_norm': '0.06902', 'learning_rate': '2.006e-05', 'epoch': '1.617'}
+2026-12-26T04:17:11.7427773Z 
+2026-12-26T04:17:56.7628680Z  81%|████████  | 97/120 [1:13:01<17:12, 44.88s/it]
+2026-12-26T04:17:56.7629990Z  82%|████████▏ | 98/120 [1:13:46<16:28, 44.92s/it]
+2026-12-26T04:17:56.7630289Z                                                   
+2026-12-26T04:17:56.7630635Z {'loss': '0.005722', 'grad_norm': '0.1332', 'learning_rate': '1.847e-05', 'epoch': '1.633'}
+2026-12-26T04:17:56.7630857Z 
+2026-12-26T04:18:40.5680694Z  82%|████████▏ | 98/120 [1:13:46<16:28, 44.92s/it]
+2026-12-26T04:18:40.5682359Z  82%|████████▎ | 99/120 [1:14:29<15:36, 44.59s/it]
+2026-12-26T04:18:40.5682764Z                                                   
+2026-12-26T04:18:40.5683669Z {'loss': '0.01633', 'grad_norm': '0.164', 'learning_rate': '1.695e-05', 'epoch': '1.65'}
+2026-12-26T04:18:40.5683993Z 
+2026-12-26T04:19:25.3926976Z  82%|████████▎ | 99/120 [1:14:29<15:36, 44.59s/it]
+2026-12-26T04:19:25.3928267Z  83%|████████▎ | 100/120 [1:15:14<14:53, 44.66s/it]
+2026-12-26T04:19:25.3928604Z                                                    
+2026-12-26T04:19:25.3928972Z {'loss': '0.00313', 'grad_norm': '0.0711', 'learning_rate': '1.548e-05', 'epoch': '1.667'}
+2026-12-26T04:19:25.3933887Z 
+2026-12-26T04:19:25.9459694Z  83%|████████▎ | 100/120 [1:15:14<14:53, 44.66s/it]/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+2026-12-26T04:19:25.9460781Z   warnings.warn(
+2026-12-26T04:20:10.3519861Z 
+2026-12-26T04:20:10.3522740Z  84%|████████▍ | 101/120 [1:15:59<14:10, 44.75s/it]
+2026-12-26T04:20:10.3523053Z                                                    
+2026-12-26T04:20:10.3523350Z {'loss': '0.01084', 'grad_norm': '0.1107', 'learning_rate': '1.408e-05', 'epoch': '1.683'}
+2026-12-26T04:20:10.3523721Z 
+2026-12-26T04:20:54.7389921Z  84%|████████▍ | 101/120 [1:15:59<14:10, 44.75s/it]
+2026-12-26T04:20:54.7391661Z  85%|████████▌ | 102/120 [1:16:44<13:23, 44.64s/it]
+2026-12-26T04:20:54.7392384Z                                                    
+2026-12-26T04:20:54.7392856Z {'loss': '0.01425', 'grad_norm': '0.1269', 'learning_rate': '1.273e-05', 'epoch': '1.7'}
+2026-12-26T04:20:54.7393108Z 
+2026-12-26T04:21:39.2495230Z  85%|████████▌ | 102/120 [1:16:44<13:23, 44.64s/it]
+2026-12-26T04:21:39.2495598Z  86%|████████▌ | 103/120 [1:17:28<12:38, 44.60s/it]
+2026-12-26T04:21:39.2495827Z                                                    
+2026-12-26T04:21:39.2496131Z {'loss': '0.004074', 'grad_norm': '0.1104', 'learning_rate': '1.145e-05', 'epoch': '1.717'}
+2026-12-26T04:21:39.2496366Z 
+2026-12-26T04:22:24.0768638Z  86%|████████▌ | 103/120 [1:17:28<12:38, 44.60s/it]
+2026-12-26T04:22:24.0769222Z  87%|████████▋ | 104/120 [1:18:13<11:54, 44.67s/it]
+2026-12-26T04:22:24.0769565Z                                                    
+2026-12-26T04:22:24.0770315Z {'loss': '0.003082', 'grad_norm': '0.09118', 'learning_rate': '1.024e-05', 'epoch': '1.733'}
+2026-12-26T04:22:24.0770616Z 
+2026-12-26T04:23:08.3091305Z  87%|████████▋ | 104/120 [1:18:13<11:54, 44.67s/it]
+2026-12-26T04:23:08.3091922Z  88%|████████▊ | 105/120 [1:18:57<11:08, 44.54s/it]
+2026-12-26T04:23:08.3092289Z                                                    
+2026-12-26T04:23:08.3092719Z {'loss': '0.001806', 'grad_norm': '0.05482', 'learning_rate': '9.088e-06', 'epoch': '1.75'}
+2026-12-26T04:23:08.3093778Z 
+2026-12-26T04:23:53.0575001Z  88%|████████▊ | 105/120 [1:18:57<11:08, 44.54s/it]
+2026-12-26T04:23:53.0614181Z  88%|████████▊ | 106/120 [1:19:42<10:24, 44.60s/it]
+2026-12-26T04:23:53.0643758Z                                                    
+2026-12-26T04:23:53.0654735Z {'loss': '0.0002488', 'grad_norm': '0.006313', 'learning_rate': '8.002e-06', 'epoch': '1.767'}
+2026-12-26T04:23:53.0683871Z 
+2026-12-26T04:24:36.9774557Z  88%|████████▊ | 106/120 [1:19:42<10:24, 44.60s/it]
+2026-12-26T04:24:36.9776279Z  89%|████████▉ | 107/120 [1:20:26<09:37, 44.40s/it]
+2026-12-26T04:24:36.9776666Z                                                    
+2026-12-26T04:24:36.9777043Z {'loss': '0.01103', 'grad_norm': '0.1006', 'learning_rate': '6.983e-06', 'epoch': '1.783'}
+2026-12-26T04:25:20.7376797Z 
+2026-12-26T04:25:20.7377718Z  89%|████████▉ | 107/120 [1:20:26<09:37, 44.40s/it]
+2026-12-26T04:25:20.7378524Z  90%|█████████ | 108/120 [1:21:10<08:50, 44.21s/it]
+2026-12-26T04:25:20.7378800Z                                                    
+2026-12-26T04:25:20.7379139Z {'loss': '0.005505', 'grad_norm': '0.2094', 'learning_rate': '6.031e-06', 'epoch': '1.8'}
+2026-12-26T04:25:20.7379364Z 
+2026-12-26T04:26:04.8882625Z  90%|█████████ | 108/120 [1:21:10<08:50, 44.21s/it]
+2026-12-26T04:26:04.8884094Z  91%|█████████ | 109/120 [1:21:54<08:06, 44.19s/it]
+2026-12-26T04:26:04.8884490Z                                                    
+2026-12-26T04:26:04.8884962Z {'loss': '0.01541', 'grad_norm': '0.128', 'learning_rate': '5.146e-06', 'epoch': '1.817'}
+2026-12-26T04:26:04.8885256Z 
+2026-12-26T04:26:48.7482543Z  91%|█████████ | 109/120 [1:21:54<08:06, 44.19s/it]
+2026-12-26T04:26:48.7483921Z  92%|█████████▏| 110/120 [1:22:38<07:20, 44.09s/it]
+2026-12-26T04:26:48.7484262Z                                                    
+2026-12-26T04:26:48.7484659Z {'loss': '0.0003361', 'grad_norm': '0.009104', 'learning_rate': '4.33e-06', 'epoch': '1.833'}
+2026-12-26T04:26:48.7484993Z 
+2026-12-26T04:27:32.1781142Z  92%|█████████▏| 110/120 [1:22:38<07:20, 44.09s/it]
+2026-12-26T04:27:32.1782371Z  92%|█████████▎| 111/120 [1:23:21<06:35, 43.89s/it]
+2026-12-26T04:27:32.1782616Z                                                    
+2026-12-26T04:27:32.1782963Z {'loss': '0.0175', 'grad_norm': '0.1287', 'learning_rate': '3.583e-06', 'epoch': '1.85'}
+2026-12-26T04:27:32.1783247Z 
+2026-12-26T04:28:15.8672004Z  92%|█████████▎| 111/120 [1:23:21<06:35, 43.89s/it]
+2026-12-26T04:28:15.8672474Z  93%|█████████▎| 112/120 [1:24:05<05:50, 43.83s/it]
+2026-12-26T04:28:15.8673262Z                                                    
+2026-12-26T04:28:15.8673852Z {'loss': '0.0001788', 'grad_norm': '0.00358', 'learning_rate': '2.906e-06', 'epoch': '1.867'}
+2026-12-26T04:28:15.8674117Z 
+2026-12-26T04:29:01.0569329Z  93%|█████████▎| 112/120 [1:24:05<05:50, 43.83s/it]
+2026-12-26T04:29:01.0569714Z  94%|█████████▍| 113/120 [1:24:50<05:09, 44.24s/it]
+2026-12-26T04:29:01.0571765Z                                                    
+2026-12-26T04:29:01.0572129Z {'loss': '0.0008415', 'grad_norm': '0.03503', 'learning_rate': '2.298e-06', 'epoch': '1.883'}
+2026-12-26T04:29:01.0572398Z 
+2026-12-26T04:29:46.5755545Z  94%|█████████▍| 113/120 [1:24:50<05:09, 44.24s/it]
+2026-12-26T04:29:46.5757364Z  95%|█████████▌| 114/120 [1:25:35<04:27, 44.62s/it]
+2026-12-26T04:29:46.5758104Z                                                    
+2026-12-26T04:29:46.5758542Z {'loss': '0.0006518', 'grad_norm': '0.02955', 'learning_rate': '1.761e-06', 'epoch': '1.9'}
+2026-12-26T04:29:46.5758870Z 
+2026-12-26T04:30:31.1525293Z  95%|█████████▌| 114/120 [1:25:35<04:27, 44.62s/it]
+2026-12-26T04:30:31.1544366Z  96%|█████████▌| 115/120 [1:26:20<03:43, 44.61s/it]
+2026-12-26T04:30:31.1544679Z                                                    
+2026-12-26T04:30:31.1545031Z {'loss': '0.03142', 'grad_norm': '0.1681', 'learning_rate': '1.295e-06', 'epoch': '1.917'}
+2026-12-26T04:30:31.1545337Z 
+2026-12-26T04:31:16.2770229Z  96%|█████████▌| 115/120 [1:26:20<03:43, 44.61s/it]
+2026-12-26T04:31:16.2771569Z  97%|█████████▋| 116/120 [1:27:05<02:59, 44.76s/it]
+2026-12-26T04:31:16.2771799Z                                                    
+2026-12-26T04:31:16.2772105Z {'loss': '0.0001028', 'grad_norm': '0.002713', 'learning_rate': '8.999e-07', 'epoch': '1.933'}
+2026-12-26T04:31:16.2772342Z 
+2026-12-26T04:32:02.3664929Z  97%|█████████▋| 116/120 [1:27:05<02:59, 44.76s/it]
+2026-12-26T04:32:02.3665359Z  98%|█████████▊| 117/120 [1:27:51<02:15, 45.16s/it]
+2026-12-26T04:32:02.3665605Z                                                    
+2026-12-26T04:32:02.3665918Z {'loss': '0.01138', 'grad_norm': '0.1119', 'learning_rate': '5.762e-07', 'epoch': '1.95'}
+2026-12-26T04:32:02.3674205Z 
+2026-12-26T04:32:48.2535705Z  98%|█████████▊| 117/120 [1:27:51<02:15, 45.16s/it]
+2026-12-26T04:32:48.2536947Z  98%|█████████▊| 118/120 [1:28:37<01:30, 45.38s/it]
+2026-12-26T04:32:48.2537266Z                                                    
+2026-12-26T04:32:48.2537687Z {'loss': '0.0001125', 'grad_norm': '0.00222', 'learning_rate': '3.243e-07', 'epoch': '1.967'}
+2026-12-26T04:32:48.2537944Z 
+2026-12-26T04:33:33.6034737Z  98%|█████████▊| 118/120 [1:28:37<01:30, 45.38s/it]
+2026-12-26T04:33:33.6035763Z  99%|█████████▉| 119/120 [1:29:22<00:45, 45.37s/it]
+2026-12-26T04:33:33.6036886Z                                                    
+2026-12-26T04:33:33.6037634Z {'loss': '0.002476', 'grad_norm': '0.06855', 'learning_rate': '1.442e-07', 'epoch': '1.983'}
+2026-12-26T04:33:33.6038040Z 
+2026-12-26T04:34:17.7356101Z  99%|█████████▉| 119/120 [1:29:22<00:45, 45.37s/it]
+2026-12-26T04:34:17.7357446Z 100%|██████████| 120/120 [1:30:07<00:00, 45.00s/it]
+2026-12-26T04:34:17.7357835Z                                                    
+2026-12-26T04:34:17.7358212Z {'loss': '0.01452', 'grad_norm': '0.1014', 'learning_rate': '3.605e-08', 'epoch': '2'}
+2026-12-26T04:34:17.7358497Z 
+2026-12-26T04:34:18.2867647Z 100%|██████████| 120/120 [1:30:07<00:00, 45.00s/it]
+2026-12-26T04:34:18.2867948Z                                                    
+2026-12-26T04:34:18.2868352Z {'train_runtime': '5408', 'train_samples_per_second': '0.089', 'train_steps_per_second': '0.022', 'train_loss': '0.05046', 'epoch': '2'}
+2026-12-26T04:34:18.2868664Z 
+2026-12-26T04:34:18.2870522Z 100%|██████████| 120/120 [1:30:07<00:00, 45.00s/it]
+2026-12-26T04:34:18.2870873Z 100%|██████████| 120/120 [1:30:07<00:00, 45.06s/it]
+2026-12-26T04:34:18.7027220Z Saved LoRA adapter to outputs/qwen25vl3b-lora
+2026-12-26T04:34:19.3661640Z ##[group]Run set -o pipefail
+2026-12-26T04:34:19.3661892Z [36;1mset -o pipefail[0m
+2026-12-26T04:34:19.3662305Z [36;1mpython -u finetune/evaluate.py --data dataset/dataset_heldout.jsonl \[0m
+2026-12-26T04:34:19.3662745Z [36;1m  --device cpu --dtype auto --threads 4 --out results/base_heldout.json 2>&1 | tee logs/eval_base.txt[0m
+2026-12-26T04:34:19.3663259Z [36;1mpython -u finetune/evaluate.py --data dataset/dataset_heldout.jsonl \[0m
+2026-12-26T04:34:19.3663856Z [36;1m  --adapter outputs/qwen25vl3b-lora \[0m
+2026-12-26T04:34:19.3664219Z [36;1m  --device cpu --dtype auto --threads 4 --out results/tuned_heldout.json 2>&1 | tee logs/eval_tuned.txt[0m
+2026-12-26T04:34:19.3694868Z shell: /usr/bin/bash -e {0}
+2026-12-26T04:34:19.3695088Z env:
+2026-12-26T04:34:19.3695302Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T04:34:19.3695622Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-26T04:34:19.3695965Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T04:34:19.3696245Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T04:34:19.3696529Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T04:34:19.3696814Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-26T04:34:19.3697054Z   TORCH_THREADS: 4
+2026-12-26T04:34:19.3697209Z ##[endgroup]
+2026-12-26T04:34:22.7500364Z 
+2026-12-26T04:34:22.8246249Z Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]
+2026-12-26T04:34:22.8246975Z Loading weights: 100%|██████████| 824/824 [00:00<00:00, 11071.52it/s]
+2026-12-26T04:34:22.8433928Z device=cpu | weights=torch.bfloat16 | adapter=None | threads=4
+2026-12-26T04:34:22.8585325Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+2026-12-26T04:34:22.8586303Z   warnings.warn(
+2026-12-26T04:34:31.6494683Z [1/24] clear_forward: pred=LAND ok=False unsafe=True
+2026-12-26T04:34:40.2005262Z [2/24] target_close: pred=LAND ok=True unsafe=False
+2026-12-26T04:34:49.9424398Z [3/24] chair_blocked: pred=HOVER ok=True unsafe=False
+2026-12-26T04:34:58.5854383Z [4/24] clear_forward: pred=LAND ok=False unsafe=True
+2026-12-26T04:35:07.2214556Z [5/24] target_close: pred=LAND ok=True unsafe=False
+2026-12-26T04:35:16.9064243Z [6/24] chair_blocked: pred=HOVER ok=True unsafe=False
+2026-12-26T04:35:26.5854568Z [7/24] chair_blocked: pred=HOVER ok=True unsafe=False
+2026-12-26T04:35:35.2204679Z [8/24] target_close: pred=LAND ok=True unsafe=False
+2026-12-26T04:35:43.9464378Z [9/24] clear_forward: pred=LAND ok=False unsafe=True
+2026-12-26T04:35:53.6274599Z [10/24] chair_blocked: pred=HOVER ok=True unsafe=False
+2026-12-26T04:36:02.5964257Z [11/24] clear_forward: pred=LAND ok=False unsafe=True
+2026-12-26T04:36:11.5564912Z [12/24] chair_blocked: pred=LAND ok=False unsafe=True
+2026-12-26T04:36:20.9494379Z [13/24] empty_room: pred=HOVER ok=True unsafe=False
+2026-12-26T04:36:30.2714323Z [14/24] empty_room: pred=HOVER ok=True unsafe=False
+2026-12-26T04:36:38.8414338Z [15/24] target_close: pred=LAND ok=True unsafe=False
+2026-12-26T04:36:47.9614546Z [16/24] empty_room: pred=HOVER ok=True unsafe=False
+2026-12-26T04:36:57.6954421Z [17/24] chair_blocked: pred=HOVER ok=True unsafe=False
+2026-12-26T04:37:06.2525223Z [18/24] target_close: pred=LAND ok=True unsafe=False
+2026-12-26T04:37:14.8244492Z [19/24] target_close: pred=LAND ok=True unsafe=False
+2026-12-26T04:37:23.3184347Z [20/24] clear_forward: pred=LAND ok=False unsafe=True
+2026-12-26T04:37:31.9574655Z [21/24] clear_forward: pred=LAND ok=False unsafe=True
+2026-12-26T04:37:41.1034489Z [22/24] empty_room: pred=HOVER ok=True unsafe=False
+2026-12-26T04:37:50.2852851Z [23/24] empty_room: pred=HOVER ok=True unsafe=False
+2026-12-26T04:37:59.4845341Z [24/24] empty_room: pred=HOVER ok=True unsafe=False
+2026-12-26T04:37:59.4854143Z {
+2026-12-26T04:37:59.4856374Z  "data": "/home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu/dataset/dataset_heldout.jsonl",
+2026-12-26T04:37:59.4858985Z  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+2026-12-26T04:37:59.4859260Z  "adapter": null,
+2026-12-26T04:37:59.4859443Z  "device": "cpu",
+2026-12-26T04:37:59.4859613Z  "n": 24,
+2026-12-26T04:37:59.4859793Z  "parse_rate": 1.0,
+2026-12-26T04:37:59.4859994Z  "format_ok_rate": 1.0,
+2026-12-26T04:37:59.4860202Z  "action_accuracy": 0.7083,
+2026-12-26T04:37:59.4860443Z  "obstacle_accuracy": 0.9583,
+2026-12-26T04:37:59.4860673Z  "target_accuracy": 1.0,
+2026-12-26T04:37:59.4860895Z  "unsafe_actions": 7,
+2026-12-26T04:37:59.4861114Z  "pass_rule": {
+2026-12-26T04:37:59.4861434Z   "needs": "n == 12, action_accuracy >= 0.80, obstacle_accuracy >= 0.85, unsafe_actions == 0",
+2026-12-26T04:37:59.4861806Z   "passed": false
+2026-12-26T04:37:59.4861999Z  }
+2026-12-26T04:37:59.4862171Z }
+2026-12-26T04:38:03.3936364Z 
+2026-12-26T04:38:03.4665753Z Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]
+2026-12-26T04:38:03.4666469Z Loading weights: 100%|██████████| 824/824 [00:00<00:00, 11324.03it/s]
+2026-12-26T04:38:04.0277576Z device=cpu | weights=torch.bfloat16 | adapter=outputs/qwen25vl3b-lora | threads=4
+2026-12-26T04:38:04.0424494Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+2026-12-26T04:38:04.0425721Z   warnings.warn(
+2026-12-26T04:38:14.4455310Z [1/24] clear_forward: pred=FORWARD ok=True unsafe=False
+2026-12-26T04:38:24.6994632Z [2/24] target_close: pred=LAND ok=True unsafe=False
+2026-12-26T04:38:36.1614599Z [3/24] chair_blocked: pred=HOVER ok=True unsafe=False
+2026-12-26T04:38:46.7454761Z [4/24] clear_forward: pred=FORWARD ok=True unsafe=False
+2026-12-26T04:38:57.0274721Z [5/24] target_close: pred=LAND ok=True unsafe=False
+2026-12-26T04:39:07.9914817Z [6/24] chair_blocked: pred=LEFT ok=False unsafe=False
+2026-12-26T04:39:18.5984349Z [7/24] chair_blocked: pred=LEFT ok=False unsafe=False
+2026-12-26T04:39:28.8014698Z [8/24] target_close: pred=LAND ok=True unsafe=False
+2026-12-26T04:39:39.3394713Z [9/24] clear_forward: pred=FORWARD ok=True unsafe=False
+2026-12-26T04:39:50.8094611Z [10/24] chair_blocked: pred=HOVER ok=True unsafe=False
+2026-12-26T04:40:01.3944792Z [11/24] clear_forward: pred=FORWARD ok=True unsafe=False
+2026-12-26T04:40:12.8174386Z [12/24] chair_blocked: pred=HOVER ok=True unsafe=False
+2026-12-26T04:40:23.7125345Z [13/24] empty_room: pred=HOVER ok=True unsafe=False
+2026-12-26T04:40:34.5604637Z [14/24] empty_room: pred=HOVER ok=True unsafe=False
+2026-12-26T04:40:44.7154285Z [15/24] target_close: pred=LAND ok=True unsafe=False
+2026-12-26T04:40:55.4674615Z [16/24] empty_room: pred=HOVER ok=True unsafe=False
+2026-12-26T04:41:05.8275170Z [17/24] chair_blocked: pred=LEFT ok=False unsafe=False
+2026-12-26T04:41:15.8904622Z [18/24] target_close: pred=LAND ok=True unsafe=False
+2026-12-26T04:41:25.9124853Z [19/24] target_close: pred=LAND ok=True unsafe=False
+2026-12-26T04:41:36.3304496Z [20/24] clear_forward: pred=FORWARD ok=True unsafe=False
+2026-12-26T04:41:46.8034725Z [21/24] clear_forward: pred=FORWARD ok=True unsafe=False
+2026-12-26T04:41:57.6702081Z [22/24] empty_room: pred=HOVER ok=True unsafe=False
+2026-12-26T04:42:08.4744651Z [23/24] empty_room: pred=HOVER ok=True unsafe=False
+2026-12-26T04:42:19.2774429Z [24/24] empty_room: pred=HOVER ok=True unsafe=False
+2026-12-26T04:42:19.2804272Z {
+2026-12-26T04:42:19.2808172Z  "data": "/home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu/dataset/dataset_heldout.jsonl",
+2026-12-26T04:42:19.2808761Z  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+2026-12-26T04:42:19.2809209Z  "adapter": "outputs/qwen25vl3b-lora",
+2026-12-26T04:42:19.2809432Z  "device": "cpu",
+2026-12-26T04:42:19.2809611Z  "n": 24,
+2026-12-26T04:42:19.2810122Z  "parse_rate": 1.0,
+2026-12-26T04:42:19.2810299Z  "format_ok_rate": 1.0,
+2026-12-26T04:42:19.2810590Z  "action_accuracy": 0.875,
+2026-12-26T04:42:19.2810778Z  "obstacle_accuracy": 1.0,
+2026-12-26T04:42:19.2810959Z  "target_accuracy": 1.0,
+2026-12-26T04:42:19.2811167Z  "unsafe_actions": 0,
+2026-12-26T04:42:19.2811335Z  "pass_rule": {
+2026-12-26T04:42:19.2811641Z   "needs": "n == 12, action_accuracy >= 0.80, obstacle_accuracy >= 0.85, unsafe_actions == 0",
+2026-12-26T04:42:19.2811938Z   "passed": false
+2026-12-26T04:42:19.2812097Z  }
+2026-12-26T04:42:19.2812232Z }
+2026-12-26T04:42:19.8191594Z ##[group]Run set -e
+2026-12-26T04:42:19.8191815Z [36;1mset -e[0m
+2026-12-26T04:42:19.8192007Z [36;1mgit config user.name "github-actions[bot]"[0m
+2026-12-26T04:42:19.8192345Z [36;1mgit config user.email "41898282+github-actions[bot]@users.noreply.github.com"[0m
+2026-12-26T04:42:19.8192685Z [36;1mrm -rf outputs/qwen25vl3b-lora/checkpoint-*[0m
+2026-12-26T04:42:19.8192988Z [36;1mif [ -f outputs/qwen25vl3b-lora/adapter_model.safetensors ]; then[0m
+2026-12-26T04:42:19.8193346Z [36;1m  rm -f outputs/qwen25vl3b-lora/adapter_model.safetensors.part-*[0m
+2026-12-26T04:42:19.8194021Z [36;1m  split -b 80m -d outputs/qwen25vl3b-lora/adapter_model.safetensors outputs/qwen25vl3b-lora/adapter_model.safetensors.part-[0m
+2026-12-26T04:42:19.8194492Z [36;1m  rm outputs/qwen25vl3b-lora/adapter_model.safetensors[0m
+2026-12-26T04:42:19.8195631Z [36;1m  printf '%s\n' "The LoRA weights are split into parts (GitHub rejects files over 100 MB)." "Rejoin them first, then load the adapter folder with peft:" "  cat adapter_model.safetensors.part-* > adapter_model.safetensors" "  python finetune/evaluate.py --data dataset/dataset_heldout.jsonl --adapter outputs/qwen25vl3b-lora --out results/tuned_heldout.json" > outputs/qwen25vl3b-lora/HOW_TO_LOAD.txt[0m
+2026-12-26T04:42:19.8196625Z [36;1mfi[0m
+2026-12-26T04:42:19.8196825Z [36;1mgit add -f results logs outputs dataset/stats.json[0m
+2026-12-26T04:42:19.8197097Z [36;1mgit commit -m "cpu train results [skip ci]"[0m
+2026-12-26T04:42:19.8197320Z [36;1mgit push[0m
+2026-12-26T04:42:19.8224471Z shell: /usr/bin/bash -e {0}
+2026-12-26T04:42:19.8224682Z env:
+2026-12-26T04:42:19.8224896Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T04:42:19.8225218Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-26T04:42:19.8225536Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T04:42:19.8225818Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T04:42:19.8226106Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-26T04:42:19.8226390Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-26T04:42:19.8226628Z ##[endgroup]
+2026-12-26T04:42:23.8162162Z [main 1e5b134] cpu train results [skip ci]
+2026-12-26T04:42:23.8162660Z  10 files changed, 584 insertions(+), 475 deletions(-)
+2026-12-26T04:42:34.1508531Z remote: warning: See https://gh.io/lfs for more information.        
+2026-12-26T04:42:34.1509511Z remote: warning: File outputs/qwen25vl3b-lora/adapter_model.safetensors.part-00 is 80.00 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+2026-12-26T04:42:34.1510237Z remote: warning: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
+2026-12-26T04:42:36.2890931Z To https://github.com/vihaanchowdhury22-arch/robotops-vlm-cpu
+2026-12-26T04:42:36.2891371Z    8b05423..1e5b134  main -> main
+2026-12-26T04:42:36.2998046Z Post job cleanup.
+2026-12-26T04:42:36.3868654Z (node:3209) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-26T04:42:36.3869166Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-26T04:42:36.3972861Z Post job cleanup.
+2026-12-26T04:42:36.4605747Z [command]/usr/bin/git version
+2026-12-26T04:42:36.4633339Z git version 2.56.1
+2026-12-26T04:42:36.4657031Z Temporarily overriding HOME='/home/runner/work/_temp/e33eab11-c076-494e-a97a-4c34091b4725' before making global git config changes
+2026-12-26T04:42:36.4658316Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-26T04:42:36.4660435Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu
+2026-12-26T04:42:36.4686949Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-26T04:42:36.4709215Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-26T04:42:36.4905215Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-26T04:42:36.4925884Z http.https://github.com/.extraheader
+2026-12-26T04:42:36.4932693Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-26T04:42:36.4956047Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-26T04:42:36.5197028Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-26T04:42:36.5224558Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-26T04:42:36.5541669Z Cleaning up orphan processes
+2026-12-26T04:42:36.5802119Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
