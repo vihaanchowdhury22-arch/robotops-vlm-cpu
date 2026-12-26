@@ -1,0 +1,9 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+device=cpu | weights=4-bit NF4 | compute=torch.float32 | threads=4
+load: 226.0 s | peak RAM 14.5 GB
+trainable params: 47,595,520 || all params: 10,340,372,992 || trainable%: 0.4603
+sample: seq=273 tokens | labelled=33 | prep=0.5 s
+train step (forward+backward): 149.7 s | loss 0.7245 | tensors with grad 480 | peak RAM 14.67 GB
+generate: 534.8 s | parse_error=None | format_ok=True
+RAW_OUTPUT: {"obstacle_ahead": true, "target_visible": false, "action": "HOVER", "reason": "Chairs block the room; hover and re-plan."}
+GLM_BENCH_JSON {"load_seconds": 226.0, "load_peak_ram_gb": 14.5, "compute_dtype": "torch.float32", "sample_tokens": 273, "labelled_tokens": 33, "prep_seconds": 0.5, "train_step_seconds": 149.7, "loss": 0.7245311141014099, "train_peak_ram_gb": 14.67, "tensors_with_grad": 480, "generate_seconds": 534.8, "raw_output": "{\"obstacle_ahead\": true, \"target_visible\": false, \"action\": \"HOVER\", \"reason\": \"Chairs block the room; hover and re-plan.\"}", "parse_error": null, "format_ok": true, "generate_peak_ram_gb": 14.67, "total_seconds": 914.5}

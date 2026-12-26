@@ -1,0 +1,21 @@
+No --drone-test given: building from real_frames only; benchmark will be empty.
+{
+ "total_pairs": 372,
+ "train": 348,
+ "heldout": 24,
+ "heldout_percent": 6.5,
+ "benchmark_frames": 0,
+ "train_by_class": {
+  "target_close": 90,
+  "chair_blocked": 78,
+  "empty_room": 90,
+  "clear_forward": 90
+ },
+ "heldout_by_class": {
+  "chair_blocked": 6,
+  "target_close": 6,
+  "empty_room": 6,
+  "clear_forward": 6
+ },
+ "benchmark_by_class": {}
+}
