@@ -35,6 +35,11 @@ available, else CPU (`--device auto` by default; `cpu` or `cuda` to force).
      the path (`chair_blocked`) and 12 rooms with a red box rendered on the floor
      (`clear_forward`: small box ahead, `target_close`: large centered box) or no
      box (`empty_room`).
+* Labels follow the prompt: `target_close` -> `LAND`, `clear_forward` -> `FORWARD`,
+  `empty_room` -> `HOVER` (no red box), `chair_blocked` -> `LEFT`/`RIGHT`/`HOVER`
+  (5/2/1 photos). Earlier runs had random actions on some `target_close` and
+  `empty_room` photos (noise); this was fixed in `labels_real.json` and
+  `make_real_frames.py`.
 * Total: **284 pairs** = 240 augmented + 44 real. **Train 256, held-out 28 (9.9%)**,
   7 held-out per class. Benchmark: 12 frames.
 * Chat format: each JSONL line has `messages` with `system`, `user` (image + text),
@@ -124,6 +129,15 @@ python train_qlora.py --data dataset/dataset_train.jsonl \
     --resume outputs/qwen25vl3b-lora/checkpoint-25
 ```
 
+Warm start (keep training an existing adapter, no optimizer state):
+
+```bash
+cat outputs/qwen25vl3b-lora/adapter_model.safetensors.part-* > outputs/qwen25vl3b-lora/adapter_model.safetensors
+python train_qlora.py --data dataset/dataset_train.jsonl \
+    --output outputs/qwen25vl3b-lora-2 --epochs 2 \
+    --init-adapter outputs/qwen25vl3b-lora
+```
+
 ## What is and is not verified
 
 * Locally verified on CPU (torch 2.16 CPU, transformers 5.27.1, peft 0.22, accelerate 1.16):
@@ -170,6 +184,21 @@ python train_qlora.py --data dataset/dataset_train.jsonl \
   The 15-step adapter cut unsafe actions from 11 to 6 but did not raise action
   accuracy yet. The 12-frame benchmark score does not exist: `drone-vlm-test/`
   is still missing. Pass rule not met and not testable on the real benchmark.
+* Second real CPU run (run 51871391514, 2-epoch workflow, same slow runner: 4 vCPU
+  EPYC 7763, about 326 s per optimizer step). `--time-budget-min 105` stopped at
+  step 20 of 120 (0.33 epoch, train_loss 0.2301, 108 min). Adapter saved and
+  committed (split parts). Held-out results (24 frames, labels as above):
+
+  | Model | Action acc | Obstacle acc | Target acc | Unsafe actions |
+  |---|---|---|---|---|
+  | Base Qwen2.5-VL-3B-Instruct | 0.5417 | 0.7917 | 1.0 | 11 |
+  | + LoRA (20 steps) | 0.75 | 0.75 | 1.0 | 6 |
+
+  Action accuracy rose from 0.50 to 0.75. All 6 unsafe actions and all action
+  errors are the 6 frames of one held-out chair photo (`chair_06`): the model
+  says `FORWARD` (clear path) on it. `forward_07` and `empty_03` frames are now
+  correct. So the model still does not detect an unseen chair photo well.
+  Next data fix: more chair photos in the training set.
 * An earlier run on a faster runner finished all 60 steps (1 epoch, train_loss
   0.1086, 43.5 min) and on 12 held-out frames scored base action 0.583 /
   obstacle 0.917 / unsafe 9, tuned action 0.75 / obstacle 0.75 / unsafe 7.
