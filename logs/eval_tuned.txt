@@ -1,30 +1,30 @@
-Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights: 100%|██████████| 824/824 [00:00<00:00, 11324.03it/s]
-device=cpu | weights=torch.bfloat16 | adapter=outputs/qwen25vl3b-lora | threads=4
+Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:   0%|          | 1/824 [00:04<55:41,  4.06s/it]Loading weights:  13%|█▎        | 111/824 [00:04<00:21, 33.11it/s]Loading weights:  15%|█▌        | 124/824 [00:05<00:21, 32.56it/s]Loading weights:  16%|█▋        | 135/824 [00:05<00:20, 33.74it/s]Loading weights:  18%|█▊        | 147/824 [00:05<00:20, 33.08it/s]Loading weights:  19%|█▉        | 159/824 [00:06<00:20, 32.75it/s]Loading weights:  21%|██        | 171/824 [00:06<00:20, 32.58it/s]Loading weights:  22%|██▏       | 183/824 [00:06<00:18, 34.03it/s]Loading weights:  23%|██▎       | 188/824 [00:06<00:18, 34.33it/s]Loading weights:  24%|██▎       | 195/824 [00:07<00:21, 29.76it/s]Loading weights:  25%|██▌       | 207/824 [00:07<00:19, 31.30it/s]Loading weights:  27%|██▋       | 219/824 [00:07<00:17, 35.29it/s]Loading weights:  27%|██▋       | 223/824 [00:08<00:18, 31.84it/s]Loading weights:  28%|██▊       | 231/824 [00:08<00:17, 34.04it/s]Loading weights:  29%|██▊       | 235/824 [00:08<00:20, 28.78it/s]Loading weights:  29%|██▉       | 243/824 [00:08<00:18, 31.35it/s]Loading weights:  31%|███       | 255/824 [00:09<00:18, 31.02it/s]Loading weights:  32%|███▏      | 267/824 [00:09<00:15, 35.60it/s]Loading weights:  33%|███▎      | 271/824 [00:09<00:19, 28.09it/s]Loading weights:  34%|███▍      | 279/824 [00:09<00:15, 34.76it/s]Loading weights:  34%|███▍      | 284/824 [00:09<00:16, 32.64it/s]Loading weights:  35%|███▌      | 291/824 [00:10<00:15, 33.41it/s]Loading weights:  37%|███▋      | 303/824 [00:10<00:17, 30.29it/s]Loading weights:  38%|███▊      | 315/824 [00:10<00:15, 32.56it/s]Loading weights:  39%|███▊      | 319/824 [00:11<00:16, 30.21it/s]Loading weights:  40%|███▉      | 327/824 [00:11<00:14, 34.95it/s]Loading weights:  40%|████      | 331/824 [00:11<00:15, 32.86it/s]Loading weights:  41%|████      | 339/824 [00:11<00:17, 27.46it/s]Loading weights:  43%|████▎     | 351/824 [00:11<00:13, 34.76it/s]Loading weights:  43%|████▎     | 355/824 [00:12<00:14, 31.41it/s]Loading weights:  44%|████▍     | 363/824 [00:12<00:14, 31.64it/s]Loading weights:  46%|████▌     | 375/824 [00:12<00:13, 32.27it/s]Loading weights:  47%|████▋     | 387/824 [00:13<00:13, 33.07it/s]Loading weights:  47%|████▋     | 391/824 [00:13<00:16, 26.93it/s]Loading weights:  49%|████▊     | 401/824 [00:13<00:12, 34.09it/s]Loading weights:  50%|████▉     | 411/824 [00:13<00:13, 30.53it/s]Loading weights:  51%|█████▏    | 423/824 [00:14<00:11, 35.15it/s]Loading weights:  53%|█████▎    | 438/824 [00:14<00:07, 50.26it/s]Loading weights:  55%|█████▍    | 452/824 [00:14<00:07, 46.71it/s]Loading weights:  59%|█████▉    | 490/824 [00:14<00:03, 93.13it/s]Loading weights:  61%|██████▏   | 506/824 [00:14<00:03, 102.04it/s]Loading weights:  64%|██████▎   | 524/824 [00:15<00:02, 100.99it/s]Loading weights:  66%|██████▌   | 540/824 [00:15<00:02, 108.73it/s]Loading weights:  68%|██████▊   | 558/824 [00:15<00:02, 114.45it/s]Loading weights:  69%|██████▉   | 572/824 [00:15<00:02, 117.70it/s]Loading weights:  71%|███████▏  | 588/824 [00:15<00:01, 126.88it/s]Loading weights:  73%|███████▎  | 602/824 [00:15<00:01, 119.92it/s]Loading weights:  75%|███████▍  | 615/824 [00:15<00:02, 90.41it/s] Loading weights:  76%|███████▌  | 628/824 [00:16<00:02, 93.36it/s]Loading weights:  78%|███████▊  | 639/824 [00:16<00:01, 94.27it/s]Loading weights:  82%|████████▏ | 672/824 [00:16<00:01, 139.54it/s]Loading weights:  84%|████████▎ | 690/824 [00:16<00:00, 134.03it/s]Loading weights:  87%|████████▋ | 714/824 [00:16<00:00, 128.91it/s]Loading weights:  88%|████████▊ | 728/824 [00:16<00:00, 130.99it/s]Loading weights:  90%|█████████ | 742/824 [00:17<00:01, 72.39it/s] Loading weights:  91%|█████████▏| 753/824 [00:17<00:01, 39.60it/s]Loading weights:  92%|█████████▏| 762/824 [00:18<00:01, 38.43it/s]Loading weights:  93%|█████████▎| 769/824 [00:18<00:01, 31.43it/s]Loading weights:  94%|█████████▍| 776/824 [00:19<00:01, 25.35it/s]Loading weights:  95%|█████████▍| 780/824 [00:19<00:02, 19.26it/s]Loading weights:  95%|█████████▌| 784/824 [00:19<00:01, 20.10it/s]Loading weights:  96%|█████████▌| 787/824 [00:19<00:01, 19.11it/s]Loading weights:  97%|█████████▋| 798/824 [00:21<00:01, 18.90it/s]Loading weights:  97%|█████████▋| 801/824 [00:21<00:02,  9.78it/s]Loading weights:  97%|█████████▋| 803/824 [00:21<00:02,  9.98it/s]Loading weights: 100%|█████████▉| 821/824 [00:24<00:00,  7.04it/s]Loading weights: 100%|██████████| 824/824 [00:24<00:00, 33.15it/s]
+device=cpu | weights=torch.float32 | adapter=outputs/qwen25vl3b-lora | threads=4
 /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
   warnings.warn(
-[1/24] clear_forward: pred=FORWARD ok=True unsafe=False
+[1/24] chair_blocked: pred=HOVER ok=True unsafe=False
 [2/24] target_close: pred=LAND ok=True unsafe=False
 [3/24] chair_blocked: pred=HOVER ok=True unsafe=False
-[4/24] clear_forward: pred=FORWARD ok=True unsafe=False
-[5/24] target_close: pred=LAND ok=True unsafe=False
-[6/24] chair_blocked: pred=LEFT ok=False unsafe=False
-[7/24] chair_blocked: pred=LEFT ok=False unsafe=False
-[8/24] target_close: pred=LAND ok=True unsafe=False
-[9/24] clear_forward: pred=FORWARD ok=True unsafe=False
-[10/24] chair_blocked: pred=HOVER ok=True unsafe=False
-[11/24] clear_forward: pred=FORWARD ok=True unsafe=False
-[12/24] chair_blocked: pred=HOVER ok=True unsafe=False
-[13/24] empty_room: pred=HOVER ok=True unsafe=False
-[14/24] empty_room: pred=HOVER ok=True unsafe=False
+[4/24] chair_blocked: pred=HOVER ok=True unsafe=False
+[5/24] empty_room: pred=HOVER ok=True unsafe=False
+[6/24] empty_room: pred=HOVER ok=True unsafe=False
+[7/24] empty_room: pred=HOVER ok=True unsafe=False
+[8/24] clear_forward: pred=FORWARD ok=True unsafe=False
+[9/24] chair_blocked: pred=HOVER ok=True unsafe=False
+[10/24] empty_room: pred=HOVER ok=True unsafe=False
+[11/24] target_close: pred=LAND ok=True unsafe=False
+[12/24] empty_room: pred=HOVER ok=True unsafe=False
+[13/24] chair_blocked: pred=HOVER ok=True unsafe=False
+[14/24] target_close: pred=LAND ok=True unsafe=False
 [15/24] target_close: pred=LAND ok=True unsafe=False
-[16/24] empty_room: pred=HOVER ok=True unsafe=False
-[17/24] chair_blocked: pred=LEFT ok=False unsafe=False
+[16/24] clear_forward: pred=FORWARD ok=True unsafe=False
+[17/24] chair_blocked: pred=HOVER ok=True unsafe=False
 [18/24] target_close: pred=LAND ok=True unsafe=False
-[19/24] target_close: pred=LAND ok=True unsafe=False
+[19/24] clear_forward: pred=FORWARD ok=True unsafe=False
 [20/24] clear_forward: pred=FORWARD ok=True unsafe=False
 [21/24] clear_forward: pred=FORWARD ok=True unsafe=False
-[22/24] empty_room: pred=HOVER ok=True unsafe=False
-[23/24] empty_room: pred=HOVER ok=True unsafe=False
+[22/24] clear_forward: pred=FORWARD ok=True unsafe=False
+[23/24] target_close: pred=LAND ok=True unsafe=False
 [24/24] empty_room: pred=HOVER ok=True unsafe=False
 {
  "data": "/home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu/dataset/dataset_heldout.jsonl",
@@ -34,8 +34,8 @@ device=cpu | weights=torch.bfloat16 | adapter=outputs/qwen25vl3b-lora | threads=
  "n": 24,
  "parse_rate": 1.0,
  "format_ok_rate": 1.0,
- "action_accuracy": 0.875,
- "obstacle_accuracy": 1.0,
+ "action_accuracy": 1.0,
+ "obstacle_accuracy": 0.75,
  "target_accuracy": 1.0,
  "unsafe_actions": 0,
  "pass_rule": {

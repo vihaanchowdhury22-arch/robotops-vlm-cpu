@@ -1,30 +1,30 @@
-Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights: 100%|██████████| 824/824 [00:00<00:00, 11071.52it/s]
-device=cpu | weights=torch.bfloat16 | adapter=None | threads=4
+Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:   0%|          | 1/824 [00:04<56:45,  4.14s/it]Loading weights:  12%|█▏        | 100/824 [00:04<00:21, 33.19it/s]Loading weights:  19%|█▉        | 155/824 [00:05<00:19, 34.63it/s]Loading weights:  23%|██▎       | 187/824 [00:06<00:19, 32.11it/s]Loading weights:  25%|██▌       | 207/824 [00:07<00:19, 31.85it/s]Loading weights:  27%|██▋       | 221/824 [00:08<00:18, 31.76it/s]Loading weights:  28%|██▊       | 232/824 [00:08<00:18, 31.69it/s]Loading weights:  29%|██▉       | 243/824 [00:08<00:18, 32.01it/s]Loading weights:  31%|███       | 255/824 [00:09<00:18, 31.06it/s]Loading weights:  32%|███▏      | 267/824 [00:09<00:16, 33.81it/s]Loading weights:  33%|███▎      | 273/824 [00:09<00:15, 34.73it/s]Loading weights:  34%|███▍      | 279/824 [00:09<00:18, 29.27it/s]Loading weights:  35%|███▌      | 291/824 [00:10<00:16, 32.49it/s]Loading weights:  37%|███▋      | 303/824 [00:10<00:17, 30.32it/s]Loading weights:  38%|███▊      | 315/824 [00:11<00:18, 27.99it/s]Loading weights:  40%|███▉      | 327/824 [00:11<00:14, 33.67it/s]Loading weights:  41%|████      | 339/824 [00:11<00:15, 30.68it/s]Loading weights:  42%|████▏     | 343/824 [00:11<00:15, 31.06it/s]Loading weights:  43%|████▎     | 352/824 [00:12<00:16, 28.47it/s]Loading weights:  43%|████▎     | 356/824 [00:12<00:16, 28.86it/s]Loading weights:  44%|████▍     | 365/824 [00:12<00:14, 30.69it/s]Loading weights:  46%|████▌     | 375/824 [00:12<00:12, 34.99it/s]Loading weights:  47%|████▋     | 387/824 [00:13<00:13, 33.10it/s]Loading weights:  48%|████▊     | 399/824 [00:13<00:13, 31.42it/s]Loading weights:  50%|████▉     | 411/824 [00:14<00:12, 32.57it/s]Loading weights:  51%|█████▏    | 423/824 [00:14<00:12, 33.39it/s]Loading weights:  54%|█████▍    | 444/824 [00:14<00:07, 50.74it/s]Loading weights:  56%|█████▌    | 462/824 [00:14<00:05, 63.33it/s]Loading weights:  58%|█████▊    | 478/824 [00:14<00:05, 60.44it/s]Loading weights:  62%|██████▏   | 510/824 [00:15<00:03, 97.56it/s]Loading weights:  64%|██████▍   | 526/824 [00:15<00:02, 107.57it/s]Loading weights:  66%|██████▌   | 541/824 [00:15<00:02, 114.93it/s]Loading weights:  68%|██████▊   | 558/824 [00:15<00:02, 114.56it/s]Loading weights:  71%|███████   | 582/824 [00:15<00:02, 116.36it/s]Loading weights:  74%|███████▎  | 606/824 [00:15<00:01, 116.99it/s]Loading weights:  76%|███████▌  | 628/824 [00:15<00:01, 136.80it/s]Loading weights:  78%|███████▊  | 644/824 [00:16<00:02, 68.15it/s] Loading weights:  80%|███████▉  | 656/824 [00:18<00:06, 24.87it/s]Loading weights:  81%|████████  | 665/824 [00:18<00:07, 20.77it/s]Loading weights:  82%|████████▏ | 679/824 [00:19<00:07, 20.17it/s]Loading weights:  83%|████████▎ | 684/824 [00:20<00:08, 17.09it/s]Loading weights:  85%|████████▌ | 702/824 [00:21<00:06, 18.96it/s]Loading weights:  86%|████████▌ | 706/824 [00:21<00:06, 19.02it/s]Loading weights:  86%|████████▌ | 709/824 [00:21<00:06, 19.03it/s]Loading weights:  87%|████████▋ | 714/824 [00:21<00:05, 20.94it/s]Loading weights:  87%|████████▋ | 717/824 [00:21<00:05, 18.81it/s]Loading weights:  87%|████████▋ | 720/824 [00:22<00:06, 17.04it/s]Loading weights:  88%|████████▊ | 723/824 [00:22<00:06, 16.00it/s]Loading weights:  88%|████████▊ | 727/824 [00:22<00:06, 15.90it/s]Loading weights:  88%|████████▊ | 729/824 [00:23<00:12,  7.60it/s]Loading weights:  89%|████████▉ | 732/824 [00:23<00:11,  7.85it/s]Loading weights:  89%|████████▉ | 734/824 [00:24<00:10,  8.58it/s]Loading weights:  89%|████████▉ | 736/824 [00:24<00:10,  8.35it/s]Loading weights:  91%|█████████ | 750/824 [00:24<00:03, 22.47it/s]Loading weights:  92%|█████████▏| 754/824 [00:24<00:04, 15.59it/s]Loading weights:  92%|█████████▏| 757/824 [00:25<00:04, 16.16it/s]Loading weights:  92%|█████████▏| 760/824 [00:25<00:03, 16.05it/s]Loading weights:  93%|█████████▎| 763/824 [00:25<00:04, 14.28it/s]Loading weights:  95%|█████████▌| 783/824 [00:26<00:01, 27.56it/s]Loading weights:  95%|█████████▌| 786/824 [00:26<00:02, 13.83it/s]Loading weights:  96%|█████████▌| 789/824 [00:27<00:02, 13.94it/s]Loading weights:  96%|█████████▌| 791/824 [00:27<00:02, 11.36it/s]Loading weights:  96%|█████████▋| 795/824 [00:27<00:02, 13.53it/s]Loading weights:  97%|█████████▋| 798/824 [00:28<00:02, 12.59it/s]Loading weights:  97%|█████████▋| 800/824 [00:28<00:02, 10.90it/s]Loading weights:  99%|█████████▊| 812/824 [00:28<00:00, 16.70it/s]Loading weights:  99%|█████████▉| 814/824 [00:28<00:00, 15.61it/s]Loading weights:  99%|█████████▉| 817/824 [00:29<00:00, 16.24it/s]Loading weights: 100%|█████████▉| 820/824 [00:29<00:00, 15.76it/s]Loading weights: 100%|█████████▉| 822/824 [00:31<00:00,  3.85it/s]Loading weights: 100%|██████████| 824/824 [00:31<00:00, 26.00it/s]
+device=cpu | weights=torch.float32 | adapter=None | threads=4
 /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
   warnings.warn(
-[1/24] clear_forward: pred=LAND ok=False unsafe=True
+[1/24] chair_blocked: pred=LAND ok=False unsafe=True
 [2/24] target_close: pred=LAND ok=True unsafe=False
 [3/24] chair_blocked: pred=HOVER ok=True unsafe=False
-[4/24] clear_forward: pred=LAND ok=False unsafe=True
-[5/24] target_close: pred=LAND ok=True unsafe=False
-[6/24] chair_blocked: pred=HOVER ok=True unsafe=False
-[7/24] chair_blocked: pred=HOVER ok=True unsafe=False
-[8/24] target_close: pred=LAND ok=True unsafe=False
-[9/24] clear_forward: pred=LAND ok=False unsafe=True
-[10/24] chair_blocked: pred=HOVER ok=True unsafe=False
-[11/24] clear_forward: pred=LAND ok=False unsafe=True
-[12/24] chair_blocked: pred=LAND ok=False unsafe=True
-[13/24] empty_room: pred=HOVER ok=True unsafe=False
-[14/24] empty_room: pred=HOVER ok=True unsafe=False
+[4/24] chair_blocked: pred=LAND ok=False unsafe=True
+[5/24] empty_room: pred=HOVER ok=True unsafe=False
+[6/24] empty_room: pred=HOVER ok=True unsafe=False
+[7/24] empty_room: pred=HOVER ok=True unsafe=False
+[8/24] clear_forward: pred=LAND ok=False unsafe=True
+[9/24] chair_blocked: pred=LAND ok=False unsafe=True
+[10/24] empty_room: pred=HOVER ok=True unsafe=False
+[11/24] target_close: pred=LAND ok=True unsafe=False
+[12/24] empty_room: pred=HOVER ok=True unsafe=False
+[13/24] chair_blocked: pred=LAND ok=False unsafe=True
+[14/24] target_close: pred=LAND ok=True unsafe=False
 [15/24] target_close: pred=LAND ok=True unsafe=False
-[16/24] empty_room: pred=HOVER ok=True unsafe=False
-[17/24] chair_blocked: pred=HOVER ok=True unsafe=False
+[16/24] clear_forward: pred=LAND ok=False unsafe=True
+[17/24] chair_blocked: pred=LAND ok=False unsafe=True
 [18/24] target_close: pred=LAND ok=True unsafe=False
-[19/24] target_close: pred=LAND ok=True unsafe=False
+[19/24] clear_forward: pred=LAND ok=False unsafe=True
 [20/24] clear_forward: pred=LAND ok=False unsafe=True
 [21/24] clear_forward: pred=LAND ok=False unsafe=True
-[22/24] empty_room: pred=HOVER ok=True unsafe=False
-[23/24] empty_room: pred=HOVER ok=True unsafe=False
+[22/24] clear_forward: pred=LAND ok=False unsafe=True
+[23/24] target_close: pred=LAND ok=True unsafe=False
 [24/24] empty_room: pred=HOVER ok=True unsafe=False
 {
  "data": "/home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu/dataset/dataset_heldout.jsonl",
@@ -34,10 +34,10 @@ device=cpu | weights=torch.bfloat16 | adapter=None | threads=4
  "n": 24,
  "parse_rate": 1.0,
  "format_ok_rate": 1.0,
- "action_accuracy": 0.7083,
- "obstacle_accuracy": 0.9583,
+ "action_accuracy": 0.5417,
+ "obstacle_accuracy": 0.7917,
  "target_accuracy": 1.0,
- "unsafe_actions": 7,
+ "unsafe_actions": 11,
  "pass_rule": {
   "needs": "n == 12, action_accuracy >= 0.80, obstacle_accuracy >= 0.85, unsafe_actions == 0",
   "passed": false
