@@ -16,7 +16,7 @@ scoring rules, so the two fine-tunes can be compared directly.
 | `evaluate_glm.py` | Scores base or fine-tuned model. Same pass rule as the Qwen `evaluate.py`. Rewrites the result file after every frame, saves a partial result at `--time-budget-min`, and `--skip-done` resumes a partial result |
 | `bench_glm.py` | Real CPU benchmark: 4-bit load time/RAM, one training step (forward+backward) and one generated answer |
 | `.github/workflows/glm-smoke.yml` | Runs `bench_glm.py` on a runner and commits `logs/glm_bench.txt` |
-| `.github/workflows/glm-train.yml` | Builds the dataset, trains (inputs: time budget, epochs, max samples, warm start, compute dtype, gradient checkpointing) and commits the split adapter |
+| `.github/workflows/glm-train.yml` | Builds the dataset, trains (inputs: time budget, epochs, max samples, warm start, compute dtype, gradient checkpointing, lr) and commits the split adapter |
 | `.github/workflows/glm-eval.yml` | Scores base and/or fine-tuned on the held-out split and (when `drone-vlm-test/` is in the repo) the 12-frame benchmark |
 
 ## Why 4-bit on CPU
@@ -91,10 +91,31 @@ Base model, held-out set (`results/glm_base_heldout.json`), 24 frames, 6 per cla
 Reason text also matched the labels on all 24 frames. One runner was slow (~535 s/answer);
 the eval runner was fast (~23 s/frame), so speed numbers across runners are not comparable.
 
-Fine-tuned adapter: training was still in progress when this file was last updated
-(run `glm-train`: time budget 300 min, 2 epochs, grad accum 4, gradient checkpointing on,
-`cpu_dtype=float32`, dataset 348 train). The tuned held-out score will be added to
-`results/glm_tuned_heldout.json` when its evaluation finishes.
+Fine-tuned adapter, held-out set (`results/glm_tuned_heldout.json`, `logs/eval_glm_tuned.txt`;
+the log keeps the per-frame lines and the summary, progress-bar output left out),
+24 frames, 6 per class:
+
+Training (run 51973997579): 300-min budget, 2 epochs planned, grad accum 4, gradient
+checkpointing on, `cpu_dtype=float32`, dataset 348 train. Budget stopped training at
+step 38 of 174 (0.44 epoch), train loss 0.1899; the adapter is saved in
+`outputs/glm46v-flash-lora/` on `robotops-glm-cpu` (3 parts).
+
+Evaluation (run 52023524718): 24 frames in 559.7 s (21.5 s per frame after the first,
+which took 49.9 s) on a fast runner; adapter `outputs/glm46v-flash-lora`.
+
+| Metric | Base | + LoRA (38 steps, 0.44 epoch) |
+|---|---|---|
+| Valid JSON / format ok | 1.0 / 1.0 | 1.0 / 1.0 |
+| Action accuracy | 1.0 (24/24) | 1.0 (24/24) |
+| Obstacle accuracy | 1.0 (24/24) | 1.0 (24/24) |
+| Target accuracy | 1.0 (24/24) | 1.0 (24/24) |
+| Unsafe actions | 0 | 0 |
+| Reason text equal to label | 24/24 | 24/24 |
+| Pass rule (needs n == 12 benchmark frames) | not checked: `drone-vlm-test/` missing | not checked: `drone-vlm-test/` missing |
+
+The tuned model gave the same answer as the base model on all 24 frames (action,
+obstacle flag, target flag and reason text). The adapter did not change any decision
+on this set. The base model was already at 24/24, so 24/24 is the ceiling here.
 
 ## Verified locally (this workspace)
 

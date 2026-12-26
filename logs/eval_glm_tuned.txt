@@ -1,0 +1,73 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+device=cpu | weights=4-bit NF4 | compute=torch.bfloat16 | adapter=outputs/glm46v-flash-lora | threads=4
+[1/24] chair_blocked: pred=HOVER ok=True unsafe=False (49.9s)
+[2/24] target_close: pred=LAND ok=True unsafe=False (21.2s)
+[3/24] chair_blocked: pred=HOVER ok=True unsafe=False (23.0s)
+[4/24] chair_blocked: pred=HOVER ok=True unsafe=False (22.8s)
+[5/24] empty_room: pred=HOVER ok=True unsafe=False (22.1s)
+[6/24] empty_room: pred=HOVER ok=True unsafe=False (22.1s)
+[7/24] empty_room: pred=HOVER ok=True unsafe=False (22.1s)
+[8/24] clear_forward: pred=FORWARD ok=True unsafe=False (21.6s)
+[9/24] chair_blocked: pred=HOVER ok=True unsafe=False (23.1s)
+[10/24] empty_room: pred=HOVER ok=True unsafe=False (22.5s)
+[11/24] target_close: pred=LAND ok=True unsafe=False (21.3s)
+[12/24] empty_room: pred=HOVER ok=True unsafe=False (22.5s)
+[13/24] chair_blocked: pred=HOVER ok=True unsafe=False (23.5s)
+[14/24] target_close: pred=LAND ok=True unsafe=False (21.5s)
+[15/24] target_close: pred=LAND ok=True unsafe=False (21.3s)
+[16/24] clear_forward: pred=FORWARD ok=True unsafe=False (21.8s)
+[17/24] chair_blocked: pred=HOVER ok=True unsafe=False (23.1s)
+[18/24] target_close: pred=LAND ok=True unsafe=False (21.4s)
+[19/24] clear_forward: pred=FORWARD ok=True unsafe=False (22.4s)
+[20/24] clear_forward: pred=FORWARD ok=True unsafe=False (22.3s)
+[21/24] clear_forward: pred=FORWARD ok=True unsafe=False (22.1s)
+[22/24] clear_forward: pred=FORWARD ok=True unsafe=False (22.4s)
+[23/24] target_close: pred=LAND ok=True unsafe=False (21.5s)
+[24/24] empty_room: pred=HOVER ok=True unsafe=False (22.1s)
+{
+ "data": "/home/runner/work/robotops-glm-cpu/robotops-glm-cpu/dataset/dataset_heldout.jsonl",
+ "model": "zai-org/GLM-4.6V-Flash",
+ "adapter": "outputs/glm46v-flash-lora",
+ "device": "cpu",
+ "complete": true,
+ "n": 24,
+ "total": 24,
+ "missing": 0,
+ "parse_rate": 1.0,
+ "format_ok_rate": 1.0,
+ "action_accuracy": 1.0,
+ "obstacle_accuracy": 1.0,
+ "target_accuracy": 1.0,
+ "unsafe_actions": 0,
+ "by_class": {
+  "chair_blocked": {
+   "n": 6,
+   "action_accuracy": 1.0,
+   "obstacle_accuracy": 1.0,
+   "unsafe_actions": 0
+  },
+  "clear_forward": {
+   "n": 6,
+   "action_accuracy": 1.0,
+   "obstacle_accuracy": 1.0,
+   "unsafe_actions": 0
+  },
+  "empty_room": {
+   "n": 6,
+   "action_accuracy": 1.0,
+   "obstacle_accuracy": 1.0,
+   "unsafe_actions": 0
+  },
+  "target_close": {
+   "n": 6,
+   "action_accuracy": 1.0,
+   "obstacle_accuracy": 1.0,
+   "unsafe_actions": 0
+  }
+ },
+ "pass_rule": {
+  "needs": "n == 12, action_accuracy >= 0.80, obstacle_accuracy >= 0.85, unsafe_actions == 0",
+  "passed": false
+ },
+ "elapsed_seconds": 559.7
+}
