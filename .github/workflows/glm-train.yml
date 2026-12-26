@@ -26,6 +26,9 @@ on:
       grad_checkpoint:
         description: "Gradient checkpointing: auto | on | off"
         default: "auto"
+      lr:
+        description: "Learning rate (use a lower value for a warm start)"
+        default: "2e-4"
 permissions:
   contents: write
 jobs:
@@ -79,6 +82,7 @@ jobs:
           TIME_BUDGET: ${{ inputs.time_budget_min }}
           CPU_DTYPE: ${{ inputs.cpu_dtype }}
           GRAD_CHECKPOINT: ${{ inputs.grad_checkpoint }}
+          LR: ${{ inputs.lr }}
         run: |
           set -o pipefail
           EXTRA=""
@@ -91,7 +95,7 @@ jobs:
             --data dataset/dataset_train.jsonl \
             --model zai-org/GLM-4.6V-Flash \
             --output "$OUT_DIR" \
-            --epochs "$EPOCHS" --batch 1 --grad-accum "$GRAD_ACCUM" --lr 2e-4 \
+            --epochs "$EPOCHS" --batch 1 --grad-accum "$GRAD_ACCUM" --lr "$LR" \
             --lora-r 16 --lora-alpha 32 \
             --save-steps 20 --logging-steps 1 \
             --device cpu --cpu-load 4bit --cpu-dtype "$CPU_DTYPE" \
