@@ -6,7 +6,7 @@ permissions:
 jobs:
   train:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,11 +33,11 @@ jobs:
           python -u finetune/train_qlora.py \
             --data dataset/dataset_train.jsonl \
             --output outputs/qwen25vl3b-lora \
-            --epochs 1 --batch 1 --grad-accum 4 --lr 2e-4 \
+            --epochs 2 --batch 1 --grad-accum 4 --lr 2e-4 \
             --lora-r 16 --lora-alpha 32 \
-            --save-steps 30 --logging-steps 1 \
+            --save-steps 20 --logging-steps 1 \
             --device cpu --cpu-dtype auto --grad-checkpoint on --threads 4 \
-            --time-budget-min 80 2>&1 | tee logs/train.txt
+            --time-budget-min 105 2>&1 | tee logs/train.txt
       - name: Evaluate base and tuned on held-out split
         env:
           TORCH_THREADS: "4"
@@ -56,6 +56,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf outputs/qwen25vl3b-lora/checkpoint-*
           if [ -f outputs/qwen25vl3b-lora/adapter_model.safetensors ]; then
+            rm -f outputs/qwen25vl3b-lora/adapter_model.safetensors.part-*
             split -b 80m -d outputs/qwen25vl3b-lora/adapter_model.safetensors outputs/qwen25vl3b-lora/adapter_model.safetensors.part-
             rm outputs/qwen25vl3b-lora/adapter_model.safetensors
             printf '%s\n' "The LoRA weights are split into parts (GitHub rejects files over 100 MB)." "Rejoin them first, then load the adapter folder with peft:" "  cat adapter_model.safetensors.part-* > adapter_model.safetensors" "  python finetune/evaluate.py --data dataset/dataset_heldout.jsonl --adapter outputs/qwen25vl3b-lora --out results/tuned_heldout.json" > outputs/qwen25vl3b-lora/HOW_TO_LOAD.txt
