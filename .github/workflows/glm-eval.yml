@@ -1,0 +1,92 @@
+name: glm-eval
+on:
+  workflow_dispatch:
+    inputs:
+      which:
+        description: "Evaluate: all | base | tuned"
+        default: "all"
+      adapter_dir:
+        description: "Adapter folder (for tuned)"
+        default: "outputs/glm46v-flash-lora"
+      time_budget_min:
+        description: "Time budget per model run in minutes (saves a partial result when reached)"
+        default: "120"
+      split:
+        description: "Split: heldout | benchmark | both"
+        default: "both"
+permissions:
+  contents: write
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: |
+          python -m pip install -q --upgrade pip
+          python -m pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q "transformers>=5.0" "peft>=0.14.0" "accelerate>=1.0.0" "bitsandbytes>=0.50.0" pillow
+      - name: Build dataset
+        run: |
+          mkdir -p results logs
+          set -o pipefail
+          if [ -f drone-vlm-test/labels.json ] && [ -d drone-vlm-test/frames ]; then
+            python -u finetune/build_dataset.py --drone-test drone-vlm-test --real-augs 5 --out dataset 2>&1 | tee logs/build_glm.txt
+          else
+            python -u finetune/build_dataset.py --real-augs 5 --out dataset 2>&1 | tee logs/build_glm.txt
+          fi
+      - name: Evaluate (resumable, partial results saved after every frame)
+        env:
+          WHICH: ${{ inputs.which }}
+          ADAPTER_DIR: ${{ inputs.adapter_dir }}
+          BUDGET: ${{ inputs.time_budget_min }}
+          SPLIT: ${{ inputs.split }}
+        run: |
+          set -o pipefail
+          if [ -f "$ADAPTER_DIR/adapter_model.safetensors.part-00" ] && [ ! -f "$ADAPTER_DIR/adapter_model.safetensors" ]; then
+            cat "$ADAPTER_DIR"/adapter_model.safetensors.part-* > "$ADAPTER_DIR"/adapter_model.safetensors
+          fi
+          run_one() {
+            # $1 label (base|tuned), $2 data jsonl, $3 out json, $4 adapter dir or ""
+            local label="$1" data="$2" out="$3" adapter="$4"
+            if [ -s "$data" ]; then
+              local extra=""
+              if [ -n "$adapter" ]; then extra="--adapter $adapter"; fi
+              : > "logs/eval_glm_${label}_$(basename "$out").txt"
+              python -u finetune/glm/evaluate_glm.py \
+                --data "$data" --out "$out" $extra \
+                --device cpu --cpu-load 4bit --dtype auto --threads 4 \
+                --time-budget-min "$BUDGET" --skip-done 2>&1 | tee -a "logs/eval_glm_${label}_$(basename "$out").txt"
+            else
+              echo "skip: $data is empty or missing"
+            fi
+          }
+          if [ "$WHICH" = "all" ] || [ "$WHICH" = "base" ]; then
+            if [ "$SPLIT" = "heldout" ] || [ "$SPLIT" = "both" ]; then
+              run_one base dataset/dataset_heldout.jsonl results/glm_base_heldout.json ""
+            fi
+            if [ "$SPLIT" = "benchmark" ] || [ "$SPLIT" = "both" ]; then
+              run_one base dataset/benchmark.jsonl results/glm_base_benchmark.json ""
+            fi
+          fi
+          if [ "$WHICH" = "all" ] || [ "$WHICH" = "tuned" ]; then
+            if [ "$SPLIT" = "heldout" ] || [ "$SPLIT" = "both" ]; then
+              run_one tuned dataset/dataset_heldout.jsonl results/glm_tuned_heldout.json "$ADAPTER_DIR"
+            fi
+            if [ "$SPLIT" = "benchmark" ] || [ "$SPLIT" = "both" ]; then
+              run_one tuned dataset/benchmark.jsonl results/glm_tuned_benchmark.json "$ADAPTER_DIR"
+            fi
+          fi
+          rm -f "$ADAPTER_DIR/adapter_model.safetensors"
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f results/glm_*.json logs/eval_glm_*.txt logs/build_glm.txt dataset/stats.json || true
+          git commit -m "glm eval results [skip ci]" || true
+          for i in 1 2 3; do git pull --rebase -q origin glm && git push -q origin HEAD:glm && break; sleep 5; done
