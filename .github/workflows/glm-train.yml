@@ -1,0 +1,122 @@
+name: glm-train
+on:
+  workflow_dispatch:
+    inputs:
+      time_budget_min:
+        description: "Training time budget in minutes (saves the adapter when reached)"
+        default: "150"
+      epochs:
+        description: "Epochs"
+        default: "2"
+      grad_accum:
+        description: "Gradient accumulation steps"
+        default: "4"
+      max_samples:
+        description: "Train on a random subset of N samples (0 = all)"
+        default: "0"
+      init_adapter:
+        description: "Warm-start from this adapter folder in the repo (empty = fresh LoRA)"
+        default: ""
+      out_dir:
+        description: "Adapter output folder"
+        default: "outputs/glm46v-flash-lora"
+      cpu_dtype:
+        description: "4-bit compute dtype on CPU: auto | bfloat16 | float32"
+        default: "auto"
+      grad_checkpoint:
+        description: "Gradient checkpointing: auto | on | off"
+        default: "auto"
+permissions:
+  contents: write
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: |
+          python -m pip install -q --upgrade pip
+          python -m pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q "transformers>=5.0" "peft>=0.14.0" "accelerate>=1.0.0" "bitsandbytes>=0.50.0" pillow
+      - name: Environment info
+        run: |
+          mkdir -p results logs
+          { echo "== CPU =="; lscpu | grep -E 'Model name|^CPU\(s\)' | cut -c1-160; echo "== MEM =="; free -h; echo "== DISK =="; df -h .; python -c "import torch, transformers, bitsandbytes; print('torch', torch.__version__); print('transformers', transformers.__version__); print('bitsandbytes', bitsandbytes.__version__); print('avx512_bf16', torch.cpu._is_avx512_bf16_supported())"; } | tee logs/glm_env.txt
+      - name: Fetch RobotOps data (build_dataset.py, real_frames) from robotops-vlm-cpu
+        run: |
+          curl -sL https://github.com/vihaanchowdhury22-arch/robotops-vlm-cpu/archive/refs/heads/main.tar.gz -o /tmp/q.tar.gz
+          mkdir -p /tmp/q && tar xzf /tmp/q.tar.gz -C /tmp/q
+          SRC=$(ls -d /tmp/q/robotops-vlm-cpu-*)
+          curl -sL https://github.com/vihaanchowdhury22-arch/robotops-vlm-cpu/archive/refs/heads/glm.tar.gz -o /tmp/g.tar.gz
+          mkdir -p /tmp/g && tar xzf /tmp/g.tar.gz -C /tmp/g
+          GSRC=$(ls -d /tmp/g/robotops-vlm-cpu-*)
+          mkdir -p finetune/glm
+          cp "$GSRC/finetune/glm/"*.py finetune/glm/
+          cp "$SRC/finetune/build_dataset.py" finetune/
+          cp -r "$SRC/finetune/real_frames" finetune/
+          if [ -d "$SRC/drone-vlm-test" ]; then cp -r "$SRC/drone-vlm-test" .; fi
+          ls finetune/real_frames | wc -l
+      - name: Build dataset
+        run: |
+          set -o pipefail
+          if [ -f drone-vlm-test/labels.json ] && [ -d drone-vlm-test/frames ]; then
+            python -u finetune/build_dataset.py --drone-test drone-vlm-test --real-augs 5 --out dataset 2>&1 | tee logs/build_glm.txt
+          else
+            python -u finetune/build_dataset.py --real-augs 5 --out dataset 2>&1 | tee logs/build_glm.txt
+          fi
+      - name: Train GLM LoRA (4-bit QLoRA on CPU)
+        env:
+          TORCH_THREADS: "4"
+          EPOCHS: ${{ inputs.epochs }}
+          GRAD_ACCUM: ${{ inputs.grad_accum }}
+          MAX_SAMPLES: ${{ inputs.max_samples }}
+          INIT_ADAPTER: ${{ inputs.init_adapter }}
+          OUT_DIR: ${{ inputs.out_dir }}
+          TIME_BUDGET: ${{ inputs.time_budget_min }}
+          CPU_DTYPE: ${{ inputs.cpu_dtype }}
+          GRAD_CHECKPOINT: ${{ inputs.grad_checkpoint }}
+        run: |
+          set -o pipefail
+          EXTRA=""
+          if [ -n "$INIT_ADAPTER" ]; then
+            cat "$INIT_ADAPTER"/adapter_model.safetensors.part-* > "$INIT_ADAPTER"/adapter_model.safetensors 2>/dev/null || true
+            EXTRA="--init-adapter $INIT_ADAPTER"
+          fi
+          if [ "$MAX_SAMPLES" != "0" ] && [ -n "$MAX_SAMPLES" ]; then EXTRA="$EXTRA --max-samples $MAX_SAMPLES"; fi
+          python -u finetune/glm/train_glm.py \
+            --data dataset/dataset_train.jsonl \
+            --model zai-org/GLM-4.6V-Flash \
+            --output "$OUT_DIR" \
+            --epochs "$EPOCHS" --batch 1 --grad-accum "$GRAD_ACCUM" --lr 2e-4 \
+            --lora-r 16 --lora-alpha 32 \
+            --save-steps 20 --logging-steps 1 \
+            --device cpu --cpu-load 4bit --cpu-dtype "$CPU_DTYPE" \
+            --grad-checkpoint "$GRAD_CHECKPOINT" --threads 4 \
+            --time-budget-min "$TIME_BUDGET" $EXTRA 2>&1 | tee logs/train_glm.txt
+      - name: Commit adapter (split parts under 100 MB) and logs
+        if: always()
+        env:
+          OUT_DIR: ${{ inputs.out_dir }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf "$OUT_DIR"/checkpoint-*
+          rm -f "$OUT_DIR"/adapter_model.safetensors.part-*
+          if [ -f "$OUT_DIR/adapter_model.safetensors" ]; then
+            split -b 80m -d "$OUT_DIR/adapter_model.safetensors" "$OUT_DIR/adapter_model.safetensors.part-"
+            rm "$OUT_DIR/adapter_model.safetensors"
+            printf '%s\n' \
+              "GLM-4.6V-Flash LoRA adapter (split parts; GitHub rejects files over 100 MB)." \
+              "Rejoin first, then load with peft on top of zai-org/GLM-4.6V-Flash:" \
+              "  cat adapter_model.safetensors.part-* > adapter_model.safetensors" \
+              "  python finetune/glm/evaluate_glm.py --data dataset/dataset_heldout.jsonl --adapter $OUT_DIR --out results/glm_tuned_heldout.json" \
+              > "$OUT_DIR/HOW_TO_LOAD.txt"
+          fi
+          git add -f logs/train_glm.txt logs/glm_env.txt logs/build_glm.txt dataset/stats.json "$OUT_DIR" || true
+          git commit -m "glm train results [skip ci]" || true
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
