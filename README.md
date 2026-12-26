@@ -31,13 +31,13 @@ Same dataset, same prompt, same held-out split and same scoring rule for both mo
   (run `glm-train`, `robotops-glm-cpu`); `results/glm_tuned_heldout.json` will be added when its
   evaluation finishes.
 
-Earlier Qwen runs (1-3) are listed in `finetune/README.md`.
+Qwen run history (runs 1-4, with pass/fail notes and next steps) is in `finetune/README.md`.
 
 ## Layout
 
 | Path | Content |
 |---|---|
-| `finetune/` | Qwen2.5-VL-3B-Instruct pipeline: `build_dataset.py`, `train_qlora.py`, `evaluate.py`, `bench_cpu.py`, `README.md` (run 1-3 log) |
+| `finetune/` | Qwen2.5-VL-3B-Instruct pipeline: `build_dataset.py`, `train_qlora.py`, `evaluate.py`, `bench_cpu.py`, `README.md` |
 | `finetune/glm/` | GLM-4.6V-Flash 4-bit QLoRA pipeline: `train_glm.py`, `evaluate_glm.py`, `bench_glm.py`, `README.md` |
 | `.github/workflows/cpu-train.yml` | Qwen train + eval workflow |
 | `.github/workflows/glm-smoke.yml`, `glm-train.yml`, `glm-eval.yml` | GLM workflows: benchmark, train, eval |
