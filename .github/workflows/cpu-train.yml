@@ -34,14 +34,20 @@ jobs:
           TORCH_THREADS: "4"
         run: |
           set -o pipefail
+          INIT=""
+          if ls outputs/qwen25vl3b-lora/adapter_model.safetensors.part-* >/dev/null 2>&1; then
+            cat outputs/qwen25vl3b-lora/adapter_model.safetensors.part-* > outputs/qwen25vl3b-lora/adapter_model.safetensors
+            INIT="--init-adapter outputs/qwen25vl3b-lora"
+            echo "Warm start from existing adapter parts"
+          fi
           python -u finetune/train_qlora.py \
             --data dataset/dataset_train.jsonl \
             --output outputs/qwen25vl3b-lora \
-            --epochs 2 --batch 1 --grad-accum 4 --lr 2e-4 \
+            --epochs 2 --batch 1 --grad-accum 4 --lr 1e-4 \
             --lora-r 16 --lora-alpha 32 \
             --save-steps 20 --logging-steps 1 \
             --device cpu --cpu-dtype auto --grad-checkpoint on --threads 4 \
-            --time-budget-min 150 2>&1 | tee logs/train.txt
+            --time-budget-min 150 $INIT 2>&1 | tee logs/train.txt
       - name: Evaluate base and tuned on held-out split
         env:
           TORCH_THREADS: "4"
@@ -72,6 +78,7 @@ jobs:
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main || true
           rm -rf outputs/qwen25vl3b-lora/checkpoint-*
           rm -f outputs/qwen25vl3b-lora/adapter_model.safetensors.part-*
           if [ -f outputs/qwen25vl3b-lora/adapter_model.safetensors ]; then
