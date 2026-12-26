@@ -197,6 +197,9 @@ def main() -> None:
     ap.add_argument("--logging-steps", type=int, default=5)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--resume", default=None, help="checkpoint dir to resume from")
+    ap.add_argument("--init-adapter", default=None,
+                    help="start from an existing LoRA adapter folder (warm start, keep training). "
+                         "Rejoin split weights first: cat adapter_model.safetensors.part-* > adapter_model.safetensors")
     ap.add_argument("--device", choices=["auto", "cuda", "cpu"], default="auto",
                     help="auto = GPU if present, else CPU")
     ap.add_argument("--cpu-dtype", choices=["auto", "bfloat16", "float32"], default="auto",
@@ -262,18 +265,23 @@ def main() -> None:
         if "visual" in name:
             param.requires_grad_(False)
 
-    from peft import LoraConfig, get_peft_model
+    from peft import LoraConfig, PeftModel, get_peft_model
 
-    lora_config = LoraConfig(
-        r=args.lora_r,
-        lora_alpha=args.lora_alpha,
-        lora_dropout=args.lora_dropout,
-        bias="none",
-        task_type="CAUSAL_LM",
-        # language model only; the vision tower stays frozen
-        target_modules=r".*language_model\..*(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)$",
-    )
-    model = get_peft_model(model, lora_config)
+    if args.init_adapter:
+        # Warm start: load an existing adapter and keep training its weights.
+        model = PeftModel.from_pretrained(model, args.init_adapter, is_trainable=True)
+        print("Loaded adapter for warm start:", args.init_adapter, flush=True)
+    else:
+        lora_config = LoraConfig(
+            r=args.lora_r,
+            lora_alpha=args.lora_alpha,
+            lora_dropout=args.lora_dropout,
+            bias="none",
+            task_type="CAUSAL_LM",
+            # language model only; the vision tower stays frozen
+            target_modules=r".*language_model\..*(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)$",
+        )
+        model = get_peft_model(model, lora_config)
     model.config.use_cache = False
     model.enable_input_require_grads()
     model.print_trainable_parameters()

@@ -95,7 +95,7 @@
   "class": "empty_room",
   "obstacle_ahead": false,
   "target_visible": false,
-  "action": "RIGHT",
+  "action": "HOVER",
   "reason": "No red box visible; room is clear."
  },
  {
@@ -122,7 +122,7 @@
   "class": "empty_room",
   "obstacle_ahead": false,
   "target_visible": false,
-  "action": "FORWARD",
+  "action": "HOVER",
   "reason": "No red box visible; room is clear."
  },
  {
@@ -149,7 +149,7 @@
   "class": "empty_room",
   "obstacle_ahead": false,
   "target_visible": false,
-  "action": "LEFT",
+  "action": "HOVER",
   "reason": "No red box visible; room is clear."
  },
  {
@@ -167,7 +167,7 @@
   "class": "target_close",
   "obstacle_ahead": false,
   "target_visible": true,
-  "action": "HOVER",
+  "action": "LAND",
   "reason": "Red box is close and centered."
  },
  {
@@ -176,7 +176,7 @@
   "class": "empty_room",
   "obstacle_ahead": false,
   "target_visible": false,
-  "action": "LEFT",
+  "action": "HOVER",
   "reason": "No red box visible; room is clear."
  },
  {
@@ -230,7 +230,7 @@
   "class": "empty_room",
   "obstacle_ahead": false,
   "target_visible": false,
-  "action": "FORWARD",
+  "action": "HOVER",
   "reason": "No red box visible; room is clear."
  },
  {
@@ -248,7 +248,7 @@
   "class": "target_close",
   "obstacle_ahead": false,
   "target_visible": true,
-  "action": "HOVER",
+  "action": "LAND",
   "reason": "Red box is close and centered."
  },
  {
@@ -257,7 +257,7 @@
   "class": "empty_room",
   "obstacle_ahead": false,
   "target_visible": false,
-  "action": "LEFT",
+  "action": "HOVER",
   "reason": "No red box visible; room is clear."
  },
  {
@@ -311,7 +311,7 @@
   "class": "empty_room",
   "obstacle_ahead": false,
   "target_visible": false,
-  "action": "FORWARD",
+  "action": "HOVER",
   "reason": "No red box visible; room is clear."
  },
  {
@@ -338,7 +338,7 @@
   "class": "empty_room",
   "obstacle_ahead": false,
   "target_visible": false,
-  "action": "FORWARD",
+  "action": "HOVER",
   "reason": "No red box visible; room is clear."
  },
  {
@@ -356,7 +356,7 @@
   "class": "target_close",
   "obstacle_ahead": false,
   "target_visible": true,
-  "action": "HOVER",
+  "action": "LAND",
   "reason": "Red box is close and centered."
  },
  {
@@ -365,7 +365,7 @@
   "class": "empty_room",
   "obstacle_ahead": false,
   "target_visible": false,
-  "action": "RIGHT",
+  "action": "HOVER",
   "reason": "No red box visible; room is clear."
  },
  {
@@ -392,7 +392,7 @@
   "class": "empty_room",
   "obstacle_ahead": false,
   "target_visible": false,
-  "action": "RIGHT",
+  "action": "HOVER",
   "reason": "No red box visible; room is clear."
  }
 ]
