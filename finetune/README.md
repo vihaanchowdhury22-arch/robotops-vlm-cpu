@@ -220,6 +220,25 @@ python train_qlora.py --data dataset/dataset_train.jsonl \
   3 remaining errors are 3 of the 6 frames of held-out `chair_06` (a room full
   of chairs, true action `HOVER`): the model says `LEFT`. These errors are not
   unsafe. Pass rule still not testable: the 12-frame benchmark is missing.
+* Fourth real CPU run (run 51954177000, 62 photos, round-2 data, `--real-augs 5` →
+  372 pairs, 348 train / 24 held-out, 2 epochs, `--time-budget-min 150`). The
+  runner was slow again (about 326 s per optimizer step): the budget stopped
+  training at step 27 of 174 (0.31 epoch, train_loss 0.2071, 152 min). Held-out
+  results (24 frames, clean labels):
+
+  | Model | Action acc | Obstacle acc | Target acc | Unsafe actions |
+  |---|---|---|---|---|
+  | Base Qwen2.5-VL-3B-Instruct | 0.5417 | 0.7917 | 1.0 | 11 |
+  | + LoRA (27 steps, 0.31 epoch) | 1.0 | 0.75 | 1.0 | 0 |
+
+  Action accuracy is the best so far (1.0, up from 0.875 in run 3) and unsafe
+  actions stay at 0. Obstacle accuracy fell from 1.0 to 0.75: all 6 errors are
+  the 6 frames of held-out `chair_06`, where the model says `obstacle_ahead:
+  false` and `HOVER` (same answer as an empty room). The 27 steps were too few
+  for the model to learn `obstacle_ahead: true` in cluttered chair rooms. These
+  errors are not unsafe. Next run: warm start (`--init-adapter`) from the run-4
+  adapter on the same data, so the model keeps its actions and learns the chair
+  obstacle.
 * An earlier run on a faster runner finished all 60 steps (1 epoch, train_loss
   0.1086, 43.5 min) and on 12 held-out frames scored base action 0.583 /
   obstacle 0.917 / unsafe 9, tuned action 0.75 / obstacle 0.75 / unsafe 7.
