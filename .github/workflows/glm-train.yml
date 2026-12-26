@@ -46,6 +46,20 @@ jobs:
         run: |
           mkdir -p results logs
           { echo "== CPU =="; lscpu | grep -E 'Model name|^CPU\(s\)' | cut -c1-160; echo "== MEM =="; free -h; echo "== DISK =="; df -h .; python -c "import torch, transformers, bitsandbytes; print('torch', torch.__version__); print('transformers', transformers.__version__); print('bitsandbytes', bitsandbytes.__version__); print('avx512_bf16', torch.cpu._is_avx512_bf16_supported())"; } | tee logs/glm_env.txt
+      - name: Fetch RobotOps data (build_dataset.py, real_frames) from robotops-vlm-cpu
+        run: |
+          curl -sL https://github.com/vihaanchowdhury22-arch/robotops-vlm-cpu/archive/refs/heads/main.tar.gz -o /tmp/q.tar.gz
+          mkdir -p /tmp/q && tar xzf /tmp/q.tar.gz -C /tmp/q
+          SRC=$(ls -d /tmp/q/robotops-vlm-cpu-*)
+          curl -sL https://github.com/vihaanchowdhury22-arch/robotops-vlm-cpu/archive/refs/heads/glm.tar.gz -o /tmp/g.tar.gz
+          mkdir -p /tmp/g && tar xzf /tmp/g.tar.gz -C /tmp/g
+          GSRC=$(ls -d /tmp/g/robotops-vlm-cpu-*)
+          mkdir -p finetune/glm
+          cp "$GSRC/finetune/glm/"*.py finetune/glm/
+          cp "$SRC/finetune/build_dataset.py" finetune/
+          cp -r "$SRC/finetune/real_frames" finetune/
+          if [ -d "$SRC/drone-vlm-test" ]; then cp -r "$SRC/drone-vlm-test" .; fi
+          ls finetune/real_frames | wc -l
       - name: Build dataset
         run: |
           set -o pipefail
@@ -105,4 +119,4 @@ jobs:
           fi
           git add -f logs/train_glm.txt logs/glm_env.txt logs/build_glm.txt dataset/stats.json "$OUT_DIR" || true
           git commit -m "glm train results [skip ci]" || true
-          for i in 1 2 3; do git pull --rebase -q origin glm && git push -q origin HEAD:glm && break; sleep 5; done
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
