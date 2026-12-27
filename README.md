@@ -1,5 +1,22 @@
 # robotops-vlm-cpu
 
+> **Update 27 Dec 2026 - full report:** [`docs/RobotOps-VLM-Trials-Report.pdf`](docs/RobotOps-VLM-Trials-Report.pdf) explains the whole process (task, data, method, every run, logs, scores, timings, Hugging Face dataset findings, next steps).
+>
+> **GLM-4.6V-Flash is dropped** (10.3B, no gain over its base, too big for the drone). Its results stay in the repo as history only.
+>
+> **Qwen run 7** (continued from the run-6 adapter, 95 steps, 1.09 epoch, train loss 0.012, 150-min budget, run 52127020055) replaced the Qwen files in `results/`: base 0.625 / 0.833 / 1.000 / 9 unsafe -> tuned **1.000 / 1.000 / 1.000 / 0 unsafe**. Same as run 6; the model is at the ceiling of the 24-frame held-out set. Total wall time 2 h 45 min (train 152 min, eval 11 min).
+>
+> **Two more small VLMs were trialled** with the generic pipeline in `robotops-glm-cpu` (same 348 train / 24 held-out pairs, 150-min budget, 4-bit LoRA on CPU):
+>
+> | Model | Action acc. base -> tuned | Obstacle acc. base -> tuned | Target acc. | Unsafe | Total wall time |
+> |---|---|---|---|---|---|
+> | Qwen2.5-VL-3B (run 7) | 0.625 -> 1.000 | 0.833 -> 1.000 | 1.000 -> 1.000 | 9 -> 0 | 2 h 45 min |
+> | Henard224/UAV-PUR-4B | 0.250 -> 0.500 | 0.542 -> 0.750 | 0.875 -> 1.000 | 0 -> 0 | ~4 h 10 min |
+> | MirilAI/Miril-Drone-2B-1 | 0.417 -> 0.750 | 0.375 -> 1.000 | 0.875 -> 1.000 | 0 -> 0 | 2 h 45 min |
+>
+> Qwen2.5-VL-3B is the pick. The 12-frame `drone-vlm-test` benchmark is still missing, so the pass rule cannot be checked yet.
+
+
 RobotOps drone vision fine-tunes on free compute only (GitHub Actions CPU runners).
 Open Hugging Face models only. No GPU.
 
