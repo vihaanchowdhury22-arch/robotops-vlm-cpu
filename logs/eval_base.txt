@@ -1,4 +1,4 @@
-Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights: 100%|██████████| 824/824 [00:00<00:00, 10978.49it/s]
+Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:  77%|███████▋  | 633/824 [00:00<00:00, 6322.69it/s]Loading weights: 100%|██████████| 824/824 [00:00<00:00, 6332.18it/s]
 device=cpu | weights=torch.bfloat16 | adapter=None | threads=4
 /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
   warnings.warn(
