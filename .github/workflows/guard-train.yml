@@ -1,0 +1,127 @@
+name: guard-train
+on:
+  workflow_dispatch:
+    inputs:
+      time_budget_min:
+        description: "Training time budget in minutes"
+        default: "170"
+      epochs:
+        description: "Epochs"
+        default: "1"
+      guard_train:
+        description: "Guard-mode training images"
+        default: "300"
+      guard_heldout:
+        description: "Guard-mode held-out images"
+        default: "64"
+      old_train:
+        description: "Old red-box training frames to keep (replay)"
+        default: "140"
+      lr:
+        description: "Learning rate"
+        default: "1e-4"
+permissions:
+  contents: write
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: |
+          python -m pip install -q --upgrade pip
+          python -m pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q "transformers>=4.49.0" "peft>=0.14.0" "accelerate>=1.0.0" "qwen-vl-utils>=0.0.8" pillow pyarrow
+      - name: Environment info
+        run: |
+          mkdir -p results logs
+          { echo "== CPU =="; lscpu | grep -E 'Model name|^CPU\(s\)' | cut -c1-160; echo "== MEM =="; free -h; echo "== DISK =="; df -h .; python -c "import torch, transformers, peft; print('torch', torch.__version__); print('transformers', transformers.__version__); print('peft', peft.__version__); print('avx512_bf16', torch.cpu._is_avx512_bf16_supported())"; } | tee logs/guard_env.txt
+      - name: Fetch people-luggage-detection metadata from Hugging Face
+        run: |
+          set -e
+          mkdir -p hf_guard
+          BASE=https://huggingface.co/api/datasets/abhinand4as/people-luggage-detection/parquet/default
+          curl -sL "$BASE/train/0.parquet" -o hf_guard/train.parquet
+          curl -sL "$BASE/validation/0.parquet" -o hf_guard/validation.parquet
+          curl -sL "$BASE/test/0.parquet" -o hf_guard/test.parquet
+          ls -lh hf_guard
+      - name: Build mixed dataset (old red-box task + guard person-tracking task)
+        env:
+          OLD_TRAIN: ${{ inputs.old_train }}
+          GUARD_TRAIN: ${{ inputs.guard_train }}
+          GUARD_HELDOUT: ${{ inputs.guard_heldout }}
+        run: |
+          set -o pipefail
+          python -u finetune/build_dataset.py --real-augs 5 --out dataset_guard 2>&1 | tee logs/guard_build_old.txt
+          python -u finetune/build_guard_dataset.py --out dataset_guard --hf-dir hf_guard \
+            --old-train "$OLD_TRAIN" --guard-train "$GUARD_TRAIN" --guard-heldout "$GUARD_HELDOUT" \
+            2>&1 | tee logs/guard_build.txt
+      - name: Train guard LoRA (warm start from Qwen run-7 adapter)
+        env:
+          TORCH_THREADS: "4"
+          EPOCHS: ${{ inputs.epochs }}
+          LR: ${{ inputs.lr }}
+          TIME_BUDGET: ${{ inputs.time_budget_min }}
+        run: |
+          set -o pipefail
+          INIT=""
+          if ls outputs/qwen25vl3b-lora/adapter_model.safetensors.part-* >/dev/null 2>&1; then
+            cat outputs/qwen25vl3b-lora/adapter_model.safetensors.part-* > outputs/qwen25vl3b-lora/adapter_model.safetensors
+            INIT="--init-adapter outputs/qwen25vl3b-lora"
+            echo "Warm start from run-7 adapter parts"
+          fi
+          python -u finetune/train_qlora.py \
+            --data dataset_guard/dataset_train.jsonl \
+            --output outputs/qwen25vl3b-guard-lora \
+            --epochs "$EPOCHS" --batch 1 --grad-accum 4 --lr "$LR" \
+            --lora-r 16 --lora-alpha 32 \
+            --save-steps 25 --logging-steps 1 \
+            --device cpu --cpu-dtype auto --grad-checkpoint on --threads 4 \
+            --time-budget-min "$TIME_BUDGET" $INIT 2>&1 | tee logs/guard_train.txt
+      - name: Evaluate base and guard-tuned model on old + guard held-out set
+        env:
+          TORCH_THREADS: "4"
+        run: |
+          set -o pipefail
+          python -u finetune/evaluate.py --data dataset_guard/dataset_heldout.jsonl \
+            --device cpu --dtype auto --threads 4 --out results/guard_base_heldout.json 2>&1 | tee logs/guard_eval_base.txt
+          python -u finetune/evaluate.py --data dataset_guard/dataset_heldout.jsonl \
+            --adapter outputs/qwen25vl3b-guard-lora \
+            --device cpu --dtype auto --threads 4 --out results/guard_tuned_heldout.json 2>&1 | tee logs/guard_eval_tuned.txt
+      - name: Commit results and guard adapter (split parts under 100 MB)
+        if: always()
+        run: |
+          set -e
+          OUT=outputs/qwen25vl3b-guard-lora
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf "$OUT"/checkpoint-*
+          rm -f outputs/qwen25vl3b-lora/adapter_model.safetensors
+          if [ -f "$OUT/adapter_model.safetensors" ]; then
+            rm -f "$OUT"/adapter_model.safetensors.part-*
+            split -b 80m -d "$OUT/adapter_model.safetensors" "$OUT/adapter_model.safetensors.part-"
+            rm "$OUT/adapter_model.safetensors"
+            printf '%s\n' \
+              "Guard-mode LoRA adapter for Qwen/Qwen2.5-VL-3B-Instruct (split parts; GitHub rejects files over 100 MB)." \
+              "Rejoin first, then load with peft on top of Qwen/Qwen2.5-VL-3B-Instruct:" \
+              "  cat adapter_model.safetensors.part-* > adapter_model.safetensors" \
+              "  python finetune/evaluate.py --data dataset_guard/dataset_heldout.jsonl --adapter $OUT --out results/guard_tuned_heldout.json" \
+              "This adapter warm-starts from outputs/qwen25vl3b-lora and knows both the old red-box task and GUARD MODE." \
+              > "$OUT/HOW_TO_LOAD.txt"
+          fi
+          git add -f "$OUT" results/guard_*.json logs/guard_*.txt dataset_guard/stats.json || true
+          git commit -m "guard train results [skip ci]" || true
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash -q origin main && git push -q origin HEAD:main; then
+              echo "Pushed guard adapter, results and logs."
+              break
+            fi
+            git rebase --abort || true
+            echo "Push attempt $i failed; retrying."
+            sleep 15
+          done
+          git status --short | head -20
