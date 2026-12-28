@@ -1,0 +1,14 @@
+== CPU ==
+CPU(s):                                  4
+Model name:                              AMD EPYC 7763 64-Core Processor
+== MEM ==
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.3Gi        10Gi        43Mi       4.0Gi        14Gi
+Swap:          3.0Gi          0B       3.0Gi
+== DISK ==
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   61G   84G  43% /
+torch 2.16.0+cpu
+transformers 5.27.1
+peft 0.22.0
+avx512_bf16 False

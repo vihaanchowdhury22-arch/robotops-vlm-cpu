@@ -1,0 +1,203 @@
+Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:   0%|          | 1/824 [00:04<55:01,  4.01s/it]Loading weights:  12%|█▏        | 99/824 [00:04<00:22, 32.92it/s]Loading weights:  16%|█▌        | 130/824 [00:05<00:20, 33.39it/s]Loading weights:  18%|█▊        | 149/824 [00:05<00:21, 31.85it/s]Loading weights:  20%|█▉        | 161/824 [00:06<00:21, 30.83it/s]Loading weights:  21%|██        | 171/824 [00:06<00:18, 34.69it/s]Loading weights:  22%|██▏       | 181/824 [00:06<00:17, 36.58it/s]Loading weights:  23%|██▎       | 189/824 [00:06<00:19, 33.17it/s]Loading weights:  24%|██▎       | 195/824 [00:07<00:20, 30.11it/s]Loading weights:  25%|██▌       | 207/824 [00:07<00:19, 31.29it/s]Loading weights:  27%|██▋       | 219/824 [00:07<00:20, 29.95it/s]Loading weights:  28%|██▊       | 231/824 [00:08<00:17, 33.66it/s]Loading weights:  29%|██▊       | 236/824 [00:08<00:17, 33.28it/s]Loading weights:  29%|██▉       | 243/824 [00:08<00:17, 32.38it/s]Loading weights:  30%|██▉       | 247/824 [00:08<00:18, 30.90it/s]Loading weights:  31%|███       | 255/824 [00:09<00:18, 31.10it/s]Loading weights:  32%|███▏      | 267/824 [00:09<00:18, 30.85it/s]Loading weights:  34%|███▍      | 279/824 [00:09<00:16, 33.63it/s]Loading weights:  34%|███▍      | 283/824 [00:09<00:16, 32.30it/s]Loading weights:  35%|███▌      | 291/824 [00:10<00:17, 30.17it/s]Loading weights:  37%|███▋      | 303/824 [00:10<00:16, 31.80it/s]Loading weights:  38%|███▊      | 315/824 [00:10<00:15, 32.78it/s]Loading weights:  39%|███▊      | 319/824 [00:11<00:16, 30.13it/s]Loading weights:  40%|███▉      | 327/824 [00:11<00:17, 27.77it/s]Loading weights:  41%|████      | 339/824 [00:11<00:15, 31.11it/s]Loading weights:  43%|████▎     | 351/824 [00:12<00:14, 33.53it/s]Loading weights:  44%|████▍     | 363/824 [00:12<00:17, 26.89it/s]Loading weights:  46%|████▌     | 375/824 [00:12<00:14, 31.08it/s]Loading weights:  47%|████▋     | 387/824 [00:13<00:13, 33.31it/s]Loading weights:  47%|████▋     | 391/824 [00:13<00:12, 33.74it/s]Loading weights:  48%|████▊     | 399/824 [00:13<00:12, 33.40it/s]Loading weights:  49%|████▉     | 403/824 [00:13<00:13, 32.01it/s]Loading weights:  50%|████▉     | 411/824 [00:14<00:13, 31.13it/s]Loading weights:  51%|█████▏    | 423/824 [00:14<00:12, 31.56it/s]Loading weights:  54%|█████▍    | 448/824 [00:14<00:06, 60.18it/s]Loading weights:  56%|█████▌    | 458/824 [00:14<00:05, 65.62it/s]Loading weights:  58%|█████▊    | 474/824 [00:14<00:04, 77.26it/s]Loading weights:  59%|█████▉    | 486/824 [00:15<00:06, 53.72it/s]Loading weights:  60%|█████▉    | 494/824 [00:15<00:06, 52.50it/s]Loading weights:  61%|██████    | 501/824 [00:15<00:09, 34.16it/s]Loading weights:  62%|██████▏   | 507/824 [00:15<00:08, 37.14it/s]Loading weights:  62%|██████▏   | 513/824 [00:16<00:08, 35.60it/s]Loading weights:  63%|██████▎   | 518/824 [00:16<00:14, 21.13it/s]Loading weights:  63%|██████▎   | 522/824 [00:17<00:18, 16.53it/s]Loading weights:  64%|██████▎   | 525/824 [00:17<00:17, 17.17it/s]Loading weights:  64%|██████▍   | 528/824 [00:17<00:21, 13.55it/s]Loading weights:  64%|██████▍   | 531/824 [00:18<00:25, 11.51it/s]Loading weights:  66%|██████▋   | 546/824 [00:18<00:17, 16.21it/s]Loading weights:  67%|██████▋   | 548/824 [00:18<00:17, 15.68it/s]Loading weights:  67%|██████▋   | 550/824 [00:19<00:21, 12.84it/s]Loading weights:  67%|██████▋   | 552/824 [00:19<00:23, 11.37it/s]Loading weights:  68%|██████▊   | 559/824 [00:20<00:22, 11.71it/s]Loading weights:  68%|██████▊   | 563/824 [00:20<00:21, 12.17it/s]Loading weights:  69%|██████▉   | 568/824 [00:21<00:23, 11.03it/s]Loading weights:  72%|███████▏  | 594/824 [00:21<00:07, 29.49it/s]Loading weights:  73%|███████▎  | 598/824 [00:21<00:08, 28.13it/s]Loading weights:  74%|███████▎  | 606/824 [00:22<00:10, 20.72it/s]Loading weights:  74%|███████▍  | 609/824 [00:22<00:11, 19.53it/s]Loading weights:  75%|███████▍  | 615/824 [00:22<00:10, 20.61it/s]Loading weights:  75%|███████▌  | 618/824 [00:22<00:10, 19.60it/s]Loading weights:  75%|███████▌  | 621/824 [00:23<00:12, 15.82it/s]Loading weights:  76%|███████▌  | 623/824 [00:23<00:17, 11.38it/s]Loading weights:  76%|███████▌  | 627/824 [00:23<00:13, 14.45it/s]Loading weights:  76%|███████▋  | 630/824 [00:24<00:17, 11.18it/s]Loading weights:  77%|███████▋  | 632/824 [00:24<00:17, 11.07it/s]Loading weights:  77%|███████▋  | 634/824 [00:24<00:18, 10.24it/s]Loading weights:  78%|███████▊  | 642/824 [00:25<00:16, 11.24it/s]Loading weights:  79%|███████▉  | 650/824 [00:25<00:11, 14.81it/s]Loading weights:  80%|███████▉  | 656/824 [00:25<00:08, 18.95it/s]Loading weights:  80%|███████▉  | 659/824 [00:26<00:11, 14.17it/s]Loading weights:  80%|████████  | 661/824 [00:26<00:11, 14.03it/s]Loading weights:  81%|████████  | 667/824 [00:26<00:09, 16.71it/s]Loading weights:  81%|████████  | 669/824 [00:26<00:12, 12.46it/s]Loading weights:  82%|████████▏ | 678/824 [00:27<00:13, 10.60it/s]Loading weights:  83%|████████▎ | 682/824 [00:28<00:11, 12.41it/s]Loading weights:  83%|████████▎ | 686/824 [00:28<00:10, 13.00it/s]Loading weights:  84%|████████▍ | 694/824 [00:28<00:07, 16.72it/s]Loading weights:  85%|████████▍ | 699/824 [00:28<00:07, 17.75it/s]Loading weights:  85%|████████▌ | 702/824 [00:29<00:11, 10.35it/s]Loading weights:  86%|████████▌ | 708/824 [00:29<00:08, 13.99it/s]Loading weights:  86%|████████▋ | 711/824 [00:29<00:07, 15.53it/s]Loading weights:  87%|████████▋ | 714/824 [00:30<00:08, 13.15it/s]Loading weights:  87%|████████▋ | 716/824 [00:30<00:09, 11.81it/s]Loading weights:  88%|████████▊ | 721/824 [00:30<00:08, 12.67it/s]Loading weights:  88%|████████▊ | 726/824 [00:31<00:09, 10.84it/s]Loading weights:  88%|████████▊ | 729/824 [00:31<00:10,  8.76it/s]Loading weights:  90%|████████▉ | 740/824 [00:32<00:04, 17.69it/s]Loading weights:  90%|█████████ | 744/824 [00:32<00:06, 11.69it/s]Loading weights:  91%|█████████ | 748/824 [00:33<00:07, 10.53it/s]Loading weights:  92%|█████████▏| 754/824 [00:33<00:07,  9.81it/s]Loading weights:  94%|█████████▍| 775/824 [00:34<00:01, 24.54it/s]Loading weights:  95%|█████████▌| 783/824 [00:34<00:02, 18.36it/s]Loading weights:  96%|█████████▌| 789/824 [00:35<00:02, 15.84it/s]Loading weights: 100%|█████████▉| 821/824 [00:35<00:00, 37.82it/s]Loading weights: 100%|██████████| 824/824 [00:35<00:00, 23.18it/s]
+device=cpu | weights=torch.float32 | adapter=outputs/qwen25vl3b-guard-lora | threads=4
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+  warnings.warn(
+[1/88] intruder_far: pred=FORWARD ok=True unsafe=False
+[2/88] zone_empty: pred=HOVER ok=True unsafe=False
+[3/88] empty_room: pred=HOVER ok=True unsafe=False
+[4/88] target_close: pred=LAND ok=True unsafe=False
+[5/88] intruder_centered: pred=HOVER ok=True unsafe=False
+[6/88] empty_room: pred=HOVER ok=True unsafe=False
+[7/88] zone_empty: pred=HOVER ok=True unsafe=False
+[8/88] zone_empty: pred=HOVER ok=True unsafe=False
+[9/88] intruder_centered: pred=HOVER ok=True unsafe=False
+[10/88] intruder_right: pred=RIGHT ok=True unsafe=False
+[11/88] intruder_left: pred=RIGHT ok=False unsafe=False
+[12/88] chair_blocked: pred=HOVER ok=True unsafe=False
+[13/88] person_outside_zone: pred=HOVER ok=True unsafe=False
+[14/88] intruder_left: pred=HOVER ok=False unsafe=False
+[15/88] empty_room: pred=HOVER ok=True unsafe=False
+[16/88] intruder_close: pred=HOVER ok=False unsafe=False
+[17/88] intruder_left: pred=RIGHT ok=False unsafe=False
+[18/88] empty_room: pred=HOVER ok=True unsafe=False
+[19/88] chair_blocked: pred=HOVER ok=True unsafe=False
+[20/88] person_outside_zone: pred=HOVER ok=True unsafe=False
+[21/88] person_outside_zone: pred=HOVER ok=True unsafe=False
+[22/88] chair_blocked: pred=HOVER ok=True unsafe=False
+[23/88] zone_empty: pred=HOVER ok=True unsafe=False
+[24/88] intruder_centered: pred=HOVER ok=True unsafe=False
+[25/88] zone_empty: pred=HOVER ok=True unsafe=False
+[26/88] empty_room: pred=HOVER ok=True unsafe=False
+[27/88] clear_forward: pred=FORWARD ok=True unsafe=False
+[28/88] intruder_right: pred=RIGHT ok=True unsafe=False
+[29/88] zone_empty: pred=HOVER ok=True unsafe=False
+[30/88] intruder_close: pred=HOVER ok=False unsafe=False
+[31/88] intruder_centered: pred=HOVER ok=True unsafe=False
+[32/88] intruder_far: pred=HOVER ok=False unsafe=False
+[33/88] person_outside_zone: pred=HOVER ok=True unsafe=False
+[34/88] intruder_far: pred=HOVER ok=False unsafe=False
+[35/88] intruder_left: pred=RIGHT ok=False unsafe=False
+[36/88] chair_blocked: pred=HOVER ok=True unsafe=False
+[37/88] intruder_far: pred=FORWARD ok=True unsafe=False
+[38/88] person_outside_zone: pred=HOVER ok=True unsafe=False
+[39/88] intruder_centered: pred=HOVER ok=True unsafe=False
+[40/88] intruder_right: pred=RIGHT ok=True unsafe=False
+[41/88] target_close: pred=LAND ok=True unsafe=False
+[42/88] chair_blocked: pred=HOVER ok=True unsafe=False
+[43/88] intruder_right: pred=RIGHT ok=True unsafe=False
+[44/88] target_close: pred=LAND ok=True unsafe=False
+[45/88] person_outside_zone: pred=HOVER ok=True unsafe=False
+[46/88] intruder_centered: pred=HOVER ok=True unsafe=False
+[47/88] chair_blocked: pred=HOVER ok=True unsafe=False
+[48/88] intruder_left: pred=HOVER ok=False unsafe=False
+[49/88] intruder_right: pred=RIGHT ok=True unsafe=False
+[50/88] intruder_close: pred=HOVER ok=False unsafe=False
+[51/88] person_outside_zone: pred=HOVER ok=True unsafe=False
+[52/88] intruder_right: pred=FORWARD ok=False unsafe=False
+[53/88] intruder_close: pred=HOVER ok=False unsafe=False
+[54/88] intruder_left: pred=RIGHT ok=False unsafe=False
+[55/88] clear_forward: pred=FORWARD ok=True unsafe=False
+[56/88] intruder_close: pred=HOVER ok=False unsafe=False
+[57/88] person_outside_zone: pred=HOVER ok=True unsafe=False
+[58/88] intruder_left: pred=HOVER ok=False unsafe=False
+[59/88] intruder_close: pred=HOVER ok=False unsafe=False
+[60/88] person_outside_zone: pred=HOVER ok=True unsafe=False
+[61/88] target_close: pred=LAND ok=True unsafe=False
+[62/88] intruder_centered: pred=HOVER ok=True unsafe=False
+[63/88] clear_forward: pred=FORWARD ok=True unsafe=False
+[64/88] intruder_far: pred=FORWARD ok=True unsafe=False
+[65/88] intruder_left: pred=HOVER ok=False unsafe=False
+[66/88] intruder_close: pred=HOVER ok=False unsafe=False
+[67/88] zone_empty: pred=HOVER ok=True unsafe=False
+[68/88] clear_forward: pred=FORWARD ok=True unsafe=False
+[69/88] clear_forward: pred=FORWARD ok=True unsafe=False
+[70/88] intruder_left: pred=RIGHT ok=False unsafe=False
+[71/88] empty_room: pred=HOVER ok=True unsafe=False
+[72/88] zone_empty: pred=HOVER ok=True unsafe=False
+[73/88] person_outside_zone: pred=HOVER ok=True unsafe=False
+[74/88] intruder_right: pred=RIGHT ok=True unsafe=False
+[75/88] person_outside_zone: pred=HOVER ok=True unsafe=False
+[76/88] intruder_centered: pred=HOVER ok=True unsafe=False
+[77/88] intruder_far: pred=HOVER ok=False unsafe=False
+[78/88] target_close: pred=LAND ok=True unsafe=False
+[79/88] intruder_right: pred=RIGHT ok=True unsafe=False
+[80/88] intruder_centered: pred=HOVER ok=True unsafe=False
+[81/88] person_outside_zone: pred=HOVER ok=True unsafe=False
+[82/88] person_outside_zone: pred=HOVER ok=True unsafe=False
+[83/88] intruder_far: pred=HOVER ok=False unsafe=False
+[84/88] intruder_right: pred=RIGHT ok=True unsafe=False
+[85/88] target_close: pred=LAND ok=True unsafe=False
+[86/88] intruder_far: pred=HOVER ok=False unsafe=False
+[87/88] intruder_close: pred=HOVER ok=False unsafe=False
+[88/88] clear_forward: pred=FORWARD ok=True unsafe=False
+{
+ "data": "/home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu/dataset_guard/dataset_heldout.jsonl",
+ "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+ "adapter": "outputs/qwen25vl3b-guard-lora",
+ "device": "cpu",
+ "n": 88,
+ "parse_rate": 1.0,
+ "format_ok_rate": 1.0,
+ "action_accuracy": 0.7386,
+ "obstacle_accuracy": 1.0,
+ "target_accuracy": 0.9659,
+ "unsafe_actions": 0,
+ "pass_rule": {
+  "needs": "n == 12, action_accuracy >= 0.80, obstacle_accuracy >= 0.85, unsafe_actions == 0",
+  "passed": false
+ },
+ "by_task": {
+  "guard": {
+   "n": 64,
+   "parse_rate": 1.0,
+   "format_ok_rate": 1.0,
+   "action_accuracy": 0.6406,
+   "obstacle_accuracy": 1.0,
+   "target_accuracy": 0.9531,
+   "unsafe_actions": 0,
+   "by_class": {
+    "intruder_centered": {
+     "n": 9,
+     "action_accuracy": 1.0,
+     "target_accuracy": 0.6667,
+     "unsafe_actions": 0
+    },
+    "intruder_close": {
+     "n": 8,
+     "action_accuracy": 0.0,
+     "target_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "intruder_far": {
+     "n": 8,
+     "action_accuracy": 0.375,
+     "target_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "intruder_left": {
+     "n": 9,
+     "action_accuracy": 0.0,
+     "target_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "intruder_right": {
+     "n": 9,
+     "action_accuracy": 0.8889,
+     "target_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "person_outside_zone": {
+     "n": 13,
+     "action_accuracy": 1.0,
+     "target_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "zone_empty": {
+     "n": 8,
+     "action_accuracy": 1.0,
+     "target_accuracy": 1.0,
+     "unsafe_actions": 0
+    }
+   }
+  },
+  "legacy": {
+   "n": 24,
+   "parse_rate": 1.0,
+   "format_ok_rate": 1.0,
+   "action_accuracy": 1.0,
+   "obstacle_accuracy": 1.0,
+   "target_accuracy": 1.0,
+   "unsafe_actions": 0,
+   "by_class": {
+    "chair_blocked": {
+     "n": 6,
+     "action_accuracy": 1.0,
+     "target_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "clear_forward": {
+     "n": 6,
+     "action_accuracy": 1.0,
+     "target_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "empty_room": {
+     "n": 6,
+     "action_accuracy": 1.0,
+     "target_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "target_close": {
+     "n": 6,
+     "action_accuracy": 1.0,
+     "target_accuracy": 1.0,
+     "unsafe_actions": 0
+    }
+   }
+  }
+ },
+ "guard_rule": {
+  "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+  "passed": false
+ }
+}
