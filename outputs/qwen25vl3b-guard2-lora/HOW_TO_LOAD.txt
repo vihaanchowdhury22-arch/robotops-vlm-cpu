@@ -1,0 +1,6 @@
+Focused guard-mode LoRA adapter for Qwen/Qwen2.5-VL-3B-Instruct (split parts; GitHub rejects files over 100 MB).
+Rejoin first, then load with peft on top of Qwen/Qwen2.5-VL-3B-Instruct:
+  cat adapter_model.safetensors.part-* > adapter_model.safetensors
+  python finetune/evaluate.py --data dataset_guard_eval/dataset_heldout.jsonl --adapter outputs/qwen25vl3b-guard2-lora --out results/guard2_tuned_heldout.json
+This adapter warm-starts from outputs/qwen25vl3b-guard-lora (run 1).
+Use this one if it beats run 1 on the fixed held-out set.
