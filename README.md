@@ -1,5 +1,13 @@
 # robotops-vlm-cpu
 
+> **Update 28 Dec 2026 - GUARD MODE person tracking:** Qwen2.5-VL-3B now also watches a cyan restricted zone and steers to track a person who enters it. Data: [`abhinand4as/people-luggage-detection`](https://huggingface.co/datasets/abhinand4as/people-luggage-detection) on Hugging Face (CC BY 4.0, 1,993 CCTV-style indoor images with person boxes). Workflow `guard-train2.yml` (run 52379627403) warm-started from run 7 and then from guard run 1, trained 3 epochs on 112 focused rows, and scored on a fixed 88-frame held-out set:
+>
+> - Guard (64 frames): action **0.953**, target **1.000**, unsafe **0** (base 0.609 / 0.734 / 0).
+> - Old red-box (24 frames): action 0.958 (run 7: 1.000), obstacle 1.000, unsafe 0.
+> - All 88: action 0.955, target 0.989, obstacle 1.000, unsafe 0; parse/format 1.000.
+> - Adapter: `outputs/qwen25vl3b-guard2-lora/`. Guide: [`docs/GUARD_MODE.md`](docs/GUARD_MODE.md). Fixed eval set: `dataset_guard_eval/`.
+> - Limits: fixed CCTV-style images, not real drone footage; one decision per frame; no track ID across frames.
+>
 > **Update 27 Dec 2026 - full report:** [`docs/RobotOps-VLM-Trials-Report.pdf`](docs/RobotOps-VLM-Trials-Report.pdf) explains the whole process (task, data, method, every run, logs, scores, timings, Hugging Face dataset findings, next steps).
 >
 > **GLM-4.6V-Flash is dropped** (10.3B, no gain over its base, too big for the drone). Its results stay in the repo as history only.
