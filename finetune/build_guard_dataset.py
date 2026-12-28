@@ -321,7 +321,8 @@ def render_one(item: dict, out_dir: str, prefix: str, idx: int, rng: random.Rand
     return rec
 
 
-def build_guard(parquet_dir: str, train_n: int, heldout_n: int, out_dir: str, rng: random.Random) -> tuple:
+def build_guard(parquet_dir: str, train_n: int, heldout_n: int, out_dir: str, rng: random.Random,
+                train_targets_override: dict | None = None) -> tuple:
     train_path = os.path.join(parquet_dir, "train.parquet")
     val_path = os.path.join(parquet_dir, "validation.parquet")
     test_path = os.path.join(parquet_dir, "test.parquet")
@@ -352,7 +353,10 @@ def build_guard(parquet_dir: str, train_n: int, heldout_n: int, out_dir: str, rn
             scaled[k] += 1
         return scaled
 
-    targets_train = scale_targets(TRAIN_TARGETS, train_n) if train_n else {}
+    if train_targets_override is not None:
+        targets_train = dict(train_targets_override)
+    else:
+        targets_train = scale_targets(TRAIN_TARGETS, train_n) if train_n else {}
     targets_held = scale_targets(HELDOUT_TARGETS, heldout_n) if heldout_n else {}
     picked_train = collect_rows(rows_train, targets_train, "train", rng) if targets_train else []
     picked_held = collect_rows(rows_held, targets_held, "heldout", rng) if targets_held else []
@@ -448,6 +452,8 @@ def main() -> None:
     ap.add_argument("--old-train", type=int, default=140, help="old inspection train rows to keep (0=all)")
     ap.add_argument("--guard-train", type=int, default=300)
     ap.add_argument("--guard-heldout", type=int, default=64)
+    ap.add_argument("--train-targets", default=None,
+                    help="Optional class counts for guard train, e.g. intruder_left=28,intruder_close=20,...")
     ap.add_argument("--seed", type=int, default=17)
     args = ap.parse_args()
 
@@ -465,7 +471,15 @@ def main() -> None:
         r["task"] = "legacy"
 
     old_train_keep = subsample_balanced(old_train, args.old_train, rng) if args.old_train else old_train
-    guard_train, guard_held = build_guard(args.hf_dir, args.guard_train, args.guard_heldout, out_dir, rng)
+    override = None
+    if args.train_targets:
+        override = {}
+        for part in args.train_targets.split(","):
+            k, v = part.split("=", 1)
+            override[k.strip()] = int(v)
+    guard_train, guard_held = build_guard(
+        args.hf_dir, args.guard_train, args.guard_heldout, out_dir, rng, override
+    )
 
     train = old_train_keep + guard_train
     heldout = old_held + guard_held
