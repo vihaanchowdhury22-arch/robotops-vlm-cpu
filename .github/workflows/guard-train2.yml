@@ -45,7 +45,7 @@ jobs:
           set -o pipefail
           python -u finetune/build_dataset.py --real-augs 5 --out dataset_guard2 2>&1 | tee logs/guard2_build_old.txt
           python -u finetune/build_guard_dataset.py --out dataset_guard2 --hf-dir hf_guard \
-            --old-train 14 --guard-train 98 --guard-heldout 64 \
+            --old-train 14 --guard-train 98 --guard-heldout 64 --exclude-eval dataset_guard_eval/dataset_heldout.jsonl \
             --train-targets "intruder_left=28,intruder_close=20,intruder_far=22,intruder_right=12,intruder_centered=8,person_outside_zone=4,zone_empty=4" \
             2>&1 | tee logs/guard2_build.txt
       - name: Train focused guard LoRA (warm start from guard run 1)

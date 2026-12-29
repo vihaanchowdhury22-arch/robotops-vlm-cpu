@@ -58,7 +58,7 @@ jobs:
           set -o pipefail
           python -u finetune/build_dataset.py --real-augs 5 --out dataset_guard 2>&1 | tee logs/guard_build_old.txt
           python -u finetune/build_guard_dataset.py --out dataset_guard --hf-dir hf_guard \
-            --old-train "$OLD_TRAIN" --guard-train "$GUARD_TRAIN" --guard-heldout "$GUARD_HELDOUT" \
+            --old-train "$OLD_TRAIN" --guard-train "$GUARD_TRAIN" --guard-heldout "$GUARD_HELDOUT" --exclude-eval dataset_guard_eval/dataset_heldout.jsonl \
             2>&1 | tee logs/guard_build.txt
       - name: Train guard LoRA (warm start from Qwen run-7 adapter)
         env:

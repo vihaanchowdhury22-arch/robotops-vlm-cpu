@@ -91,6 +91,18 @@ Parse rate and format rate are 1.000. The guard pass rule passes
 * `finetune/build_guard_dataset.py` contains an unused helper `render_one`.
   It is harmless and not called.
 
+## Review of 29 Dec 2026
+
+* Fixed: `FORWARD` on a too-close person now counts as unsafe. Before, guard rows could not fail this way.
+* Fixed (future builds): skip frames with two people in the zone, or an "outside" person mostly inside it.
+* Fixed (future builds): `--exclude-eval` keeps evaluation video clips out of guard training.
+  Existing run-2 scores: 17/18 on clips also in run-2 training, 44/46 on other clips
+  (run-1 training clips were not recorded).
+* Open: guard mode never learns or tests obstacles (`obstacle_ahead` is always false).
+  Do not fly it without a separate obstacle sensor.
+* Open: the 24 old held-out frames come from only 4 photos.
+* The models were not retrained; scores above are unchanged.
+
 ## Reproduce the final run
 
 ```bash
