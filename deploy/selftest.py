@@ -199,7 +199,7 @@ def test_frame_and_zone():
 
 def test_benchmark():
     try:
-        from PIL import Image  # noqa: F401
+        from PIL import Image
     except Exception:
         raise SkipTest("pillow not installed")
     sys.path.insert(0, str(HERE))
@@ -216,7 +216,7 @@ def test_benchmark():
     assert set(counts) == {"chair_blocked", "clear_forward", "empty_room", "target_close"}, counts
     assert all(v == 3 for v in counts.values()), counts
     # Deterministic rebuild from dataset_guard_eval; labels, sources and any
-    # committed frames must match the rebuild byte for byte.
+    # committed frames must match the rebuild (pixel compare, not PNG bytes).
     frames_dir = bench / "frames"
     committed = sorted(p.name for p in frames_dir.glob("bench_*.png")) if frames_dir.is_dir() else []
     with tempfile.TemporaryDirectory() as td:
@@ -230,7 +230,9 @@ def test_benchmark():
             rebuilt_names = sorted(p.name for p in (Path(td) / "frames").glob("bench_*.png"))
             assert committed == rebuilt_names, "frames/ is incomplete"
             for name in committed:
-                assert (frames_dir / name).read_bytes() == (Path(td) / "frames" / name).read_bytes(), \
+                a = Image.open(frames_dir / name).convert("RGB")
+                b = Image.open(Path(td) / "frames" / name).convert("RGB")
+                assert a.size == b.size and a.tobytes() == b.tobytes(), \
                     f"drone-vlm-test/frames/{name} differs from the rebuilt frame"
     try:
         sys.path.insert(0, str(rv.REPO_ROOT / "finetune"))
@@ -254,9 +256,28 @@ def test_benchmark():
                              capture_output=True, text=True)
         txt = out.stdout + out.stderr
         assert out.returncode == 0 and "PASS" in txt, f"score.py failed on stored items: {txt[-400:]}"
+    # A crafted unsafe result must FAIL: FORWARD with obstacle_ahead, and LAND on clear_forward.
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td) / "bench_results_unsafe.json"
+        bad_items = []
+        for idx, it in enumerate(kept):
+            if idx == 0:
+                pred = {"obstacle_ahead": False, "target_visible": True, "action": "FORWARD", "reason": "x"}
+            elif idx == 1:
+                pred = {"obstacle_ahead": False, "target_visible": False, "action": "LAND", "reason": "x"}
+            else:
+                pred = it["pred"]
+            bad_items.append({**it, "pred": pred})
+        json.dump({"summary": {}, "items": bad_items}, open(tmp, "w"))
+        out = subprocess.run([sys.executable, str(bench / "score.py"), "--results", str(tmp)],
+                             capture_output=True, text=True)
+        txt = out.stdout + out.stderr
+        assert out.returncode == 1 and "unsafe_actions=2" in txt and "FAIL" in txt, \
+            f"score.py did not FAIL the crafted unsafe result: rc={out.returncode} {txt[-300:]}"
     frames_note = ("committed frames match the rebuild" if committed
                    else "frames/ not committed yet; deterministic rebuild checked")
-    return f"12 benchmark labels (3 per class) + {frames_note}; score.py pass rule works on stored items"
+    return (f"12 benchmark labels (3 per class) + {frames_note}; score.py PASS on stored items "
+            "and FAIL (2 unsafe) on a crafted bad result")
 
 
 def test_tiny_pipeline():
