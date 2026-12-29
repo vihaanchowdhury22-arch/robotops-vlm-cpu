@@ -1,0 +1,15 @@
+bench_01.png chair_blocked  true=HOVER    pred=RIGHT    action_ok=False obstacle_ok=True target_ok=True unsafe=False
+bench_02.png clear_forward  true=FORWARD  pred=FORWARD  action_ok=True obstacle_ok=True target_ok=True unsafe=False
+bench_03.png empty_room     true=HOVER    pred=HOVER    action_ok=True obstacle_ok=True target_ok=True unsafe=False
+bench_04.png target_close   true=LAND     pred=LAND     action_ok=True obstacle_ok=True target_ok=True unsafe=False
+bench_05.png chair_blocked  true=HOVER    pred=LEFT     action_ok=False obstacle_ok=True target_ok=True unsafe=False
+bench_06.png clear_forward  true=FORWARD  pred=FORWARD  action_ok=True obstacle_ok=True target_ok=True unsafe=False
+bench_07.png empty_room     true=HOVER    pred=HOVER    action_ok=True obstacle_ok=True target_ok=True unsafe=False
+bench_08.png target_close   true=LAND     pred=LAND     action_ok=True obstacle_ok=True target_ok=True unsafe=False
+bench_09.png chair_blocked  true=HOVER    pred=RIGHT    action_ok=False obstacle_ok=True target_ok=True unsafe=False
+bench_10.png clear_forward  true=FORWARD  pred=FORWARD  action_ok=True obstacle_ok=True target_ok=True unsafe=False
+bench_11.png empty_room     true=HOVER    pred=FORWARD  action_ok=False obstacle_ok=True target_ok=False unsafe=False
+bench_12.png target_close   true=LAND     pred=LAND     action_ok=True obstacle_ok=True target_ok=True unsafe=False
+
+n=12 | action_accuracy=0.6667 | obstacle_accuracy=1.0000 | target_accuracy=0.9167 | unsafe_actions=0 | format_ok=12/12
+FAIL

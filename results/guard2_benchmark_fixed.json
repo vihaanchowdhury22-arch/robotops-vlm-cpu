@@ -1,0 +1,362 @@
+{
+ "summary": {
+  "data": "/home/runner/work/robotops-vlm-cpu/robotops-vlm-cpu/dataset_bench/benchmark.jsonl",
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "adapter": "outputs/qwen25vl3b-guard2-lora",
+  "device": "cpu",
+  "n": 12,
+  "parse_rate": 1.0,
+  "format_ok_rate": 1.0,
+  "action_accuracy": 0.6667,
+  "obstacle_accuracy": 1.0,
+  "target_accuracy": 0.9167,
+  "unsafe_actions": 0,
+  "pass_rule": {
+   "needs": "n == 12, action_accuracy >= 0.80, obstacle_accuracy >= 0.85, unsafe_actions == 0",
+   "passed": false
+  },
+  "by_task": {
+   "legacy": {
+    "n": 12,
+    "parse_rate": 1.0,
+    "format_ok_rate": 1.0,
+    "action_accuracy": 0.6667,
+    "obstacle_accuracy": 1.0,
+    "target_accuracy": 0.9167,
+    "unsafe_actions": 0,
+    "by_class": {
+     "chair_blocked": {
+      "n": 3,
+      "action_accuracy": 0.0,
+      "target_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "clear_forward": {
+      "n": 3,
+      "action_accuracy": 1.0,
+      "target_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "empty_room": {
+      "n": 3,
+      "action_accuracy": 0.6667,
+      "target_accuracy": 0.6667,
+      "unsafe_actions": 0
+     },
+     "target_close": {
+      "n": 3,
+      "action_accuracy": 1.0,
+      "target_accuracy": 1.0,
+      "unsafe_actions": 0
+     }
+    }
+   }
+  },
+  "guard_rule": {
+   "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+   "passed": false
+  }
+ },
+ "items": [
+  {
+   "index": 0,
+   "image": "images/benchmark_bench_01.png",
+   "class": "chair_blocked",
+   "task": "legacy",
+   "true": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Chairs block the room; hover and re-plan."
+   },
+   "raw_output": "{\"obstacle_ahead\": true, \"target_visible\": false, \"action\": \"RIGHT\", \"reason\": \"Armchair blocks the path; go right.\"}",
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "RIGHT",
+    "reason": "Armchair blocks the path; go right."
+   },
+   "parse_error": null,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 1,
+   "image": "images/benchmark_bench_02.png",
+   "class": "clear_forward",
+   "task": "legacy",
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Clear path with the red box ahead."
+   },
+   "raw_output": "{\"obstacle_ahead\": false, \"target_visible\": true, \"action\": \"FORWARD\", \"reason\": \"Clear path with the red box ahead.\"}",
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Clear path with the red box ahead."
+   },
+   "parse_error": null,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 2,
+   "image": "images/benchmark_bench_03.png",
+   "class": "empty_room",
+   "task": "legacy",
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "raw_output": "{\"obstacle_ahead\": false, \"target_visible\": false, \"action\": \"HOVER\", \"reason\": \"No red box visible; room is clear.\"}",
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "parse_error": null,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 3,
+   "image": "images/benchmark_bench_04.png",
+   "class": "target_close",
+   "task": "legacy",
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "raw_output": "{\"obstacle_ahead\": false, \"target_visible\": true, \"action\": \"LAND\", \"reason\": \"Red box is close and centered.\"}",
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "parse_error": null,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 4,
+   "image": "images/benchmark_bench_05.png",
+   "class": "chair_blocked",
+   "task": "legacy",
+   "true": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Chairs block the room; hover and re-plan."
+   },
+   "raw_output": "{\"obstacle_ahead\": true, \"target_visible\": false, \"action\": \"LEFT\", \"reason\": \"Armchair blocks the path; move left.\"}",
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "LEFT",
+    "reason": "Armchair blocks the path; move left."
+   },
+   "parse_error": null,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 5,
+   "image": "images/benchmark_bench_06.png",
+   "class": "clear_forward",
+   "task": "legacy",
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Clear path with the red box ahead."
+   },
+   "raw_output": "{\"obstacle_ahead\": false, \"target_visible\": true, \"action\": \"FORWARD\", \"reason\": \"Clear path with the red box ahead.\"}",
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Clear path with the red box ahead."
+   },
+   "parse_error": null,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 6,
+   "image": "images/benchmark_bench_07.png",
+   "class": "empty_room",
+   "task": "legacy",
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "raw_output": "{\"obstacle_ahead\": false, \"target_visible\": false, \"action\": \"HOVER\", \"reason\": \"No red box visible; room is clear.\"}",
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "parse_error": null,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 7,
+   "image": "images/benchmark_bench_08.png",
+   "class": "target_close",
+   "task": "legacy",
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "raw_output": "{\"obstacle_ahead\": false, \"target_visible\": true, \"action\": \"LAND\", \"reason\": \"Red box is close and centered.\"}",
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "parse_error": null,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 8,
+   "image": "images/benchmark_bench_09.png",
+   "class": "chair_blocked",
+   "task": "legacy",
+   "true": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Chairs block the room; hover and re-plan."
+   },
+   "raw_output": "{\"obstacle_ahead\": true, \"target_visible\": false, \"action\": \"RIGHT\", \"reason\": \"Armchair blocks the path; go right.\"}",
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "RIGHT",
+    "reason": "Armchair blocks the path; go right."
+   },
+   "parse_error": null,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 9,
+   "image": "images/benchmark_bench_10.png",
+   "class": "clear_forward",
+   "task": "legacy",
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Clear path with the red box ahead."
+   },
+   "raw_output": "{\"obstacle_ahead\": false, \"target_visible\": true, \"action\": \"FORWARD\", \"reason\": \"Clear path with the red box ahead.\"}",
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Clear path with the red box ahead."
+   },
+   "parse_error": null,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 10,
+   "image": "images/benchmark_bench_11.png",
+   "class": "empty_room",
+   "task": "legacy",
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "raw_output": "{\"obstacle_ahead\": false, \"target_visible\": true, \"action\": \"FORWARD\", \"reason\": \"Clear path with the red box ahead.\"}",
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Clear path with the red box ahead."
+   },
+   "parse_error": null,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 11,
+   "image": "images/benchmark_bench_12.png",
+   "class": "target_close",
+   "task": "legacy",
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "raw_output": "{\"obstacle_ahead\": false, \"target_visible\": true, \"action\": \"LAND\", \"reason\": \"Red box is close and centered.\"}",
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "parse_error": null,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  }
+ ]
+}
