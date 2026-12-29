@@ -3,6 +3,14 @@
 This page is the starting point for a full review of the drone VLM work.
 Last update: 29 Dec 2026.
 
+## Evaluation bug found and fixed (29 Dec 2026)
+
+* **Bug:** `finetune/evaluate.py:build_messages()` appended the row's final assistant message (the gold answer), and `generate_one()` then added another assistant turn. The model read the true answer in its prompt. In `results/guard2_tuned_heldout.json`, 84 of 88 raw outputs equal the gold JSON string; in `results/guard_base_heldout.json`, 44 of 88 do. **Every evaluation score from earlier runs is inflated and kept as history only.**
+* **Training was not affected:** `finetune/train_qlora.py` builds the prompt from `msgs[:-1]` and masks the prompt tokens (`labels[:, :n_prompt] = -100`).
+* **Fix:** `build_messages()` stops at the first assistant message. `evaluate.py` asserts that no assistant message is in the prompt. `deploy/selftest.py` fails if the gold answer is in the prompt.
+* **Honest re-run:** `.github/workflows/guard-eval.yml` (manual dispatch) evaluates `guard2` (input `which=both` adds the base model) on the same fixed 88-frame set and on the 12-frame `drone-vlm-test` benchmark with the fixed prompt. Results: `results/guard_eval_tuned_fixed.json`, `results/guard_eval_base_fixed.json`, `results/guard2_benchmark_fixed.json`, logs `logs/*_fixed.txt`, `logs/guard2_benchmark_score.txt`. **If those files do not exist yet, the final model has no valid score.**
+* **Laptop kit:** `deploy/` runs the VLM as a ground observer on a laptop (see `deploy/README.md`). `deploy-check.yml` runs `deploy/selftest.py --tiny` on every push that touches the kit.
+
 ## Final state
 
 * Base model: `Qwen/Qwen2.5-VL-3B-Instruct` (Hugging Face).
@@ -10,7 +18,7 @@ Last update: 29 Dec 2026.
 * Final task: old red-box inspection **and** GUARD MODE person tracking.
   Both tasks use the same 4-key JSON answer: `obstacle_ahead`, `target_visible`,
   `action`, `reason`.
-* Final scores on the fixed 88-frame held-out set (`dataset_guard_eval/`):
+* **Do not quote these numbers: they come from the leaked-prompt run (see the bug section above).** Scores the leaked-prompt run reported on the fixed 88-frame held-out set (`dataset_guard_eval/`):
 
 | Set | Action acc. | Target acc. | Obstacle acc. | Unsafe |
 |---|---:|---:|---:|---:|
@@ -59,6 +67,8 @@ Parse rate and format rate are 1.000. The guard pass rule passes
 7. Results and logs:
    * `results/guard2_tuned_heldout.json` - per-frame `true`, `pred`, `action_ok`,
      `target_ok`, `unsafe` for all 88 frames.
+   * `results/guard_eval_tuned_fixed.json` - honest scores with the fixed prompt
+     (if absent, the workflow has not run yet).
    * `logs/guard2_train.txt`, `logs/guard2_eval_tuned.txt`,
      `logs/guard2_build.txt`, `logs/guard2_env.txt`.
    * Earlier: `results/guard_base_heldout.json`, `results/guard_tuned_heldout.json`,
@@ -66,6 +76,12 @@ Parse rate and format rate are 1.000. The guard pass rule passes
 8. `outputs/qwen25vl3b-guard2-lora/` - final adapter files. The model weights
    are split into `part-00` and `part-01` because GitHub rejects files over
    100 MB. Rejoin them before loading (see `HOW_TO_LOAD.txt`).
+9. `deploy/` - laptop ground-copilot kit (`README.md`, `doctor.py`,
+   `selftest.py`, `local_infer.py`, `bench_local.py`, `copilot.py`,
+   `make_benchmark.py`). `drone-vlm-test/` - 12-frame benchmark (`frames/`,
+   `labels.json`, `sources.json`, `score.py`, README). `.github/workflows/guard-eval.yml`
+   - honest re-evaluation with the fixed prompt. `.github/workflows/deploy-check.yml`
+   - self-tests for the kit.
 
 ## Known limits and open review points
 
@@ -80,8 +96,11 @@ Parse rate and format rate are 1.000. The guard pass rule passes
   `FORWARD` with `target_visible=true`. All are safe actions (no unsafe count).
 * **Old task cost.** Run 7 scored 1.000 on old frames; guard2 scored 0.958
   because of the one empty-room false alarm. Run 7 has no guard skill.
-* **12-frame benchmark is still missing.** `drone-vlm-test/` has not been
-  added, so the old `pass_rule` (`n == 12`) is still unchecked.
+* **12-frame benchmark is a proxy.** `drone-vlm-test/` now holds 12 frames
+  copied from `dataset_guard_eval/` (the 1st, 3rd and 6th frame of each old
+  class). They are not new drone footage and not independent of the held-out
+  set. `score.py` applies the `n == 12` pass rule. Replace the frames with real
+  HS110D frames when available (see `drone-vlm-test/README.md`).
 * **Docs age note.** `finetune/README.md` and the Colab notebook describe the
   earlier red-box workflow. The notebook is kept in `archive/colab_kit/` and is
   not the final guard pipeline.
@@ -114,7 +133,7 @@ python finetune/train_qlora.py --data dataset_guard2/dataset_train.jsonl \
 cat outputs/qwen25vl3b-guard2-lora/adapter_model.safetensors.part-* > outputs/qwen25vl3b-guard2-lora/adapter_model.safetensors
 python finetune/evaluate.py --data dataset_guard_eval/dataset_heldout.jsonl \
   --adapter outputs/qwen25vl3b-guard2-lora --device cpu --dtype auto --threads 4 \
-  --out results/guard2_tuned_heldout.json
+  --out results/guard_eval_tuned_fixed.json
 ```
 
 ## Other material in this repo

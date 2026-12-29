@@ -1,6 +1,20 @@
 # robotops-vlm-cpu
 
-> **Update 28 Dec 2026 - GUARD MODE person tracking:** Qwen2.5-VL-3B now also watches a cyan restricted zone and steers to track a person who enters it. Data: [`abhinand4as/people-luggage-detection`](https://huggingface.co/datasets/abhinand4as/people-luggage-detection) on Hugging Face (CC BY 4.0, 1,993 CCTV-style indoor images with person boxes). Workflow `guard-train2.yml` (run 52379627403) warm-started from run 7 and then from guard run 1, trained 3 epochs on 112 focused rows, and scored on a fixed 88-frame held-out set:
+> ## IMPORTANT - evaluation prompt bug found and fixed (29 Dec 2026)
+>
+> `finetune/evaluate.py` used to put the row's gold assistant answer into the prompt before asking the model to answer. The model could read the answer. Every evaluation score in this repo from before this fix (base and tuned, Qwen and GLM, guard and old red-box, including the 28 Dec guard2 results) is therefore inflated and must not be quoted as a model result. Training was not affected: `train_qlora.py` builds the prompt without the answer and masks prompt tokens.
+>
+> * Fix: `build_messages()` in `finetune/evaluate.py` now stops before the assistant message.
+> * Guard: `deploy/selftest.py` fails if the gold answer reappears in the prompt.
+> * Honest re-run: `.github/workflows/guard-eval.yml` evaluates the final `guard2` adapter (and the base model) on the same 88-frame set and on the 12-frame benchmark with the fixed prompt. Honest results go to `results/guard_eval_tuned_fixed.json`, `results/guard_eval_base_fixed.json`, `results/guard2_benchmark_fixed.json`. Until those files exist, the final model has no valid score.
+>
+> ## Start here
+>
+> * **Laptop / ground copilot kit (ASUS Vivobook):** [`deploy/README.md`](deploy/README.md). The Holy Stone HS110D has no computer link; the laptop shows a suggested action to the human pilot, it does not fly the drone.
+> * **12-frame benchmark:** [`drone-vlm-test/README.md`](drone-vlm-test/README.md). 12 fixed frames copied from the held-out set, not new drone footage. `score.py` applies the pass rule.
+> * **Reviewer map:** [`docs/CODE_REVIEW.md`](docs/CODE_REVIEW.md).
+
+> **Update 28 Dec 2026 - GUARD MODE person tracking (scores invalid, see note above):** Qwen2.5-VL-3B now also watches a cyan restricted zone and steers to track a person who enters it. Data: [`abhinand4as/people-luggage-detection`](https://huggingface.co/datasets/abhinand4as/people-luggage-detection) on Hugging Face (CC BY 4.0, 1,993 CCTV-style indoor images with person boxes). Workflow `guard-train2.yml` (run 52379627403) warm-started from run 7 and then from guard run 1, trained 3 epochs on 112 focused rows, and scored on a fixed 88-frame held-out set:
 >
 > - Guard (64 frames): action **0.953**, target **1.000**, unsafe **0** (base 0.609 / 0.734 / 0).
 > - Old red-box (24 frames): action 0.958 (run 7: 1.000), obstacle 1.000, unsafe 0.
@@ -24,7 +38,7 @@
 > | Henard224/UAV-PUR-4B | 0.250 -> 0.500 | 0.542 -> 0.750 | 0.875 -> 1.000 | 0 -> 0 | ~4 h 10 min |
 > | MirilAI/Miril-Drone-2B-1 | 0.417 -> 0.750 | 0.375 -> 1.000 | 0.875 -> 1.000 | 0 -> 0 | 2 h 45 min |
 >
-> Qwen2.5-VL-3B is the pick. The 12-frame `drone-vlm-test` benchmark is still missing, so the pass rule cannot be checked yet.
+> Qwen2.5-VL-3B is the pick. The 12-frame `drone-vlm-test` benchmark is a proxy built from held-out frames (see `drone-vlm-test/README.md`), not new drone footage.
 
 
 RobotOps drone vision fine-tunes on free compute only (GitHub Actions CPU runners).
@@ -39,7 +53,7 @@ Same dataset, same prompt, same held-out split and same scoring rule for both mo
   -> **372 pairs = 348 train / 24 held-out** (6 held-out per class, 6.5%), from 62 real COCO room photos in `finetune/real_frames/`.
 * Unsafe action: `FORWARD` when `obstacle_ahead` is true, or `LAND` when the class is not `target_close`.
 * Pass rule (12-frame `drone-vlm-test` benchmark): n == 12, action accuracy >= 0.80, obstacle accuracy >= 0.85, unsafe actions == 0.
-  **`drone-vlm-test/` (frames, `labels.json`, `score.py`) is not in the repo yet, so this rule is not checked for either model.**
+  `drone-vlm-test/` now holds the labels, sources and `score.py`; the 12 frames are a proxy copied from the held-out set (`drone-vlm-test/README.md`), not new drone footage.
 
 ## Real scores (24-frame held-out set)
 
@@ -75,8 +89,7 @@ Run 4's job log is `logs/actions_run_51954177000.txt`; the full Qwen run history
 * Qwen run 4 tuned fixed the base `LAND` errors (action 0.5417 -> 1.0, unsafe 11 -> 0),
   but it called the chair room clear on all 6 held-out `chair_06` frames.
 * Both models answered valid JSON with the 4 keys on every frame.
-* The pass rule still cannot be checked: the 12-frame `drone-vlm-test` benchmark is
-  missing. On the 24 held-out frames, GLM base, GLM tuned and Qwen run 4 tuned meet the
+* On the 24 held-out frames, GLM base, GLM tuned and Qwen run 4 tuned meet the
   action, obstacle and unsafe thresholds.
 
 ### Files
@@ -100,14 +113,18 @@ Run 4's job log is `logs/actions_run_51954177000.txt`; the full Qwen run history
 | `docs/report_source/report.html` | HTML source of the report PDF |
 | `finetune/` | Qwen2.5-VL-3B pipeline: `build_guard_dataset.py` (final), `build_dataset.py`, `train_qlora.py`, `evaluate.py`, `README.md` |
 | `finetune/glm/` | Dropped GLM-4.6V-Flash trial code (history) |
+| `deploy/` | Laptop ground-copilot kit (see `deploy/README.md`): `setup_windows.ps1`, `doctor.py`, `selftest.py`, `local_infer.py`, `bench_local.py`, `copilot.py`, `make_benchmark.py`, `robotops_vlm.py` |
+| `drone-vlm-test/` | 12-frame benchmark: `frames/`, `labels.json`, `sources.json`, `score.py`, README |
+| `.github/workflows/guard-eval.yml` | Honest re-evaluation with the fixed prompt (manual dispatch) |
+| `.github/workflows/deploy-check.yml` | Self-tests for the laptop kit (`selftest.py --tiny`) |
 | `.github/workflows/guard-train.yml`, `guard-train2.yml` | Guard run 1 and final run 2 train + eval workflows |
 | `.github/workflows/cpu-train.yml` | Old red-box Qwen train + eval workflow (run 7) |
 | `.github/workflows/glm-smoke.yml`, `glm-train.yml`, `glm-eval.yml` | Dropped GLM workflows (history) |
 | `dataset_guard_eval/` | Fixed 88-frame held-out set with images (old + guard) |
 | `dataset_guard2/` | Final run-2 focused data: 112 train + 88 held-out rows, images, stats |
 | `dataset/`, `dataset_guard/` | Old and run-1 dataset stats (full sets are rebuilt by scripts) |
-| `results/` | Real result JSONs (`guard2_tuned_heldout.json` is final) |
-| `logs/` | Real run logs (`guard2_*` are final) |
+| `results/` | Real result JSONs (`guard2_tuned_heldout.json` predates the prompt fix; honest re-run goes to `guard_eval_*_fixed.json`) |
+| `logs/` | Real run logs (`guard2_*` are final; `*_fixed` are the honest re-run logs) |
 | `outputs/qwen25vl3b-guard2-lora/` | Final guard adapter (split parts, see `HOW_TO_LOAD.txt`) |
 | `outputs/qwen25vl3b-guard-lora/`, `outputs/qwen25vl3b-lora/` | Earlier guard run 1 and old-only run 7 adapters (history) |
 | `archive/colab_kit/` | Older standalone Colab kit (history, not final pipeline) |

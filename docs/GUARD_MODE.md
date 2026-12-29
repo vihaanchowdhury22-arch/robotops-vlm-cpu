@@ -8,6 +8,12 @@ and at a safe distance. When nobody is in the zone, it holds and watches.
 The old red-box inspection task is kept. One adapter answers both tasks, selected
 by the user prompt.
 
+> **29 Dec 2026 - the run 1 and run 2 scores in this file are inflated.** They
+> came from `finetune/evaluate.py`, which put the gold answer in the prompt (see
+> `docs/CODE_REVIEW.md`). The bug is fixed. The honest re-evaluation of the
+> guard2 adapter is `.github/workflows/guard-eval.yml` -> `results/guard_eval_tuned_fixed.json`.
+> Do not quote the run 1 / run 2 score tables as model results.
+
 ## Training data
 
 | Item | Detail |
