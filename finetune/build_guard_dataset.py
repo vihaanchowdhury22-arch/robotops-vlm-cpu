@@ -31,6 +31,7 @@ import argparse
 import json
 import os
 import random
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -219,6 +220,21 @@ def zone_away(persons: list, rng: random.Random) -> tuple | None:
     return None
 
 
+def covered(person: tuple, zone: tuple) -> float:
+    """Fraction of the person box that lies inside the zone."""
+    x1, y1, x2, y2 = person
+    ow = max(0.0, min(x2, zone[2]) - max(x1, zone[0]))
+    oh = max(0.0, min(y2, zone[3]) - max(y1, zone[1]))
+    return ow * oh / ((x2 - x1) * (y2 - y1))
+
+
+def clip_id(path: str) -> str:
+    """Video clip a frame came from (name_mp4-0004...), else the file name."""
+    name = path.split("/")[-1]
+    m = re.match(r"(.*?_mp4)-\d+", name)
+    return m.group(1) if m else name
+
+
 def label_dict(klass: str) -> dict:
     return {
         "klass": klass,
@@ -240,10 +256,14 @@ def candidates_for_row(row: dict, rng: random.Random) -> list:
     out = []
     # Inside attempt: pick a random person and put the zone around them.
     p = rng.choice(persons)
-    out.append((classify_person(p), zone_around(p, rng)))
+    z_in = zone_around(p, rng)
+    # Skip if a second person is also in the zone: the correct action would be ambiguous.
+    if sum(inside((q[0] + q[2]) / 2.0, (q[1] + q[3]) / 2.0, z_in) for q in persons) == 1:
+        out.append((classify_person(p), z_in))
     # Outside attempt: person visible, zone away from every person.
     z = zone_away(persons, rng)
-    if z is not None:
+    # A person mostly drawn inside the zone must not be labelled "outside".
+    if z is not None and all(covered(q, z) <= 0.25 for q in persons):
         out.append(("person_outside_zone", z))
     return out
 
@@ -322,7 +342,8 @@ def render_one(item: dict, out_dir: str, prefix: str, idx: int, rng: random.Rand
 
 
 def build_guard(parquet_dir: str, train_n: int, heldout_n: int, out_dir: str, rng: random.Random,
-                train_targets_override: dict | None = None) -> tuple:
+                train_targets_override: dict | None = None,
+                exclude_clips: set | None = None) -> tuple:
     train_path = os.path.join(parquet_dir, "train.parquet")
     val_path = os.path.join(parquet_dir, "validation.parquet")
     test_path = os.path.join(parquet_dir, "test.parquet")
@@ -331,6 +352,11 @@ def build_guard(parquet_dir: str, train_n: int, heldout_n: int, out_dir: str, rn
             raise FileNotFoundError(f"missing {p}")
     rows_train = read_parquet_rows(train_path)
     rows_held = read_parquet_rows(val_path) + read_parquet_rows(test_path)
+    if exclude_clips:
+        # The official splits share video clips; keep evaluation clips out of training.
+        before = len(rows_train)
+        rows_train = [r for r in rows_train if clip_id(r["image"]["path"]) not in exclude_clips]
+        print(f"excluded {before - len(rows_train)} train frames from evaluation clips", flush=True)
     print(
         f"HF rows: train={len(rows_train)} validation+test={len(rows_held)} | "
         f"targets train={sum(TRAIN_TARGETS.values())} heldout={sum(HELDOUT_TARGETS.values())}",
@@ -455,6 +481,8 @@ def main() -> None:
     ap.add_argument("--train-targets", default=None,
                     help="Optional class counts for guard train, e.g. intruder_left=28,intruder_close=20,...")
     ap.add_argument("--seed", type=int, default=17)
+    ap.add_argument("--exclude-eval", default=None,
+                    help="fixed eval JSONL; its video clips are removed from guard training")
     args = ap.parse_args()
 
     rng = random.Random(args.seed)
@@ -477,8 +505,15 @@ def main() -> None:
         for part in args.train_targets.split(","):
             k, v = part.split("=", 1)
             override[k.strip()] = int(v)
+    exclude = set()
+    if args.exclude_eval:
+        with open(args.exclude_eval) as f:
+            for line in f:
+                source = json.loads(line).get("source") if line.strip() else None
+                if source:
+                    exclude.add(clip_id(source))
     guard_train, guard_held = build_guard(
-        args.hf_dir, args.guard_train, args.guard_heldout, out_dir, rng, override
+        args.hf_dir, args.guard_train, args.guard_heldout, out_dir, rng, override, exclude
     )
 
     train = old_train_keep + guard_train
