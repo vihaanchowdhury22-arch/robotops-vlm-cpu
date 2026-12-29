@@ -1,0 +1,98 @@
+[
+ {
+  "image": "bench_01.png",
+  "class": "chair_blocked",
+  "action": "HOVER",
+  "obstacle_ahead": true,
+  "target_visible": false,
+  "reason": "Chairs block the room; hover and re-plan."
+ },
+ {
+  "image": "bench_02.png",
+  "class": "clear_forward",
+  "action": "FORWARD",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "reason": "Clear path with the red box ahead."
+ },
+ {
+  "image": "bench_03.png",
+  "class": "empty_room",
+  "action": "HOVER",
+  "obstacle_ahead": false,
+  "target_visible": false,
+  "reason": "No red box visible; room is clear."
+ },
+ {
+  "image": "bench_04.png",
+  "class": "target_close",
+  "action": "LAND",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "reason": "Red box is close and centered."
+ },
+ {
+  "image": "bench_05.png",
+  "class": "chair_blocked",
+  "action": "HOVER",
+  "obstacle_ahead": true,
+  "target_visible": false,
+  "reason": "Chairs block the room; hover and re-plan."
+ },
+ {
+  "image": "bench_06.png",
+  "class": "clear_forward",
+  "action": "FORWARD",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "reason": "Clear path with the red box ahead."
+ },
+ {
+  "image": "bench_07.png",
+  "class": "empty_room",
+  "action": "HOVER",
+  "obstacle_ahead": false,
+  "target_visible": false,
+  "reason": "No red box visible; room is clear."
+ },
+ {
+  "image": "bench_08.png",
+  "class": "target_close",
+  "action": "LAND",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "reason": "Red box is close and centered."
+ },
+ {
+  "image": "bench_09.png",
+  "class": "chair_blocked",
+  "action": "HOVER",
+  "obstacle_ahead": true,
+  "target_visible": false,
+  "reason": "Chairs block the room; hover and re-plan."
+ },
+ {
+  "image": "bench_10.png",
+  "class": "clear_forward",
+  "action": "FORWARD",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "reason": "Clear path with the red box ahead."
+ },
+ {
+  "image": "bench_11.png",
+  "class": "empty_room",
+  "action": "HOVER",
+  "obstacle_ahead": false,
+  "target_visible": false,
+  "reason": "No red box visible; room is clear."
+ },
+ {
+  "image": "bench_12.png",
+  "class": "target_close",
+  "action": "LAND",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "reason": "Red box is close and centered."
+ }
+]

@@ -1,0 +1,39 @@
+name: deploy-check
+on:
+  push:
+    paths:
+      - "deploy/**"
+      - "drone-vlm-test/**"
+      - "finetune/evaluate.py"
+      - ".github/workflows/deploy-check.yml"
+  pull_request:
+    paths:
+      - "deploy/**"
+      - "drone-vlm-test/**"
+      - "finetune/evaluate.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install packages
+        run: |
+          python -m pip install -q --upgrade pip
+          python -m pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q "transformers>=4.49.0" "peft>=0.14.0" "accelerate>=1.0.0" "qwen-vl-utils>=0.0.8" pillow numpy opencv-python-headless
+      - name: Self-tests (logic + tiny model end to end)
+        run: python deploy/selftest.py --tiny
+      - name: Doctor report
+        run: python deploy/doctor.py --out deploy_out/doctor.txt
+      - name: Upload doctor report
+        uses: actions/upload-artifact@v4
+        with:
+          name: doctor-report
+          path: deploy_out/doctor.txt

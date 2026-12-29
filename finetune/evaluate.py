@@ -104,9 +104,18 @@ class StopAtJsonEnd(StoppingCriteria):
         return False
 
 
-def build_messages(row: dict, processor) -> list:
+def build_messages(row: dict, processor=None) -> list:
+    """Prompt messages for generation: system + user only, never the answer.
+
+    The dataset row ends with the gold assistant answer. That answer must not
+    be part of the prompt. An earlier version of this function kept it, which
+    leaked the gold answer into the prompt and inflated every score. Do not
+    change this without running deploy/selftest.py.
+    """
     out = []
     for m in row["messages"]:
+        if m["role"] == "assistant":
+            break
         if m["role"] == "user":
             content = []
             for c in m["content"]:
@@ -233,6 +242,12 @@ def main() -> None:
     if args.limit:
         rows = rows[: args.limit]
     root = os.path.dirname(os.path.abspath(args.data))
+    # Guard: the prompt must not contain the gold answer (see build_messages).
+    for row in rows:
+        prompt_msgs = build_messages(row)
+        assert all(m["role"] != "assistant" for m in prompt_msgs), (
+            "evaluation prompt would contain the gold answer; fix build_messages()"
+        )
 
     results = []
     for i, row in enumerate(rows):
