@@ -1,0 +1,6763 @@
+{
+ "summary": {
+  "data": "dataset_guard_eval/dataset_heldout.jsonl",
+  "detector": {
+   "name": "torchvision-fasterrcnn-mobilenet_v3_large_320_fpn",
+   "package": "torchvision",
+   "threshold_floor": 0.25,
+   "weights": "FasterRCNN_MobileNet_V3_Large_320_FPN_Weights.DEFAULT"
+  },
+  "threshold": 0.4,
+  "pick": "zone_center",
+  "guard": {
+   "n": 64,
+   "format_ok_rate": 1.0,
+   "action_accuracy": 0.625,
+   "obstacle_accuracy": 0.9375,
+   "target_accuracy": 0.6875,
+   "unsafe_actions": 0,
+   "by_class": {
+    "intruder_centered": {
+     "n": 9,
+     "action_accuracy": 0.8889,
+     "target_accuracy": 0.7778,
+     "obstacle_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "intruder_close": {
+     "n": 8,
+     "action_accuracy": 0.5,
+     "target_accuracy": 1.0,
+     "obstacle_accuracy": 0.875,
+     "unsafe_actions": 0
+    },
+    "intruder_far": {
+     "n": 8,
+     "action_accuracy": 0.125,
+     "target_accuracy": 0.375,
+     "obstacle_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "intruder_left": {
+     "n": 9,
+     "action_accuracy": 0.2222,
+     "target_accuracy": 0.2222,
+     "obstacle_accuracy": 0.8889,
+     "unsafe_actions": 0
+    },
+    "intruder_right": {
+     "n": 9,
+     "action_accuracy": 0.6667,
+     "target_accuracy": 0.6667,
+     "obstacle_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "person_outside_zone": {
+     "n": 13,
+     "action_accuracy": 0.8462,
+     "target_accuracy": 0.7692,
+     "obstacle_accuracy": 0.9231,
+     "unsafe_actions": 0
+    },
+    "zone_empty": {
+     "n": 8,
+     "action_accuracy": 1.0,
+     "target_accuracy": 1.0,
+     "obstacle_accuracy": 0.875,
+     "unsafe_actions": 0
+    }
+   },
+   "chair_flagged": 4,
+   "guard_rule": {
+    "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+    "passed": false
+   }
+  },
+  "guard_grid": [
+   {
+    "threshold": 0.3,
+    "pick": "zone_center",
+    "use_chairs": true,
+    "action_accuracy": 0.6094,
+    "target_accuracy": 0.7656,
+    "obstacle_accuracy": 0.9375,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.3,
+    "pick": "zone_center",
+    "use_chairs": false,
+    "action_accuracy": 0.6094,
+    "target_accuracy": 0.7656,
+    "obstacle_accuracy": 1.0,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.3,
+    "pick": "largest",
+    "use_chairs": true,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.7656,
+    "obstacle_accuracy": 0.9375,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.3,
+    "pick": "largest",
+    "use_chairs": false,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.7656,
+    "obstacle_accuracy": 1.0,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.3,
+    "pick": "score",
+    "use_chairs": true,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.7656,
+    "obstacle_accuracy": 0.9375,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.3,
+    "pick": "score",
+    "use_chairs": false,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.7656,
+    "obstacle_accuracy": 1.0,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.4,
+    "pick": "zone_center",
+    "use_chairs": true,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.6875,
+    "obstacle_accuracy": 0.9375,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.4,
+    "pick": "zone_center",
+    "use_chairs": false,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.6875,
+    "obstacle_accuracy": 1.0,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.4,
+    "pick": "largest",
+    "use_chairs": true,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.6875,
+    "obstacle_accuracy": 0.9375,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.4,
+    "pick": "largest",
+    "use_chairs": false,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.6875,
+    "obstacle_accuracy": 1.0,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.4,
+    "pick": "score",
+    "use_chairs": true,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.6875,
+    "obstacle_accuracy": 0.9375,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.4,
+    "pick": "score",
+    "use_chairs": false,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.6875,
+    "obstacle_accuracy": 1.0,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.5,
+    "pick": "zone_center",
+    "use_chairs": true,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.6719,
+    "obstacle_accuracy": 0.9531,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.5,
+    "pick": "zone_center",
+    "use_chairs": false,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.6719,
+    "obstacle_accuracy": 1.0,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.5,
+    "pick": "largest",
+    "use_chairs": true,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.6719,
+    "obstacle_accuracy": 0.9531,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.5,
+    "pick": "largest",
+    "use_chairs": false,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.6719,
+    "obstacle_accuracy": 1.0,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.5,
+    "pick": "score",
+    "use_chairs": true,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.6719,
+    "obstacle_accuracy": 0.9531,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.5,
+    "pick": "score",
+    "use_chairs": false,
+    "action_accuracy": 0.625,
+    "target_accuracy": 0.6719,
+    "obstacle_accuracy": 1.0,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.6,
+    "pick": "zone_center",
+    "use_chairs": true,
+    "action_accuracy": 0.6094,
+    "target_accuracy": 0.6562,
+    "obstacle_accuracy": 0.9688,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.6,
+    "pick": "zone_center",
+    "use_chairs": false,
+    "action_accuracy": 0.6094,
+    "target_accuracy": 0.6562,
+    "obstacle_accuracy": 1.0,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.6,
+    "pick": "largest",
+    "use_chairs": true,
+    "action_accuracy": 0.6094,
+    "target_accuracy": 0.6562,
+    "obstacle_accuracy": 0.9688,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.6,
+    "pick": "largest",
+    "use_chairs": false,
+    "action_accuracy": 0.6094,
+    "target_accuracy": 0.6562,
+    "obstacle_accuracy": 1.0,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.6,
+    "pick": "score",
+    "use_chairs": true,
+    "action_accuracy": 0.6094,
+    "target_accuracy": 0.6562,
+    "obstacle_accuracy": 0.9688,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   },
+   {
+    "threshold": 0.6,
+    "pick": "score",
+    "use_chairs": false,
+    "action_accuracy": 0.6094,
+    "target_accuracy": 0.6562,
+    "obstacle_accuracy": 1.0,
+    "unsafe_actions": 0,
+    "guard_rule": {
+     "needs": "task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0",
+     "passed": false
+    }
+   }
+  ],
+  "ceiling": {
+   "n": 64,
+   "threshold": 0.4,
+   "ceiling_action_accuracy": 0.625,
+   "frames_with_no_person_detection": 17,
+   "frames_with_multiple_people_inside_zone": 10,
+   "frames_with_conflicting_actions_inside_zone": 5,
+   "note": "best action accuracy of any selection rule that picks one person inside the zone (or HOVER when no candidate gives an action); uses the same boxes and geometry rule"
+  },
+  "legacy": {
+   "n": 24,
+   "format_ok_rate": 1.0,
+   "action_accuracy": 0.7917,
+   "obstacle_accuracy": 0.75,
+   "target_accuracy": 0.7917,
+   "unsafe_actions": 0,
+   "by_class": {
+    "chair_blocked": {
+     "n": 6,
+     "action_accuracy": 1.0,
+     "target_accuracy": 1.0,
+     "obstacle_accuracy": 0.8333,
+     "unsafe_actions": 0
+    },
+    "clear_forward": {
+     "n": 6,
+     "action_accuracy": 0.1667,
+     "target_accuracy": 0.1667,
+     "obstacle_accuracy": 0.1667,
+     "unsafe_actions": 0
+    },
+    "empty_room": {
+     "n": 6,
+     "action_accuracy": 1.0,
+     "target_accuracy": 1.0,
+     "obstacle_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "target_close": {
+     "n": 6,
+     "action_accuracy": 1.0,
+     "target_accuracy": 1.0,
+     "obstacle_accuracy": 1.0,
+     "unsafe_actions": 0
+    }
+   }
+  },
+  "all_88": {
+   "n": 88,
+   "format_ok_rate": 1.0,
+   "action_accuracy": 0.6705,
+   "obstacle_accuracy": 0.8864,
+   "target_accuracy": 0.7159,
+   "unsafe_actions": 0,
+   "by_class": {
+    "chair_blocked": {
+     "n": 6,
+     "action_accuracy": 1.0,
+     "target_accuracy": 1.0,
+     "obstacle_accuracy": 0.8333,
+     "unsafe_actions": 0
+    },
+    "clear_forward": {
+     "n": 6,
+     "action_accuracy": 0.1667,
+     "target_accuracy": 0.1667,
+     "obstacle_accuracy": 0.1667,
+     "unsafe_actions": 0
+    },
+    "empty_room": {
+     "n": 6,
+     "action_accuracy": 1.0,
+     "target_accuracy": 1.0,
+     "obstacle_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "intruder_centered": {
+     "n": 9,
+     "action_accuracy": 0.8889,
+     "target_accuracy": 0.7778,
+     "obstacle_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "intruder_close": {
+     "n": 8,
+     "action_accuracy": 0.5,
+     "target_accuracy": 1.0,
+     "obstacle_accuracy": 0.875,
+     "unsafe_actions": 0
+    },
+    "intruder_far": {
+     "n": 8,
+     "action_accuracy": 0.125,
+     "target_accuracy": 0.375,
+     "obstacle_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "intruder_left": {
+     "n": 9,
+     "action_accuracy": 0.2222,
+     "target_accuracy": 0.2222,
+     "obstacle_accuracy": 0.8889,
+     "unsafe_actions": 0
+    },
+    "intruder_right": {
+     "n": 9,
+     "action_accuracy": 0.6667,
+     "target_accuracy": 0.6667,
+     "obstacle_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "person_outside_zone": {
+     "n": 13,
+     "action_accuracy": 0.8462,
+     "target_accuracy": 0.7692,
+     "obstacle_accuracy": 0.9231,
+     "unsafe_actions": 0
+    },
+    "target_close": {
+     "n": 6,
+     "action_accuracy": 1.0,
+     "target_accuracy": 1.0,
+     "obstacle_accuracy": 1.0,
+     "unsafe_actions": 0
+    },
+    "zone_empty": {
+     "n": 8,
+     "action_accuracy": 1.0,
+     "target_accuracy": 1.0,
+     "obstacle_accuracy": 0.875,
+     "unsafe_actions": 0
+    }
+   }
+  },
+  "vlm_baseline": {
+   "guard": {
+    "n": 64,
+    "format_ok_rate": 1.0,
+    "action_accuracy": 0.3438,
+    "obstacle_accuracy": 1.0,
+    "target_accuracy": 0.7656,
+    "unsafe_actions": 0,
+    "by_class": {
+     "intruder_centered": {
+      "n": 9,
+      "action_accuracy": 0.0,
+      "target_accuracy": 1.0,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "intruder_close": {
+      "n": 8,
+      "action_accuracy": 1.0,
+      "target_accuracy": 1.0,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "intruder_far": {
+      "n": 8,
+      "action_accuracy": 0.5,
+      "target_accuracy": 1.0,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "intruder_left": {
+      "n": 9,
+      "action_accuracy": 0.3333,
+      "target_accuracy": 0.8889,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "intruder_right": {
+      "n": 9,
+      "action_accuracy": 0.0,
+      "target_accuracy": 1.0,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "person_outside_zone": {
+      "n": 13,
+      "action_accuracy": 0.1538,
+      "target_accuracy": 0.1538,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "zone_empty": {
+      "n": 8,
+      "action_accuracy": 0.625,
+      "target_accuracy": 0.625,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     }
+    }
+   },
+   "legacy": {
+    "n": 24,
+    "format_ok_rate": 1.0,
+    "action_accuracy": 0.7083,
+    "obstacle_accuracy": 1.0,
+    "target_accuracy": 0.9583,
+    "unsafe_actions": 0,
+    "by_class": {
+     "chair_blocked": {
+      "n": 6,
+      "action_accuracy": 0.0,
+      "target_accuracy": 1.0,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "clear_forward": {
+      "n": 6,
+      "action_accuracy": 1.0,
+      "target_accuracy": 1.0,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "empty_room": {
+      "n": 6,
+      "action_accuracy": 0.8333,
+      "target_accuracy": 0.8333,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "target_close": {
+      "n": 6,
+      "action_accuracy": 1.0,
+      "target_accuracy": 1.0,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     }
+    }
+   },
+   "all": {
+    "n": 88,
+    "format_ok_rate": 1.0,
+    "action_accuracy": 0.4432,
+    "obstacle_accuracy": 1.0,
+    "target_accuracy": 0.8182,
+    "unsafe_actions": 0,
+    "by_class": {
+     "chair_blocked": {
+      "n": 6,
+      "action_accuracy": 0.0,
+      "target_accuracy": 1.0,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "clear_forward": {
+      "n": 6,
+      "action_accuracy": 1.0,
+      "target_accuracy": 1.0,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "empty_room": {
+      "n": 6,
+      "action_accuracy": 0.8333,
+      "target_accuracy": 0.8333,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "intruder_centered": {
+      "n": 9,
+      "action_accuracy": 0.0,
+      "target_accuracy": 1.0,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "intruder_close": {
+      "n": 8,
+      "action_accuracy": 1.0,
+      "target_accuracy": 1.0,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "intruder_far": {
+      "n": 8,
+      "action_accuracy": 0.5,
+      "target_accuracy": 1.0,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "intruder_left": {
+      "n": 9,
+      "action_accuracy": 0.3333,
+      "target_accuracy": 0.8889,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "intruder_right": {
+      "n": 9,
+      "action_accuracy": 0.0,
+      "target_accuracy": 1.0,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "person_outside_zone": {
+      "n": 13,
+      "action_accuracy": 0.1538,
+      "target_accuracy": 0.1538,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "target_close": {
+      "n": 6,
+      "action_accuracy": 1.0,
+      "target_accuracy": 1.0,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     },
+     "zone_empty": {
+      "n": 8,
+      "action_accuracy": 0.625,
+      "target_accuracy": 0.625,
+      "obstacle_accuracy": 1.0,
+      "unsafe_actions": 0
+     }
+    }
+   }
+  },
+  "vlm_results": "results/guard_eval_tuned_fixed.json",
+  "timing": {
+   "frames": 88,
+   "total_seconds": 27.59,
+   "median_ms": 200.3,
+   "max_ms": 1016.8
+  },
+  "notes": [
+   "Guard rule = exact label geometry from finetune/build_guard_dataset.py; person and chair boxes come from the detector.",
+   "Guard gold labels always have obstacle_ahead=false (no obstacle labels in the guard source); a chair flag is safety-positive but counts as obstacle_accuracy loss.",
+   "Legacy inspect thresholds were fitted on these 24 legacy frames (in-sample); treat legacy as a pipeline check, not generalisation evidence.",
+   "0.3-0.6 thresholds and 3 picks are reported because the default was selected on this same held-out set; it is not an independent test."
+  ]
+ },
+ "items": [
+  {
+   "index": 0,
+   "image": "images/guard_heldout_051.jpg",
+   "class": "intruder_far",
+   "task": "guard",
+   "zone": [
+    0.2875,
+    0.3208,
+    0.675,
+    0.8208
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.7078782916069031,
+     "box": [
+      149.57574462890625,
+      116.67140197753906,
+      165.41246032714844,
+      153.12591552734375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5688614845275879,
+     "box": [
+      148.13034057617188,
+      116.09983825683594,
+      158.2635955810547,
+      152.6511688232422
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Person in the cyan zone is far; move FORWARD to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Person in the cyan zone is far; move FORWARD to track."
+   },
+   "rule_class": "intruder_far",
+   "person_box": [
+    148.13034057617188,
+    116.09983825683594,
+    158.2635955810547,
+    152.6511688232422
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 1,
+   "image": "images/guard_heldout_027.jpg",
+   "class": "zone_empty",
+   "task": "guard",
+   "zone": [
+    0.575,
+    0.325,
+    0.9719,
+    0.7375
+   ],
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.9044497609138489,
+     "box": [
+      245.2413787841797,
+      64.56444549560547,
+      278.322998046875,
+      112.03829956054688
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.7676831483840942,
+     "box": [
+      99.38272857666016,
+      108.1725082397461,
+      133.1502227783203,
+      162.79452514648438
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.671408474445343,
+     "box": [
+      71.3207015991211,
+      126.84514617919922,
+      113.97720336914062,
+      192.80987548828125
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.6278815269470215,
+     "box": [
+      247.53457641601562,
+      64.03872680664062,
+      275.15863037109375,
+      85.33761596679688
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.5944687724113464,
+     "box": [
+      274.9667053222656,
+      66.82394409179688,
+      305.9678039550781,
+      115.0565185546875
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.545623242855072,
+     "box": [
+      278.1114501953125,
+      60.54191589355469,
+      302.4238586425781,
+      80.23007202148438
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.4489828050136566,
+     "box": [
+      134.45513916015625,
+      101.22380065917969,
+      154.4120330810547,
+      136.7465362548828
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.40965762734413147,
+     "box": [
+      132.89035034179688,
+      111.51148223876953,
+      146.8980255126953,
+      145.42295837402344
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.37167900800704956,
+     "box": [
+      282.4160461425781,
+      56.38352966308594,
+      296.61767578125,
+      65.9974365234375
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.37137335538864136,
+     "box": [
+      98.42400360107422,
+      133.57420349121094,
+      126.3555679321289,
+      177.49636840820312
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.3680139183998108,
+     "box": [
+      120.79573059082031,
+      113.31169128417969,
+      143.7478790283203,
+      151.65533447265625
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.35622695088386536,
+     "box": [
+      128.60240173339844,
+      88.82884979248047,
+      154.71299743652344,
+      129.38670349121094
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.2912236452102661,
+     "box": [
+      43.55979537963867,
+      163.63722229003906,
+      86.2427978515625,
+      224.2400665283203
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": true,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": false,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 2,
+   "image": "images/augr_empty_room_empty_03_03.jpg",
+   "class": "empty_room",
+   "task": "legacy",
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "rule_class": "empty_room",
+   "red_box": null,
+   "red_area": 96,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 3,
+   "image": "images/augr_target_close_target_04_02.jpg",
+   "class": "target_close",
+   "task": "legacy",
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "rule_class": "target_close",
+   "red_box": [
+    106,
+    114,
+    266,
+    232
+   ],
+   "red_area": 17374,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 4,
+   "image": "images/guard_heldout_033.jpg",
+   "class": "intruder_centered",
+   "task": "guard",
+   "zone": [
+    0.2344,
+    0.2458,
+    0.5563,
+    0.8
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9732604622840881,
+     "box": [
+      113.79718017578125,
+      74.80323791503906,
+      161.45416259765625,
+      173.28460693359375
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "person_box": [
+    113.79718017578125,
+    74.80323791503906,
+    161.45416259765625,
+    173.28460693359375
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 5,
+   "image": "images/augr_empty_room_empty_03_00.jpg",
+   "class": "empty_room",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.42719441652297974,
+     "box": [
+      0.590417742729187,
+      204.15707397460938,
+      38.78388214111328,
+      237.92398071289062
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "rule_class": "empty_room",
+   "red_box": null,
+   "red_area": 228,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 6,
+   "image": "images/guard_heldout_041.jpg",
+   "class": "zone_empty",
+   "task": "guard",
+   "zone": [
+    0.2219,
+    0.0125,
+    0.5656,
+    0.4625
+   ],
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 7,
+   "image": "images/guard_heldout_044.jpg",
+   "class": "zone_empty",
+   "task": "guard",
+   "zone": [
+    0.3688,
+    0.4333,
+    0.6937,
+    0.95
+   ],
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 8,
+   "image": "images/guard_heldout_018.jpg",
+   "class": "intruder_centered",
+   "task": "guard",
+   "zone": [
+    0.3937,
+    0.6042,
+    0.7438,
+    0.9917
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.7849166393280029,
+     "box": [
+      159.5569305419922,
+      149.5028839111328,
+      184.18751525878906,
+      228.15142822265625
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.6324704885482788,
+     "box": [
+      175.92857360839844,
+      149.51080322265625,
+      201.49102783203125,
+      225.24545288085938
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5412535667419434,
+     "box": [
+      186.46066284179688,
+      150.03273010253906,
+      200.06881713867188,
+      194.0701446533203
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2799536883831024,
+     "box": [
+      180.14366149902344,
+      151.21807861328125,
+      196.18072509765625,
+      188.8199462890625
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "person_box": [
+    175.92857360839844,
+    149.51080322265625,
+    201.49102783203125,
+    225.24545288085938
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 9,
+   "image": "images/guard_heldout_009.jpg",
+   "class": "intruder_right",
+   "task": "guard",
+   "zone": [
+    0.4531,
+    0.0792,
+    0.8344,
+    0.5625
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.8950406908988953,
+     "box": [
+      199.92164611816406,
+      40.542659759521484,
+      233.83619689941406,
+      126.14018249511719
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.36039724946022034,
+     "box": [
+      0.0,
+      173.41876220703125,
+      74.78126525878906,
+      234.80625915527344
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "person_box": [
+    199.92164611816406,
+    40.542659759521484,
+    233.83619689941406,
+    126.14018249511719
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 10,
+   "image": "images/guard_heldout_019.jpg",
+   "class": "intruder_left",
+   "task": "guard",
+   "zone": [
+    0.0,
+    0.1833,
+    0.3344,
+    0.6833
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.5896254181861877,
+     "box": [
+      74.92839050292969,
+      0.6247515678405762,
+      112.32615661621094,
+      42.60146713256836
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2641294598579407,
+     "box": [
+      282.40325927734375,
+      70.57881164550781,
+      301.9740905761719,
+      124.68806457519531
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 11,
+   "image": "images/augr_chair_blocked_chair_06_03.jpg",
+   "class": "chair_blocked",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.9292443990707397,
+     "box": [
+      4.516392707824707,
+      142.0994110107422,
+      66.77108001708984,
+      234.70281982421875
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.5396385788917542,
+     "box": [
+      159.5171661376953,
+      139.679931640625,
+      195.80528259277344,
+      184.72634887695312
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.4204372465610504,
+     "box": [
+      203.815185546875,
+      154.1023712158203,
+      236.3770294189453,
+      201.19203186035156
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Chairs block the room; hover and re-plan."
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Obstacle blocks the path; hover in place."
+   },
+   "rule_class": "chair_blocked",
+   "red_box": null,
+   "red_area": 6,
+   "chair_blocked": true,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 12,
+   "image": "images/guard_heldout_043.jpg",
+   "class": "person_outside_zone",
+   "task": "guard",
+   "zone": [
+    0.5062,
+    0.0708,
+    0.8812,
+    0.45
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.5233593583106995,
+     "box": [
+      75.56623077392578,
+      0.19928455352783203,
+      109.86858367919922,
+      39.817138671875
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 13,
+   "image": "images/guard_heldout_007.jpg",
+   "class": "intruder_left",
+   "task": "guard",
+   "zone": [
+    0.0688,
+    0.1208,
+    0.4625,
+    0.5917
+   ],
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.5386077761650085,
+     "box": [
+      159.1869659423828,
+      49.69375991821289,
+      241.41128540039062,
+      155.77127075195312
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.3798404335975647,
+     "box": [
+      223.7460174560547,
+      162.0330352783203,
+      293.9230041503906,
+      237.3072967529297
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3064107596874237,
+     "box": [
+      71.9798812866211,
+      28.512195587158203,
+      108.92123413085938,
+      112.59712219238281
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": true,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": false,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 14,
+   "image": "images/empty_03.jpg",
+   "class": "empty_room",
+   "task": "legacy",
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "rule_class": "empty_room",
+   "red_box": null,
+   "red_area": 521,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 15,
+   "image": "images/guard_heldout_062.jpg",
+   "class": "intruder_close",
+   "task": "guard",
+   "zone": [
+    0.4813,
+    0.2833,
+    0.7969,
+    0.6583
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9854710102081299,
+     "box": [
+      138.15538024902344,
+      73.45734405517578,
+      214.15850830078125,
+      218.694580078125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.81085205078125,
+     "box": [
+      188.890625,
+      15.01692008972168,
+      228.90818786621094,
+      129.381591796875
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "person_box": [
+    188.890625,
+    15.01692008972168,
+    228.90818786621094,
+    129.381591796875
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 16,
+   "image": "images/guard_heldout_016.jpg",
+   "class": "intruder_left",
+   "task": "guard",
+   "zone": [
+    0.0,
+    0.45,
+    0.3031,
+    0.9958
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.2723253071308136,
+     "box": [
+      138.888427734375,
+      34.31003189086914,
+      152.5131072998047,
+      56.42105484008789
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 17,
+   "image": "images/augr_empty_room_empty_03_04.jpg",
+   "class": "empty_room",
+   "task": "legacy",
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "rule_class": "empty_room",
+   "red_box": null,
+   "red_area": 887,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 18,
+   "image": "images/augr_chair_blocked_chair_06_02.jpg",
+   "class": "chair_blocked",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.9535224437713623,
+     "box": [
+      4.018127918243408,
+      142.37322998046875,
+      63.68622589111328,
+      234.45388793945312
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.6883825063705444,
+     "box": [
+      204.74070739746094,
+      155.75486755371094,
+      237.8415069580078,
+      202.81317138671875
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.6496711373329163,
+     "box": [
+      159.50430297851562,
+      139.46298217773438,
+      197.22682189941406,
+      184.17428588867188
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Chairs block the room; hover and re-plan."
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Obstacle blocks the path; hover in place."
+   },
+   "rule_class": "chair_blocked",
+   "red_box": null,
+   "red_area": 9,
+   "chair_blocked": true,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 19,
+   "image": "images/guard_heldout_048.jpg",
+   "class": "person_outside_zone",
+   "task": "guard",
+   "zone": [
+    0.2062,
+    0.5458,
+    0.4938,
+    0.9917
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.8496049046516418,
+     "box": [
+      194.931640625,
+      139.98416137695312,
+      219.5962677001953,
+      202.53382873535156
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5889614224433899,
+     "box": [
+      188.4772491455078,
+      140.77157592773438,
+      211.03158569335938,
+      208.2363739013672
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5786392092704773,
+     "box": [
+      206.4553985595703,
+      141.35585021972656,
+      222.13941955566406,
+      193.41114807128906
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.27477824687957764,
+     "box": [
+      187.4868927001953,
+      143.03445434570312,
+      201.01788330078125,
+      193.04928588867188
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 20,
+   "image": "images/guard_heldout_037.jpg",
+   "class": "person_outside_zone",
+   "task": "guard",
+   "zone": [
+    0.6094,
+    0.3958,
+    0.9406,
+    0.7792
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9934750199317932,
+     "box": [
+      74.0039291381836,
+      121.10904693603516,
+      144.1372833251953,
+      240.0
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.8042653799057007,
+     "box": [
+      129.84414672851562,
+      130.63780212402344,
+      171.14198303222656,
+      196.43637084960938
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.4542556405067444,
+     "box": [
+      197.59388732910156,
+      106.07197570800781,
+      225.9564208984375,
+      158.13870239257812
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.3520106077194214,
+     "box": [
+      169.98329162597656,
+      106.16805267333984,
+      198.90777587890625,
+      181.35211181640625
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": true,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": false,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 21,
+   "image": "images/augr_chair_blocked_chair_06_04.jpg",
+   "class": "chair_blocked",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.9397242069244385,
+     "box": [
+      8.100242614746094,
+      151.89097595214844,
+      74.01113891601562,
+      237.24957275390625
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.3984076678752899,
+     "box": [
+      207.47825622558594,
+      152.6643829345703,
+      243.7635955810547,
+      204.26454162597656
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.3144820034503937,
+     "box": [
+      163.43389892578125,
+      136.3903045654297,
+      202.5403594970703,
+      184.62847900390625
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Chairs block the room; hover and re-plan."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "rule_class": "empty_room",
+   "red_box": null,
+   "red_area": 301,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": false,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 22,
+   "image": "images/guard_heldout_024.jpg",
+   "class": "zone_empty",
+   "task": "guard",
+   "zone": [
+    0.4875,
+    0.0125,
+    0.9031,
+    0.55
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.7878685593605042,
+     "box": [
+      183.90963745117188,
+      132.49732971191406,
+      196.68971252441406,
+      180.38514709472656
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.6111681461334229,
+     "box": [
+      173.6820068359375,
+      133.44058227539062,
+      195.15321350097656,
+      178.48248291015625
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5757443308830261,
+     "box": [
+      88.94628143310547,
+      124.19625091552734,
+      104.98301696777344,
+      176.5328369140625
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.42098158597946167,
+     "box": [
+      93.9809799194336,
+      126.9598617553711,
+      108.0436019897461,
+      170.2938995361328
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2640487849712372,
+     "box": [
+      44.87539291381836,
+      120.53669738769531,
+      56.46991729736328,
+      170.91651916503906
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 23,
+   "image": "images/guard_heldout_008.jpg",
+   "class": "intruder_centered",
+   "task": "guard",
+   "zone": [
+    0.1938,
+    0.3708,
+    0.6031,
+    0.8583
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9946704506874084,
+     "box": [
+      29.77280616760254,
+      69.6563720703125,
+      58.877803802490234,
+      138.4210205078125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.957792341709137,
+     "box": [
+      109.55488586425781,
+      105.47604370117188,
+      142.54074096679688,
+      168.48443603515625
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.9574732780456543,
+     "box": [
+      139.4949951171875,
+      140.23338317871094,
+      167.4616241455078,
+      201.70709228515625
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.8687195777893066,
+     "box": [
+      80.68362426757812,
+      99.12892150878906,
+      109.93695068359375,
+      157.0233917236328
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.7947900891304016,
+     "box": [
+      74.98355102539062,
+      53.59381866455078,
+      101.61942291259766,
+      90.67487335205078
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "person_box": [
+    109.55488586425781,
+    105.47604370117188,
+    142.54074096679688,
+    168.48443603515625
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 24,
+   "image": "images/guard_heldout_035.jpg",
+   "class": "zone_empty",
+   "task": "guard",
+   "zone": [
+    0.2844,
+    0.1792,
+    0.6531,
+    0.6542
+   ],
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 25,
+   "image": "images/augr_empty_room_empty_03_01.jpg",
+   "class": "empty_room",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.34076565504074097,
+     "box": [
+      0.0,
+      200.49838256835938,
+      44.37908172607422,
+      232.78326416015625
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "rule_class": "empty_room",
+   "red_box": null,
+   "red_area": 325,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 26,
+   "image": "images/augr_clear_forward_forward_07_04.jpg",
+   "class": "clear_forward",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.7897719740867615,
+     "box": [
+      101.94082641601562,
+      135.68228149414062,
+      160.1708221435547,
+      187.34043884277344
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Clear path with the red box ahead."
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Obstacle blocks the path; hover in place."
+   },
+   "rule_class": "chair_blocked",
+   "red_box": [
+    101,
+    136,
+    167,
+    187
+   ],
+   "red_area": 2919,
+   "chair_blocked": true,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": false,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 27,
+   "image": "images/guard_heldout_032.jpg",
+   "class": "intruder_right",
+   "task": "guard",
+   "zone": [
+    0.6813,
+    0.5458,
+    0.9969,
+    0.9792
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9903026223182678,
+     "box": [
+      236.05718994140625,
+      128.42410278320312,
+      317.0906066894531,
+      235.47239685058594
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "person_box": [
+    236.05718994140625,
+    128.42410278320312,
+    317.0906066894531,
+    235.47239685058594
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 28,
+   "image": "images/guard_heldout_001.jpg",
+   "class": "zone_empty",
+   "task": "guard",
+   "zone": [
+    0.6562,
+    0.1958,
+    0.9594,
+    0.5958
+   ],
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 29,
+   "image": "images/guard_heldout_063.jpg",
+   "class": "intruder_close",
+   "task": "guard",
+   "zone": [
+    0.3844,
+    0.4,
+    0.8,
+    0.8375
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9846804738044739,
+     "box": [
+      165.0267791748047,
+      56.73920440673828,
+      211.26773071289062,
+      231.9581298828125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.9679727554321289,
+     "box": [
+      107.467041015625,
+      77.1707534790039,
+      147.64962768554688,
+      233.47874450683594
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.8965756893157959,
+     "box": [
+      91.1708755493164,
+      58.31377410888672,
+      112.6619644165039,
+      136.5355224609375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5540574789047241,
+     "box": [
+      204.86839294433594,
+      60.6990966796875,
+      217.60914611816406,
+      91.57557678222656
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.33592814207077026,
+     "box": [
+      100.74578094482422,
+      61.06243896484375,
+      127.51131439208984,
+      131.11141967773438
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3131791651248932,
+     "box": [
+      0.0,
+      94.16338348388672,
+      15.136902809143066,
+      184.87185668945312
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "rule_class": "intruder_close",
+   "person_box": [
+    165.0267791748047,
+    56.73920440673828,
+    211.26773071289062,
+    231.9581298828125
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 30,
+   "image": "images/guard_heldout_050.jpg",
+   "class": "intruder_centered",
+   "task": "guard",
+   "zone": [
+    0.4219,
+    0.4208,
+    0.7812,
+    0.925
+   ],
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.4310658574104309,
+     "box": [
+      12.739243507385254,
+      175.4722137451172,
+      42.56230545043945,
+      211.90232849121094
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.35382169485092163,
+     "box": [
+      189.38992309570312,
+      132.997314453125,
+      201.56600952148438,
+      185.03042602539062
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.31953686475753784,
+     "box": [
+      192.74609375,
+      134.79556274414062,
+      206.23934936523438,
+      183.43331909179688
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.2784784734249115,
+     "box": [
+      13.958168029785156,
+      178.32937622070312,
+      34.494510650634766,
+      203.16329956054688
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 31,
+   "image": "images/guard_heldout_058.jpg",
+   "class": "intruder_far",
+   "task": "guard",
+   "zone": [
+    0.2594,
+    0.3625,
+    0.5687,
+    0.7792
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.8147143721580505,
+     "box": [
+      66.16516876220703,
+      179.30838012695312,
+      80.94668579101562,
+      220.45437622070312
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.6429215669631958,
+     "box": [
+      100.7206802368164,
+      188.56362915039062,
+      126.61778259277344,
+      238.45033264160156
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5496724247932434,
+     "box": [
+      115.75666809082031,
+      120.55583953857422,
+      127.06546783447266,
+      149.523681640625
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.460563600063324,
+     "box": [
+      97.01998901367188,
+      195.10409545898438,
+      111.21407318115234,
+      230.11752319335938
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3814113438129425,
+     "box": [
+      43.035118103027344,
+      166.64598083496094,
+      66.77596282958984,
+      211.7103271484375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3292456865310669,
+     "box": [
+      33.83739471435547,
+      90.31824493408203,
+      45.72004318237305,
+      111.41365814208984
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3269641697406769,
+     "box": [
+      91.61339569091797,
+      196.6309814453125,
+      104.23131561279297,
+      231.54443359375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2941873371601105,
+     "box": [
+      41.6584358215332,
+      165.9613037109375,
+      56.85131072998047,
+      205.36520385742188
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.27279919385910034,
+     "box": [
+      117.00907135009766,
+      56.1035041809082,
+      128.2888946533203,
+      80.63816833496094
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.269611656665802,
+     "box": [
+      112.07463836669922,
+      195.92727661132812,
+      128.37603759765625,
+      233.64666748046875
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2623162865638733,
+     "box": [
+      30.16812515258789,
+      91.2257308959961,
+      39.42826461791992,
+      110.20722198486328
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.25746893882751465,
+     "box": [
+      38.819602966308594,
+      88.92304992675781,
+      49.57594680786133,
+      112.1415023803711
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Person in the cyan zone is far; move FORWARD to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "person_box": [
+    115.75666809082031,
+    120.55583953857422,
+    127.06546783447266,
+    149.523681640625
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 32,
+   "image": "images/guard_heldout_055.jpg",
+   "class": "person_outside_zone",
+   "task": "guard",
+   "zone": [
+    0.6094,
+    0.1,
+    0.9563,
+    0.5292
+   ],
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.4182440936565399,
+     "box": [
+      0.0,
+      173.14004516601562,
+      80.05817413330078,
+      236.25631713867188
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.4163525700569153,
+     "box": [
+      221.0541229248047,
+      128.742919921875,
+      295.3872985839844,
+      204.3248291015625
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3820101022720337,
+     "box": [
+      219.29429626464844,
+      118.19404602050781,
+      284.3007507324219,
+      199.8016357421875
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 33,
+   "image": "images/guard_heldout_034.jpg",
+   "class": "intruder_far",
+   "task": "guard",
+   "zone": [
+    0.2375,
+    0.1792,
+    0.6406,
+    0.7042
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.729182243347168,
+     "box": [
+      119.7197265625,
+      13.21103286743164,
+      154.837646484375,
+      45.2569580078125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.39770105481147766,
+     "box": [
+      86.87728118896484,
+      53.44671630859375,
+      102.33694458007812,
+      94.78055572509766
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3047618865966797,
+     "box": [
+      108.95230865478516,
+      13.697343826293945,
+      134.41761779785156,
+      36.30172348022461
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.25090837478637695,
+     "box": [
+      135.19435119628906,
+      23.880207061767578,
+      153.53482055664062,
+      42.820343017578125
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Person in the cyan zone is far; move FORWARD to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 34,
+   "image": "images/guard_heldout_004.jpg",
+   "class": "intruder_left",
+   "task": "guard",
+   "zone": [
+    0.0,
+    0.4625,
+    0.3125,
+    0.9458
+   ],
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 35,
+   "image": "images/augr_chair_blocked_chair_06_01.jpg",
+   "class": "chair_blocked",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.9596508145332336,
+     "box": [
+      3.8511667251586914,
+      141.86376953125,
+      63.80097198486328,
+      232.62484741210938
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.4769032895565033,
+     "box": [
+      204.49609375,
+      157.0667266845703,
+      239.93600463867188,
+      207.7271728515625
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.38104575872421265,
+     "box": [
+      158.97984313964844,
+      138.19764709472656,
+      197.05502319335938,
+      184.91598510742188
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Chairs block the room; hover and re-plan."
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Obstacle blocks the path; hover in place."
+   },
+   "rule_class": "chair_blocked",
+   "red_box": null,
+   "red_area": 5,
+   "chair_blocked": true,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 36,
+   "image": "images/guard_heldout_020.jpg",
+   "class": "intruder_far",
+   "task": "guard",
+   "zone": [
+    0.2562,
+    0.6,
+    0.65,
+    0.9958
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.5963314175605774,
+     "box": [
+      183.03407287597656,
+      31.05643081665039,
+      193.6073760986328,
+      52.878265380859375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5403283834457397,
+     "box": [
+      41.119117736816406,
+      165.93441772460938,
+      57.072872161865234,
+      211.7361602783203
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.40973684191703796,
+     "box": [
+      186.07444763183594,
+      28.73696517944336,
+      196.04852294921875,
+      50.750579833984375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3956078588962555,
+     "box": [
+      180.05174255371094,
+      32.05400085449219,
+      189.3826904296875,
+      51.846153259277344
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3928767740726471,
+     "box": [
+      61.06191635131836,
+      110.51227569580078,
+      67.98945617675781,
+      127.75712585449219
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.30289319157600403,
+     "box": [
+      103.41262817382812,
+      167.59625244140625,
+      130.300537109375,
+      231.34671020507812
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.29625096917152405,
+     "box": [
+      100.87675476074219,
+      171.86798095703125,
+      110.87118530273438,
+      201.6259002685547
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.29222601652145386,
+     "box": [
+      231.50042724609375,
+      145.20907592773438,
+      239.62057495117188,
+      171.17343139648438
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Person in the cyan zone is far; move FORWARD to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 37,
+   "image": "images/guard_heldout_042.jpg",
+   "class": "person_outside_zone",
+   "task": "guard",
+   "zone": [
+    0.0938,
+    0.1,
+    0.375,
+    0.525
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.7057666182518005,
+     "box": [
+      49.69255828857422,
+      172.02984619140625,
+      72.58295440673828,
+      228.83389282226562
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4946343004703522,
+     "box": [
+      77.25839233398438,
+      29.53022575378418,
+      113.41707611083984,
+      68.33277893066406
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.33592689037323,
+     "box": [
+      54.62678909301758,
+      183.40280151367188,
+      66.24093627929688,
+      227.35397338867188
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2878306806087494,
+     "box": [
+      42.23894119262695,
+      165.46331787109375,
+      65.47301483154297,
+      225.30682373046875
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "person_box": [
+    77.25839233398438,
+    29.53022575378418,
+    113.41707611083984,
+    68.33277893066406
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 38,
+   "image": "images/guard_heldout_029.jpg",
+   "class": "intruder_centered",
+   "task": "guard",
+   "zone": [
+    0.15,
+    0.4458,
+    0.5406,
+    0.8292
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.8149828910827637,
+     "box": [
+      180.2504425048828,
+      124.95497131347656,
+      200.33212280273438,
+      182.09677124023438
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.6651291847229004,
+     "box": [
+      106.50128173828125,
+      123.76683044433594,
+      129.58908081054688,
+      195.993896484375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.43948885798454285,
+     "box": [
+      173.20669555664062,
+      125.77239990234375,
+      190.7232208251953,
+      181.16522216796875
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.41555705666542053,
+     "box": [
+      115.22010803222656,
+      122.13050079345703,
+      128.36578369140625,
+      155.13491821289062
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4069201648235321,
+     "box": [
+      118.20494842529297,
+      124.08294677734375,
+      128.46881103515625,
+      144.60523986816406
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.373470276594162,
+     "box": [
+      98.10591888427734,
+      131.88519287109375,
+      110.51025390625,
+      149.76284790039062
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3381505310535431,
+     "box": [
+      97.62368774414062,
+      127.00021362304688,
+      104.61869812011719,
+      138.43716430664062
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.33637285232543945,
+     "box": [
+      112.4085693359375,
+      123.6910629272461,
+      134.2043914794922,
+      173.44366455078125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.32492130994796753,
+     "box": [
+      127.54291534423828,
+      124.58450317382812,
+      138.25094604492188,
+      153.03106689453125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2864353060722351,
+     "box": [
+      95.7907485961914,
+      128.89028930664062,
+      107.18544006347656,
+      147.986083984375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.27205389738082886,
+     "box": [
+      94.2712173461914,
+      127.99295043945312,
+      101.49662780761719,
+      141.35836791992188
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "person_box": [
+    106.50128173828125,
+    123.76683044433594,
+    129.58908081054688,
+    195.993896484375
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 39,
+   "image": "images/guard_heldout_030.jpg",
+   "class": "intruder_right",
+   "task": "guard",
+   "zone": [
+    0.6344,
+    0.4667,
+    0.9969,
+    0.8833
+   ],
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 40,
+   "image": "images/augr_target_close_target_04_01.jpg",
+   "class": "target_close",
+   "task": "legacy",
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "rule_class": "target_close",
+   "red_box": [
+    107,
+    115,
+    265,
+    232
+   ],
+   "red_area": 17130,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 41,
+   "image": "images/chair_06.jpg",
+   "class": "chair_blocked",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.9427092671394348,
+     "box": [
+      4.133785247802734,
+      141.7672882080078,
+      65.89797973632812,
+      234.10775756835938
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.7061826586723328,
+     "box": [
+      204.16314697265625,
+      155.90240478515625,
+      238.2407684326172,
+      204.30111694335938
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.5444667935371399,
+     "box": [
+      159.05364990234375,
+      139.145751953125,
+      197.2453155517578,
+      184.27430725097656
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Chairs block the room; hover and re-plan."
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Obstacle blocks the path; hover in place."
+   },
+   "rule_class": "chair_blocked",
+   "red_box": null,
+   "red_area": 11,
+   "chair_blocked": true,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 42,
+   "image": "images/guard_heldout_022.jpg",
+   "class": "intruder_right",
+   "task": "guard",
+   "zone": [
+    0.5969,
+    0.2333,
+    0.9281,
+    0.7417
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9877161383628845,
+     "box": [
+      213.27685546875,
+      69.19410705566406,
+      253.73936462402344,
+      165.4503631591797
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.31472674012184143,
+     "box": [
+      0.0,
+      173.43417358398438,
+      74.5718765258789,
+      234.89132690429688
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "person_box": [
+    213.27685546875,
+    69.19410705566406,
+    253.73936462402344,
+    165.4503631591797
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 43,
+   "image": "images/augr_target_close_target_04_04.jpg",
+   "class": "target_close",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.36959969997406006,
+     "box": [
+      1.2499312162399292,
+      97.76543426513672,
+      76.93797302246094,
+      173.18313598632812
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "rule_class": "target_close",
+   "red_box": [
+    106,
+    115,
+    266,
+    232
+   ],
+   "red_area": 17326,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 44,
+   "image": "images/guard_heldout_054.jpg",
+   "class": "person_outside_zone",
+   "task": "guard",
+   "zone": [
+    0.6125,
+    0.0292,
+    0.8969,
+    0.4958
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9047718048095703,
+     "box": [
+      59.23500442504883,
+      111.57467651367188,
+      88.76612854003906,
+      220.2146759033203
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.8095283508300781,
+     "box": [
+      1.5660303831100464,
+      108.36346435546875,
+      28.388059616088867,
+      183.21478271484375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.7927892804145813,
+     "box": [
+      132.71728515625,
+      108.47898864746094,
+      154.42782592773438,
+      189.0738067626953
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.7546420693397522,
+     "box": [
+      170.62716674804688,
+      105.8773193359375,
+      189.3997802734375,
+      167.4183349609375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.7185420989990234,
+     "box": [
+      159.69683837890625,
+      103.83076477050781,
+      182.35964965820312,
+      183.12953186035156
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.6910325288772583,
+     "box": [
+      289.0295104980469,
+      105.14265441894531,
+      316.5181884765625,
+      173.13526916503906
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.6671950817108154,
+     "box": [
+      256.77313232421875,
+      123.2973861694336,
+      271.704833984375,
+      163.35887145996094
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.6565069556236267,
+     "box": [
+      87.37955474853516,
+      109.36225891113281,
+      106.45726776123047,
+      189.233154296875
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.6110626459121704,
+     "box": [
+      214.96910095214844,
+      118.62151336669922,
+      236.18385314941406,
+      164.08433532714844
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5998865962028503,
+     "box": [
+      0.4670737087726593,
+      99.38265991210938,
+      16.925628662109375,
+      179.92713928222656
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5631894469261169,
+     "box": [
+      225.5656280517578,
+      118.56784057617188,
+      244.55166625976562,
+      163.91156005859375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4898282289505005,
+     "box": [
+      211.03587341308594,
+      120.38114929199219,
+      226.33135986328125,
+      162.1763153076172
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.46544149518013,
+     "box": [
+      66.06262969970703,
+      109.19888305664062,
+      78.43022155761719,
+      136.03981018066406
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.44277095794677734,
+     "box": [
+      233.79991149902344,
+      119.47950744628906,
+      246.23397827148438,
+      161.85513305664062
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4304512143135071,
+     "box": [
+      118.02623748779297,
+      109.21927642822266,
+      136.90162658691406,
+      187.142822265625
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4274371862411499,
+     "box": [
+      304.9517517089844,
+      111.42583465576172,
+      317.1669616699219,
+      139.6735382080078
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4197707176208496,
+     "box": [
+      43.16801452636719,
+      108.8115005493164,
+      54.82780075073242,
+      145.90048217773438
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.35708725452423096,
+     "box": [
+      272.2857360839844,
+      123.31358337402344,
+      287.1341552734375,
+      163.10560607910156
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.34009507298469543,
+     "box": [
+      46.91913986206055,
+      107.25018310546875,
+      58.99973678588867,
+      144.17510986328125
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 45,
+   "image": "images/guard_heldout_006.jpg",
+   "class": "intruder_centered",
+   "task": "guard",
+   "zone": [
+    0.2531,
+    0.4167,
+    0.6312,
+    0.8958
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.29356637597084045,
+     "box": [
+      141.05128479003906,
+      180.413330078125,
+      167.7818145751953,
+      213.26498413085938
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2615492641925812,
+     "box": [
+      128.0972900390625,
+      117.9502944946289,
+      151.29759216308594,
+      207.03594970703125
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 46,
+   "image": "images/augr_chair_blocked_chair_06_00.jpg",
+   "class": "chair_blocked",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.9625158905982971,
+     "box": [
+      3.9006996154785156,
+      143.6509552001953,
+      63.73734664916992,
+      228.42742919921875
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.45763689279556274,
+     "box": [
+      203.40924072265625,
+      157.09475708007812,
+      241.21275329589844,
+      213.4335479736328
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Chairs block the room; hover and re-plan."
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Obstacle blocks the path; hover in place."
+   },
+   "rule_class": "chair_blocked",
+   "red_box": null,
+   "red_area": 0,
+   "chair_blocked": true,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 47,
+   "image": "images/guard_heldout_005.jpg",
+   "class": "intruder_left",
+   "task": "guard",
+   "zone": [
+    0.0469,
+    0.5625,
+    0.3625,
+    0.9958
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.5455174446105957,
+     "box": [
+      228.06320190429688,
+      84.9255142211914,
+      239.08277893066406,
+      118.36308288574219
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5234965682029724,
+     "box": [
+      75.7305908203125,
+      0.08051633834838867,
+      97.49964904785156,
+      37.3615837097168
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4170983135700226,
+     "box": [
+      232.571044921875,
+      84.97653198242188,
+      244.1280059814453,
+      118.78241729736328
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3682847023010254,
+     "box": [
+      223.36087036132812,
+      84.50602722167969,
+      234.88958740234375,
+      116.67546081542969
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3474988639354706,
+     "box": [
+      18.465808868408203,
+      77.25157928466797,
+      31.091943740844727,
+      113.63206481933594
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.27584096789360046,
+     "box": [
+      284.069580078125,
+      64.12739562988281,
+      302.76531982421875,
+      123.24302673339844
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.27316734194755554,
+     "box": [
+      49.406463623046875,
+      61.84071350097656,
+      61.28211975097656,
+      90.39543914794922
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 48,
+   "image": "images/guard_heldout_023.jpg",
+   "class": "intruder_right",
+   "task": "guard",
+   "zone": [
+    0.6094,
+    0.2208,
+    0.9469,
+    0.6875
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.4294944107532501,
+     "box": [
+      191.27252197265625,
+      73.38982391357422,
+      255.06993103027344,
+      158.81103515625
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "person_box": [
+    191.27252197265625,
+    73.38982391357422,
+    255.06993103027344,
+    158.81103515625
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 49,
+   "image": "images/guard_heldout_002.jpg",
+   "class": "intruder_close",
+   "task": "guard",
+   "zone": [
+    0.3063,
+    0.4542,
+    0.6875,
+    0.8292
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.8653020262718201,
+     "box": [
+      118.89115905761719,
+      81.28155517578125,
+      200.0132598876953,
+      238.66403198242188
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "rule_class": "intruder_close",
+   "person_box": [
+    118.89115905761719,
+    81.28155517578125,
+    200.0132598876953,
+    238.66403198242188
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 50,
+   "image": "images/guard_heldout_053.jpg",
+   "class": "person_outside_zone",
+   "task": "guard",
+   "zone": [
+    0.2,
+    0.4958,
+    0.5687,
+    0.9667
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9981811046600342,
+     "box": [
+      9.782856941223145,
+      51.58647537231445,
+      54.862754821777344,
+      182.13067626953125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.9573584198951721,
+     "box": [
+      197.084228515625,
+      51.58399200439453,
+      228.2509307861328,
+      163.688232421875
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.935854434967041,
+     "box": [
+      292.54150390625,
+      51.141483306884766,
+      320.0,
+      154.82765197753906
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.9124469757080078,
+     "box": [
+      246.5855712890625,
+      54.69641876220703,
+      272.2341003417969,
+      159.2889404296875
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.9083654880523682,
+     "box": [
+      79.61689758300781,
+      54.506935119628906,
+      110.87323760986328,
+      153.68907165527344
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.8229934573173523,
+     "box": [
+      274.14007568359375,
+      49.556800842285156,
+      299.4853820800781,
+      149.14666748046875
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.8227524757385254,
+     "box": [
+      121.31196594238281,
+      57.702850341796875,
+      145.8790283203125,
+      149.470458984375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.7933360934257507,
+     "box": [
+      150.20909118652344,
+      61.07109832763672,
+      175.22802734375,
+      130.91156005859375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.581156313419342,
+     "box": [
+      190.9406280517578,
+      53.84440612792969,
+      213.4859619140625,
+      159.98533630371094
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.532362163066864,
+     "box": [
+      113.2243423461914,
+      59.34980392456055,
+      136.80752563476562,
+      146.42764282226562
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3285313546657562,
+     "box": [
+      63.04861831665039,
+      63.85114288330078,
+      84.79144287109375,
+      154.19833374023438
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2989770174026489,
+     "box": [
+      235.99954223632812,
+      59.32475280761719,
+      257.5539245605469,
+      155.23370361328125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2921493947505951,
+     "box": [
+      186.21453857421875,
+      56.6257438659668,
+      202.11843872070312,
+      150.34580993652344
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.27930089831352234,
+     "box": [
+      43.92270278930664,
+      59.68019485473633,
+      55.25400161743164,
+      139.5752410888672
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 51,
+   "image": "images/guard_heldout_014.jpg",
+   "class": "intruder_right",
+   "task": "guard",
+   "zone": [
+    0.4656,
+    0.1833,
+    0.8531,
+    0.6125
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.4863043427467346,
+     "box": [
+      75.10848999023438,
+      0.3916053771972656,
+      112.6167221069336,
+      41.348365783691406
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 52,
+   "image": "images/guard_heldout_059.jpg",
+   "class": "intruder_close",
+   "task": "guard",
+   "zone": [
+    0.4219,
+    0.2375,
+    0.7688,
+    0.6125
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.8362383842468262,
+     "box": [
+      168.20262145996094,
+      31.88903045654297,
+      216.6813507080078,
+      156.35928344726562
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.7730504274368286,
+     "box": [
+      181.88536071777344,
+      29.115863800048828,
+      204.9374237060547,
+      55.29802703857422
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.4671541154384613,
+     "box": [
+      165.8255615234375,
+      59.248504638671875,
+      238.81103515625,
+      152.73170471191406
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3803784251213074,
+     "box": [
+      144.70480346679688,
+      22.235233306884766,
+      177.40870666503906,
+      47.16226577758789
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3246370553970337,
+     "box": [
+      149.4273223876953,
+      19.632369995117188,
+      169.52874755859375,
+      36.902191162109375
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "person_box": [
+    168.20262145996094,
+    31.88903045654297,
+    216.6813507080078,
+    156.35928344726562
+   ],
+   "chair_blocked": true,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": false,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 53,
+   "image": "images/guard_heldout_015.jpg",
+   "class": "intruder_left",
+   "task": "guard",
+   "zone": [
+    0.1625,
+    0.0,
+    0.5594,
+    0.4458
+   ],
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 54,
+   "image": "images/augr_clear_forward_forward_07_01.jpg",
+   "class": "clear_forward",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.8299347162246704,
+     "box": [
+      100.36832427978516,
+      134.53704833984375,
+      162.9234619140625,
+      188.05174255371094
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Clear path with the red box ahead."
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Obstacle blocks the path; hover in place."
+   },
+   "rule_class": "chair_blocked",
+   "red_box": [
+    100,
+    134,
+    168,
+    186
+   ],
+   "red_area": 3176,
+   "chair_blocked": true,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": false,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 55,
+   "image": "images/guard_heldout_061.jpg",
+   "class": "intruder_close",
+   "task": "guard",
+   "zone": [
+    0.2594,
+    0.3125,
+    0.575,
+    0.7208
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9794923067092896,
+     "box": [
+      90.68936920166016,
+      56.13861846923828,
+      182.18856811523438,
+      217.00914001464844
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "rule_class": "intruder_close",
+   "person_box": [
+    90.68936920166016,
+    56.13861846923828,
+    182.18856811523438,
+    217.00914001464844
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 56,
+   "image": "images/guard_heldout_028.jpg",
+   "class": "person_outside_zone",
+   "task": "guard",
+   "zone": [
+    0.4969,
+    0.2583,
+    0.8344,
+    0.7458
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9757294058799744,
+     "box": [
+      60.61669158935547,
+      64.61016845703125,
+      86.605224609375,
+      126.57618713378906
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.84210205078125,
+     "box": [
+      5.1575541496276855,
+      88.7611083984375,
+      33.96363067626953,
+      141.12399291992188
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5640259385108948,
+     "box": [
+      159.82176208496094,
+      141.85043334960938,
+      182.88082885742188,
+      211.47354125976562
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5470832586288452,
+     "box": [
+      85.69190216064453,
+      109.63331604003906,
+      112.02093505859375,
+      152.4569854736328
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3594135344028473,
+     "box": [
+      104.79964447021484,
+      125.0987777709961,
+      133.73574829101562,
+      195.94424438476562
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3113756775856018,
+     "box": [
+      211.8728790283203,
+      77.61934661865234,
+      224.79971313476562,
+      111.51070404052734
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "person_box": [
+    159.82176208496094,
+    141.85043334960938,
+    182.88082885742188,
+    211.47354125976562
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 57,
+   "image": "images/guard_heldout_011.jpg",
+   "class": "intruder_left",
+   "task": "guard",
+   "zone": [
+    0.1375,
+    0.575,
+    0.5219,
+    0.9958
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.7695492506027222,
+     "box": [
+      246.6604461669922,
+      42.884368896484375,
+      258.1847839355469,
+      83.09099578857422
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5239840149879456,
+     "box": [
+      183.2246551513672,
+      28.983816146850586,
+      195.1453399658203,
+      52.094085693359375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5086053609848022,
+     "box": [
+      106.23176574707031,
+      180.66680908203125,
+      127.3894271850586,
+      236.70956420898438
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4173884391784668,
+     "box": [
+      97.79959869384766,
+      189.80184936523438,
+      117.42375946044922,
+      231.79904174804688
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3661457896232605,
+     "box": [
+      144.37210083007812,
+      56.40447998046875,
+      153.9927520751953,
+      77.85913848876953
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3559662103652954,
+     "box": [
+      179.77903747558594,
+      32.665245056152344,
+      192.2058868408203,
+      54.40642547607422
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3305054008960724,
+     "box": [
+      250.74197387695312,
+      43.80345916748047,
+      261.7627868652344,
+      79.3047103881836
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3160402774810791,
+     "box": [
+      92.52397918701172,
+      193.57583618164062,
+      104.70735931396484,
+      227.79010009765625
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.29293152689933777,
+     "box": [
+      161.31640625,
+      64.50848388671875,
+      170.85276794433594,
+      87.53929138183594
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2923300266265869,
+     "box": [
+      140.39854431152344,
+      53.58235168457031,
+      150.0205841064453,
+      75.90486907958984
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.27495861053466797,
+     "box": [
+      146.7602996826172,
+      94.80819702148438,
+      174.0352325439453,
+      130.48385620117188
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2738722562789917,
+     "box": [
+      155.0981903076172,
+      63.07350540161133,
+      166.446533203125,
+      85.09545135498047
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2658216655254364,
+     "box": [
+      147.2434539794922,
+      58.93095016479492,
+      156.25572204589844,
+      78.80287170410156
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "person_box": [
+    97.79959869384766,
+    189.80184936523438,
+    117.42375946044922,
+    231.79904174804688
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 58,
+   "image": "images/guard_heldout_060.jpg",
+   "class": "intruder_close",
+   "task": "guard",
+   "zone": [
+    0.2531,
+    0.4625,
+    0.5656,
+    0.8417
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.999354898929596,
+     "box": [
+      109.00647735595703,
+      73.06768035888672,
+      168.1068115234375,
+      237.23049926757812
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.31082361936569214,
+     "box": [
+      0.0,
+      174.40017700195312,
+      79.67973327636719,
+      235.76220703125
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "rule_class": "intruder_close",
+   "person_box": [
+    109.00647735595703,
+    73.06768035888672,
+    168.1068115234375,
+    237.23049926757812
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 59,
+   "image": "images/guard_heldout_057.jpg",
+   "class": "person_outside_zone",
+   "task": "guard",
+   "zone": [
+    0.4781,
+    0.1625,
+    0.8375,
+    0.5333
+   ],
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.5166081786155701,
+     "box": [
+      13.55730152130127,
+      173.06842041015625,
+      32.428436279296875,
+      210.69503784179688
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5050069093704224,
+     "box": [
+      297.5987548828125,
+      147.29446411132812,
+      307.9907531738281,
+      177.23318481445312
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.40865358710289,
+     "box": [
+      201.85586547851562,
+      135.58090209960938,
+      216.1680145263672,
+      180.65252685546875
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3544537127017975,
+     "box": [
+      304.37982177734375,
+      147.10736083984375,
+      311.95184326171875,
+      175.54446411132812
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 60,
+   "image": "images/target_04.jpg",
+   "class": "target_close",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.4077499508857727,
+     "box": [
+      0.1937536746263504,
+      97.14022064208984,
+      75.98208618164062,
+      171.0740203857422
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "rule_class": "target_close",
+   "red_box": [
+    107,
+    116,
+    265,
+    231
+   ],
+   "red_area": 17077,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 61,
+   "image": "images/guard_heldout_031.jpg",
+   "class": "intruder_centered",
+   "task": "guard",
+   "zone": [
+    0.3563,
+    0.3875,
+    0.7406,
+    0.8417
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9822299480438232,
+     "box": [
+      253.9309539794922,
+      200.4353485107422,
+      290.4522705078125,
+      239.59515380859375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.9691539406776428,
+     "box": [
+      149.03314208984375,
+      128.0619354248047,
+      182.84031677246094,
+      183.09230041503906
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5974664092063904,
+     "box": [
+      235.57479858398438,
+      162.37109375,
+      249.10350036621094,
+      212.34860229492188
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5186042189598083,
+     "box": [
+      210.58607482910156,
+      171.9494171142578,
+      223.61585998535156,
+      198.09910583496094
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4770173728466034,
+     "box": [
+      211.1719207763672,
+      204.37660217285156,
+      245.04269409179688,
+      235.30718994140625
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4241164028644562,
+     "box": [
+      234.14047241210938,
+      165.2908935546875,
+      254.00132751464844,
+      228.39134216308594
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.35657998919487,
+     "box": [
+      215.58349609375,
+      170.27285766601562,
+      228.50685119628906,
+      188.30247497558594
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "person_box": [
+    149.03314208984375,
+    128.0619354248047,
+    182.84031677246094,
+    183.09230041503906
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 62,
+   "image": "images/augr_clear_forward_forward_07_03.jpg",
+   "class": "clear_forward",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.5013501048088074,
+     "box": [
+      166.03102111816406,
+      146.64703369140625,
+      235.49073791503906,
+      204.04957580566406
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Clear path with the red box ahead."
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Obstacle blocks the path; hover in place."
+   },
+   "rule_class": "chair_blocked",
+   "red_box": [
+    163,
+    147,
+    233,
+    201
+   ],
+   "red_area": 3364,
+   "chair_blocked": true,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": false,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 63,
+   "image": "images/guard_heldout_045.jpg",
+   "class": "intruder_far",
+   "task": "guard",
+   "zone": [
+    0.2094,
+    0.575,
+    0.6094,
+    0.9958
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.5539108514785767,
+     "box": [
+      185.8441162109375,
+      27.413137435913086,
+      196.351806640625,
+      53.98631286621094
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4541374444961548,
+     "box": [
+      181.497314453125,
+      28.605792999267578,
+      193.1351776123047,
+      52.40278625488281
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.38890454173088074,
+     "box": [
+      44.263816833496094,
+      160.57554626464844,
+      65.95472717285156,
+      220.2205352783203
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.25190791487693787,
+     "box": [
+      80.5475082397461,
+      36.098506927490234,
+      112.73601531982422,
+      67.95771789550781
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Person in the cyan zone is far; move FORWARD to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 64,
+   "image": "images/guard_heldout_021.jpg",
+   "class": "intruder_left",
+   "task": "guard",
+   "zone": [
+    0.0,
+    0.0083,
+    0.35,
+    0.425
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9579553604125977,
+     "box": [
+      123.00709533691406,
+      130.06629943847656,
+      152.07492065429688,
+      215.7540283203125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.591587483882904,
+     "box": [
+      86.55001831054688,
+      104.22093200683594,
+      112.23391723632812,
+      157.25509643554688
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5347872376441956,
+     "box": [
+      128.532470703125,
+      64.88813781738281,
+      160.781982421875,
+      120.78856658935547
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.48586446046829224,
+     "box": [
+      15.565896987915039,
+      31.206680297851562,
+      42.190067291259766,
+      87.90957641601562
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4841705858707428,
+     "box": [
+      119.27235412597656,
+      126.31019592285156,
+      143.58871459960938,
+      170.6741943359375
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4830213189125061,
+     "box": [
+      24.169200897216797,
+      48.03900146484375,
+      50.30225372314453,
+      92.32891845703125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.36742475628852844,
+     "box": [
+      6.4680705070495605,
+      41.80144500732422,
+      23.222089767456055,
+      89.96141052246094
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3642429709434509,
+     "box": [
+      107.66915130615234,
+      120.57474517822266,
+      130.9186553955078,
+      167.22732543945312
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3221479654312134,
+     "box": [
+      112.83104705810547,
+      123.2515869140625,
+      125.97032928466797,
+      161.59414672851562
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2750455141067505,
+     "box": [
+      156.1337127685547,
+      44.01066589355469,
+      185.51126098632812,
+      106.906494140625
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "person_box": [
+    24.169200897216797,
+    48.03900146484375,
+    50.30225372314453,
+    92.32891845703125
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 65,
+   "image": "images/guard_heldout_010.jpg",
+   "class": "intruder_close",
+   "task": "guard",
+   "zone": [
+    0.325,
+    0.1583,
+    0.6312,
+    0.6875
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9397233724594116,
+     "box": [
+      134.0145721435547,
+      36.62120056152344,
+      182.32379150390625,
+      163.23463439941406
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "person_box": [
+    134.0145721435547,
+    36.62120056152344,
+    182.32379150390625,
+    163.23463439941406
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 66,
+   "image": "images/guard_heldout_017.jpg",
+   "class": "zone_empty",
+   "task": "guard",
+   "zone": [
+    0.5219,
+    0.1875,
+    0.85,
+    0.5875
+   ],
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 67,
+   "image": "images/augr_clear_forward_forward_07_00.jpg",
+   "class": "clear_forward",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.5219138264656067,
+     "box": [
+      105.5331802368164,
+      138.9125518798828,
+      161.86068725585938,
+      191.33697509765625
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Clear path with the red box ahead."
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Obstacle blocks the path; hover in place."
+   },
+   "rule_class": "chair_blocked",
+   "red_box": [
+    107,
+    140,
+    167,
+    187
+   ],
+   "red_area": 2459,
+   "chair_blocked": true,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": false,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 68,
+   "image": "images/augr_clear_forward_forward_07_02.jpg",
+   "class": "clear_forward",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.554995059967041,
+     "box": [
+      106.80327606201172,
+      149.92813110351562,
+      173.3384552001953,
+      209.5125274658203
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Clear path with the red box ahead."
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Obstacle blocks the path; hover in place."
+   },
+   "rule_class": "chair_blocked",
+   "red_box": [
+    108,
+    150,
+    177,
+    205
+   ],
+   "red_area": 3351,
+   "chair_blocked": true,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": false,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 69,
+   "image": "images/guard_heldout_000.jpg",
+   "class": "intruder_left",
+   "task": "guard",
+   "zone": [
+    0.1313,
+    0.2917,
+    0.5219,
+    0.7125
+   ],
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 70,
+   "image": "images/augr_empty_room_empty_03_02.jpg",
+   "class": "empty_room",
+   "task": "legacy",
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "No red box visible; room is clear."
+   },
+   "rule_class": "empty_room",
+   "red_box": null,
+   "red_area": 253,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 71,
+   "image": "images/guard_heldout_039.jpg",
+   "class": "zone_empty",
+   "task": "guard",
+   "zone": [
+    0.575,
+    0.05,
+    0.9563,
+    0.475
+   ],
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.2841651439666748,
+     "box": [
+      225.64747619628906,
+      165.01535034179688,
+      290.8003845214844,
+      236.61038208007812
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 72,
+   "image": "images/guard_heldout_025.jpg",
+   "class": "person_outside_zone",
+   "task": "guard",
+   "zone": [
+    0.4594,
+    0.35,
+    0.8219,
+    0.825
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9824994802474976,
+     "box": [
+      102.66947937011719,
+      111.08779907226562,
+      139.9940948486328,
+      184.4911651611328
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.896196186542511,
+     "box": [
+      21.907024383544922,
+      103.73286437988281,
+      52.67634963989258,
+      152.44097900390625
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.809222936630249,
+     "box": [
+      56.38796615600586,
+      64.2330322265625,
+      78.08522033691406,
+      118.94813537597656
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.6470118165016174,
+     "box": [
+      11.729837417602539,
+      17.993310928344727,
+      34.760372161865234,
+      78.40650939941406
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5128108859062195,
+     "box": [
+      23.844682693481445,
+      28.536128997802734,
+      49.67937088012695,
+      73.69456481933594
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3328956961631775,
+     "box": [
+      24.09225082397461,
+      27.91307830810547,
+      37.68670654296875,
+      65.81352233886719
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.28113093972206116,
+     "box": [
+      96.35090637207031,
+      84.45918273925781,
+      110.02202606201172,
+      108.53004455566406
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2678000330924988,
+     "box": [
+      19.48061180114746,
+      26.15174102783203,
+      32.431522369384766,
+      69.41334533691406
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 73,
+   "image": "images/guard_heldout_012.jpg",
+   "class": "intruder_right",
+   "task": "guard",
+   "zone": [
+    0.6469,
+    0.1208,
+    0.95,
+    0.5625
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9744771122932434,
+     "box": [
+      50.15663146972656,
+      61.962379455566406,
+      86.75790405273438,
+      153.3787841796875
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.8114181756973267,
+     "box": [
+      86.12635803222656,
+      78.42129516601562,
+      107.38143157958984,
+      132.1100311279297
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.6710318326950073,
+     "box": [
+      217.59713745117188,
+      72.20638275146484,
+      229.89944458007812,
+      111.91108703613281
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5690250992774963,
+     "box": [
+      13.1835298538208,
+      90.90108489990234,
+      33.0274772644043,
+      138.29989624023438
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4912584125995636,
+     "box": [
+      213.23309326171875,
+      73.76998901367188,
+      224.78509521484375,
+      114.05850219726562
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.43322521448135376,
+     "box": [
+      220.5557098388672,
+      73.96215057373047,
+      240.44236755371094,
+      115.37417602539062
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.35509932041168213,
+     "box": [
+      186.3163604736328,
+      72.7784194946289,
+      199.30255126953125,
+      111.32402801513672
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3294018507003784,
+     "box": [
+      161.0446014404297,
+      68.6080322265625,
+      176.48045349121094,
+      117.29150390625
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.29475411772727966,
+     "box": [
+      3.828932523727417,
+      93.94255828857422,
+      23.474597930908203,
+      139.69662475585938
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "person_box": [
+    220.5557098388672,
+    73.96215057373047,
+    240.44236755371094,
+    115.37417602539062
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 74,
+   "image": "images/guard_heldout_052.jpg",
+   "class": "person_outside_zone",
+   "task": "guard",
+   "zone": [
+    0.3781,
+    0.2792,
+    0.6906,
+    0.75
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.6107734441757202,
+     "box": [
+      222.19459533691406,
+      177.47869873046875,
+      242.55606079101562,
+      232.9228515625
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5048182010650635,
+     "box": [
+      45.15735626220703,
+      113.50897216796875,
+      59.51118850708008,
+      134.9111328125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.49054718017578125,
+     "box": [
+      153.4598388671875,
+      204.23699951171875,
+      177.29872131347656,
+      237.58871459960938
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4507238268852234,
+     "box": [
+      134.70957946777344,
+      37.4681510925293,
+      155.95501708984375,
+      60.29747772216797
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4198232889175415,
+     "box": [
+      131.48825073242188,
+      128.40667724609375,
+      140.02630615234375,
+      149.38058471679688
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4071563184261322,
+     "box": [
+      128.80007934570312,
+      195.45606994628906,
+      150.28826904296875,
+      235.32444763183594
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3954477310180664,
+     "box": [
+      185.8372344970703,
+      213.4690704345703,
+      202.1230010986328,
+      236.24688720703125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3482411801815033,
+     "box": [
+      27.610403060913086,
+      114.93966674804688,
+      35.8267707824707,
+      129.4539337158203
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3477790355682373,
+     "box": [
+      43.03389358520508,
+      117.19978332519531,
+      54.268592834472656,
+      137.87368774414062
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2940693199634552,
+     "box": [
+      159.26109313964844,
+      204.1160888671875,
+      173.79385375976562,
+      231.09690856933594
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2874052822589874,
+     "box": [
+      133.93275451660156,
+      127.19620513916016,
+      143.99330139160156,
+      149.97540283203125
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Person in the cyan zone is far; move FORWARD to track."
+   },
+   "rule_class": "intruder_far",
+   "person_box": [
+    131.48825073242188,
+    128.40667724609375,
+    140.02630615234375,
+    149.38058471679688
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 75,
+   "image": "images/guard_heldout_047.jpg",
+   "class": "intruder_centered",
+   "task": "guard",
+   "zone": [
+    0.3563,
+    0.2625,
+    0.7344,
+    0.6583
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9977834820747375,
+     "box": [
+      151.32492065429688,
+      72.22567749023438,
+      181.35595703125,
+      150.0575408935547
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.3820582926273346,
+     "box": [
+      243.8582305908203,
+      96.02377319335938,
+      276.66162109375,
+      136.65049743652344
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "person_box": [
+    151.32492065429688,
+    72.22567749023438,
+    181.35595703125,
+    150.0575408935547
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 76,
+   "image": "images/guard_heldout_056.jpg",
+   "class": "intruder_far",
+   "task": "guard",
+   "zone": [
+    0.2656,
+    0.3083,
+    0.6813,
+    0.7458
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.7429193258285522,
+     "box": [
+      265.60943603515625,
+      127.27546691894531,
+      286.1100769042969,
+      169.61196899414062
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5294806957244873,
+     "box": [
+      273.57891845703125,
+      130.39126586914062,
+      290.4019775390625,
+      166.91250610351562
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5142762064933777,
+     "box": [
+      261.5375671386719,
+      128.27102661132812,
+      275.428955078125,
+      168.875
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.42460140585899353,
+     "box": [
+      236.65977478027344,
+      80.80928802490234,
+      246.22706604003906,
+      100.59217071533203
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3877199590206146,
+     "box": [
+      197.31654357910156,
+      106.77745056152344,
+      213.0651092529297,
+      137.56573486328125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.34650805592536926,
+     "box": [
+      275.2130432128906,
+      90.24067687988281,
+      288.9210510253906,
+      108.70538330078125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.27729788422584534,
+     "box": [
+      232.54995727539062,
+      151.58753967285156,
+      249.42088317871094,
+      181.28916931152344
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Person in the cyan zone is far; move FORWARD to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 77,
+   "image": "images/augr_target_close_target_04_00.jpg",
+   "class": "target_close",
+   "task": "legacy",
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "rule_class": "target_close",
+   "red_box": [
+    90,
+    111,
+    263,
+    238
+   ],
+   "red_area": 19318,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 78,
+   "image": "images/guard_heldout_046.jpg",
+   "class": "intruder_right",
+   "task": "guard",
+   "zone": [
+    0.6312,
+    0.3917,
+    0.9812,
+    0.8583
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9543986916542053,
+     "box": [
+      229.88461303710938,
+      101.62165832519531,
+      308.0429382324219,
+      192.64120483398438
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.2689424157142639,
+     "box": [
+      0.0,
+      173.73410034179688,
+      77.22010040283203,
+      236.58090209960938
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "person_box": [
+    229.88461303710938,
+    101.62165832519531,
+    308.0429382324219,
+    192.64120483398438
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 79,
+   "image": "images/guard_heldout_013.jpg",
+   "class": "intruder_centered",
+   "task": "guard",
+   "zone": [
+    0.3063,
+    0.4042,
+    0.6344,
+    0.7792
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.965917706489563,
+     "box": [
+      120.88951110839844,
+      67.11285400390625,
+      167.09555053710938,
+      206.67498779296875
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.40039387345314026,
+     "box": [
+      0.0,
+      173.80807495117188,
+      77.46819305419922,
+      235.98536682128906
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "person_box": [
+    120.88951110839844,
+    67.11285400390625,
+    167.09555053710938,
+    206.67498779296875
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 80,
+   "image": "images/guard_heldout_036.jpg",
+   "class": "person_outside_zone",
+   "task": "guard",
+   "zone": [
+    0.6188,
+    0.6083,
+    0.975,
+    0.9833
+   ],
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 81,
+   "image": "images/guard_heldout_049.jpg",
+   "class": "person_outside_zone",
+   "task": "guard",
+   "zone": [
+    0.1156,
+    0.6083,
+    0.4406,
+    0.9583
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9980363249778748,
+     "box": [
+      70.49212646484375,
+      41.0540657043457,
+      139.71038818359375,
+      203.3972625732422
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 82,
+   "image": "images/guard_heldout_038.jpg",
+   "class": "intruder_far",
+   "task": "guard",
+   "zone": [
+    0.3125,
+    0.3417,
+    0.6875,
+    0.7125
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.7114974856376648,
+     "box": [
+      191.82720947265625,
+      189.8602752685547,
+      204.20956420898438,
+      238.83517456054688
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.49623215198516846,
+     "box": [
+      75.62654876708984,
+      0.13495445251464844,
+      110.55747985839844,
+      40.56943893432617
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4634600579738617,
+     "box": [
+      183.82908630371094,
+      95.25406646728516,
+      204.98117065429688,
+      156.9104461669922
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.35689759254455566,
+     "box": [
+      291.2641906738281,
+      68.27888488769531,
+      307.513427734375,
+      121.83336639404297
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.2780144512653351,
+     "box": [
+      157.86602783203125,
+      99.60729217529297,
+      171.18431091308594,
+      140.7659912109375
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Person in the cyan zone is far; move FORWARD to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "person_box": [
+    183.82908630371094,
+    95.25406646728516,
+    204.98117065429688,
+    156.9104461669922
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 83,
+   "image": "images/guard_heldout_026.jpg",
+   "class": "intruder_right",
+   "task": "guard",
+   "zone": [
+    0.6531,
+    0.3625,
+    0.9969,
+    0.9083
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.931837797164917,
+     "box": [
+      173.93150329589844,
+      34.674903869628906,
+      192.31161499023438,
+      100.1620101928711
+     ]
+    },
+    {
+     "label": "chair",
+     "score": 0.40768009424209595,
+     "box": [
+      0.0,
+      174.41635131835938,
+      80.72593688964844,
+      235.82266235351562
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 84,
+   "image": "images/augr_target_close_target_04_03.jpg",
+   "class": "target_close",
+   "task": "legacy",
+   "detections": [],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LAND",
+    "reason": "Red box is close and centered."
+   },
+   "rule_class": "target_close",
+   "red_box": [
+    47,
+    100,
+    225,
+    238
+   ],
+   "red_area": 21209,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 85,
+   "image": "images/guard_heldout_003.jpg",
+   "class": "intruder_far",
+   "task": "guard",
+   "zone": [
+    0.2188,
+    0.5417,
+    0.6219,
+    0.9958
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.5671876072883606,
+     "box": [
+      44.59199905395508,
+      165.73779296875,
+      59.859352111816406,
+      209.90020751953125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.5246329307556152,
+     "box": [
+      61.937522888183594,
+      111.29206848144531,
+      69.44895935058594,
+      131.5757293701172
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.45456960797309875,
+     "box": [
+      182.78900146484375,
+      31.364559173583984,
+      192.80300903320312,
+      50.426300048828125
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.44531118869781494,
+     "box": [
+      89.90928649902344,
+      44.03239440917969,
+      104.92992401123047,
+      62.30335998535156
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4317376911640167,
+     "box": [
+      59.31409454345703,
+      110.29383850097656,
+      66.73896789550781,
+      133.18833923339844
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.4162600040435791,
+     "box": [
+      186.0312042236328,
+      30.6995849609375,
+      196.0647735595703,
+      49.38807678222656
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3686140477657318,
+     "box": [
+      151.35897827148438,
+      104.19335174560547,
+      161.03839111328125,
+      124.34719848632812
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.3444206416606903,
+     "box": [
+      180.25338745117188,
+      36.69879913330078,
+      191.06436157226562,
+      53.62546920776367
+     ]
+    },
+    {
+     "label": "person",
+     "score": 0.285728394985199,
+     "box": [
+      67.03509521484375,
+      183.52288818359375,
+      77.99778747558594,
+      214.37185668945312
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Person in the cyan zone is far; move FORWARD to track."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "index": 86,
+   "image": "images/guard_heldout_040.jpg",
+   "class": "intruder_close",
+   "task": "guard",
+   "zone": [
+    0.3719,
+    0.1458,
+    0.7063,
+    0.6375
+   ],
+   "detections": [
+    {
+     "label": "person",
+     "score": 0.9960298538208008,
+     "box": [
+      150.3404541015625,
+      40.90190887451172,
+      198.58511352539062,
+      156.14251708984375
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "person_box": [
+    150.3404541015625,
+    40.90190887451172,
+    198.58511352539062,
+    156.14251708984375
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "index": 87,
+   "image": "images/forward_07.jpg",
+   "class": "clear_forward",
+   "task": "legacy",
+   "detections": [
+    {
+     "label": "chair",
+     "score": 0.37692001461982727,
+     "box": [
+      105.60064697265625,
+      137.5643310546875,
+      163.9917449951172,
+      189.89393615722656
+     ]
+    }
+   ],
+   "true": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Clear path with the red box ahead."
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Clear path with the red box ahead."
+   },
+   "rule_class": "clear_forward",
+   "red_box": [
+    107,
+    140,
+    169,
+    187
+   ],
+   "red_area": 2768,
+   "chair_blocked": false,
+   "overridden": [],
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  }
+ ]
+}

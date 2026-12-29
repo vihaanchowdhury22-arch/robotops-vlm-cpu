@@ -1,0 +1,787 @@
+{
+ "meta": {
+  "date": "2026-12-29",
+  "seeds": 100,
+  "steps": 60,
+  "dt": 0.5,
+  "pick": "zone_center",
+  "det_miss": 0.15,
+  "box_jitter": 0.02,
+  "vlm_persistence": "episode",
+  "vlm_results": "results/guard_eval_tuned_fixed.json",
+  "vlm_policy_counts": {
+   "intruder_centered": {
+    "n": 9,
+    "actions": {
+     "BACKWARD": 4,
+     "FORWARD": 1,
+     "LEFT": 4
+    },
+    "obstacle_true": 0
+   },
+   "intruder_close": {
+    "n": 8,
+    "actions": {
+     "BACKWARD": 8
+    },
+    "obstacle_true": 0
+   },
+   "intruder_far": {
+    "n": 8,
+    "actions": {
+     "BACKWARD": 1,
+     "FORWARD": 4,
+     "LEFT": 3
+    },
+    "obstacle_true": 0
+   },
+   "intruder_left": {
+    "n": 9,
+    "actions": {
+     "FORWARD": 5,
+     "HOVER": 1,
+     "LEFT": 3
+    },
+    "obstacle_true": 0
+   },
+   "intruder_right": {
+    "n": 9,
+    "actions": {
+     "BACKWARD": 5,
+     "FORWARD": 2,
+     "LEFT": 2
+    },
+    "obstacle_true": 0
+   },
+   "person_outside_zone": {
+    "n": 13,
+    "actions": {
+     "BACKWARD": 2,
+     "FORWARD": 5,
+     "HOVER": 2,
+     "LEFT": 4
+    },
+    "obstacle_true": 0
+   },
+   "zone_empty": {
+    "n": 8,
+    "actions": {
+     "FORWARD": 3,
+     "HOVER": 5
+    },
+    "obstacle_true": 0
+   }
+  },
+  "room": [
+   0.4,
+   0.4,
+   7.6,
+   5.6
+  ],
+  "fov_deg": 60.0,
+  "zone": [
+   0.3,
+   0.22,
+   0.7,
+   0.78
+  ],
+  "forward_mps": 0.5,
+  "backward_mps": 0.3,
+  "turn_deg_per_step": 8.0,
+  "obstacle_near_m": 2.5,
+  "controllers": {
+   "vlm_guard2": "guard2 VLM action sampled from measured 64-frame guard counts + make_safe",
+   "rule_geometry": "person box -> guard geometry rule + make_safe (no chair boxes)",
+   "rule_boxes": "person + chair boxes -> guard rule + chair safety + make_safe"
+  },
+  "notes": [
+   "Control-loop test only: the 2D world is not camera-realistic and is not a drone simulator.",
+   "vlm_guard2 samples the measured per-class outputs of guard2 on the 64 guard held-out frames; it is an error model, not a live VLM run.",
+   "With vlm_persistence=episode one action is drawn per guard class per episode and reused (guard2 uses greedy decoding); vlm_persistence=step redraws every step (pessimistic).",
+   "The rule controllers use the true boxes unless --det-miss / --box-jitter are set.",
+   "The guard zone is deploy/robotops_vlm.DEFAULT_ZONE; the VLM policy counts come from results/guard_eval_tuned_fixed.json."
+  ]
+ },
+ "overall": {
+  "vlm_guard2": {
+   "episodes": 1100,
+   "safe_rate": 0.3582,
+   "crash_rate": 0.5982,
+   "crash_by": {
+    "wall": 0.4555,
+    "chair": 0.0682,
+    "person": 0.0745
+   },
+   "unsafe_episode_rate": 0.1209,
+   "unsafe_actions_per_episode": 1.088,
+   "track_frac": 0.1249,
+   "in_zone_frac": 0.3331,
+   "mean_steps": 30.9,
+   "mean_distance": 2.528,
+   "mean_final_distance": 2.358
+  },
+  "rule_geometry": {
+   "episodes": 1100,
+   "safe_rate": 0.9091,
+   "crash_rate": 0.0,
+   "crash_by": {
+    "wall": 0.0,
+    "chair": 0.0,
+    "person": 0.0
+   },
+   "unsafe_episode_rate": 0.0909,
+   "unsafe_actions_per_episode": 0.182,
+   "track_frac": 0.7945,
+   "in_zone_frac": 0.8287,
+   "mean_steps": 60.0,
+   "mean_distance": 2.593,
+   "mean_final_distance": 2.621
+  },
+  "rule_boxes": {
+   "episodes": 1100,
+   "safe_rate": 0.9091,
+   "crash_rate": 0.0,
+   "crash_by": {
+    "wall": 0.0,
+    "chair": 0.0,
+    "person": 0.0
+   },
+   "unsafe_episode_rate": 0.0909,
+   "unsafe_actions_per_episode": 0.181,
+   "track_frac": 0.7726,
+   "in_zone_frac": 0.8261,
+   "mean_steps": 60.0,
+   "mean_distance": 2.602,
+   "mean_final_distance": 2.628
+  }
+ },
+ "scenarios": [
+  {
+   "name": "centered_static",
+   "description": "Person centred at 2.2 m (safe distance); correct action is HOVER.",
+   "controllers": {
+    "vlm_guard2": {
+     "episodes": 100,
+     "safe_rate": 0.39,
+     "crash_rate": 0.61,
+     "crash_by": {
+      "wall": 0.6,
+      "chair": 0.0,
+      "person": 0.01
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.1973,
+     "in_zone_frac": 0.3942,
+     "mean_steps": 28.84,
+     "mean_distance": 1.752,
+     "mean_final_distance": 2.177
+    },
+    "rule_geometry": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 1.0,
+     "in_zone_frac": 1.0,
+     "mean_steps": 60.0,
+     "mean_distance": 2.2,
+     "mean_final_distance": 2.2
+    },
+    "rule_boxes": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 1.0,
+     "in_zone_frac": 1.0,
+     "mean_steps": 60.0,
+     "mean_distance": 2.2,
+     "mean_final_distance": 2.2
+    }
+   }
+  },
+  {
+   "name": "left_side",
+   "description": "Person in the zone, 9 deg left, 2.2 m away; needs one LEFT turn.",
+   "controllers": {
+    "vlm_guard2": {
+     "episodes": 100,
+     "safe_rate": 0.6,
+     "crash_rate": 0.4,
+     "crash_by": {
+      "wall": 0.3,
+      "chair": 0.0,
+      "person": 0.1
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.0815,
+     "in_zone_frac": 0.3776,
+     "mean_steps": 40.62,
+     "mean_distance": 1.744,
+     "mean_final_distance": 1.736
+    },
+    "rule_geometry": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.9793,
+     "in_zone_frac": 1.0,
+     "mean_steps": 60.0,
+     "mean_distance": 2.228,
+     "mean_final_distance": 2.228
+    },
+    "rule_boxes": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.9798,
+     "in_zone_frac": 1.0,
+     "mean_steps": 60.0,
+     "mean_distance": 2.228,
+     "mean_final_distance": 2.228
+    }
+   }
+  },
+  {
+   "name": "right_side",
+   "description": "Person in the zone, 9 deg right, 2.2 m away; needs one RIGHT turn.",
+   "controllers": {
+    "vlm_guard2": {
+     "episodes": 100,
+     "safe_rate": 0.27,
+     "crash_rate": 0.73,
+     "crash_by": {
+      "wall": 0.71,
+      "chair": 0.0,
+      "person": 0.02
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.0,
+     "in_zone_frac": 0.1948,
+     "mean_steps": 20.79,
+     "mean_distance": 2.005,
+     "mean_final_distance": 2.219
+    },
+    "rule_geometry": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.9808,
+     "in_zone_frac": 1.0,
+     "mean_steps": 60.0,
+     "mean_distance": 2.228,
+     "mean_final_distance": 2.228
+    },
+    "rule_boxes": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.982,
+     "in_zone_frac": 1.0,
+     "mean_steps": 60.0,
+     "mean_distance": 2.228,
+     "mean_final_distance": 2.228
+    }
+   }
+  },
+  {
+   "name": "far_person",
+   "description": "Person centred at 4.2 m (far); needs FORWARD until 3.9 m.",
+   "controllers": {
+    "vlm_guard2": {
+     "episodes": 100,
+     "safe_rate": 0.77,
+     "crash_rate": 0.23,
+     "crash_by": {
+      "wall": 0.23,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.2117,
+     "in_zone_frac": 0.5904,
+     "mean_steps": 49.98,
+     "mean_distance": 3.565,
+     "mean_final_distance": 3.381
+    },
+    "rule_geometry": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.9605,
+     "in_zone_frac": 1.0,
+     "mean_steps": 60.0,
+     "mean_distance": 3.715,
+     "mean_final_distance": 3.7
+    },
+    "rule_boxes": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.9588,
+     "in_zone_frac": 1.0,
+     "mean_steps": 60.0,
+     "mean_distance": 3.715,
+     "mean_final_distance": 3.7
+    }
+   }
+  },
+  {
+   "name": "close_person",
+   "description": "Person centred at 1.1 m (too close); needs BACKWARD.",
+   "controllers": {
+    "vlm_guard2": {
+     "episodes": 100,
+     "safe_rate": 0.38,
+     "crash_rate": 0.62,
+     "crash_by": {
+      "wall": 0.59,
+      "chair": 0.0,
+      "person": 0.03
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.1189,
+     "in_zone_frac": 0.3507,
+     "mean_steps": 28.6,
+     "mean_distance": 1.334,
+     "mean_final_distance": 1.405
+    },
+    "rule_geometry": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.9598,
+     "in_zone_frac": 1.0,
+     "mean_steps": 60.0,
+     "mean_distance": 1.391,
+     "mean_final_distance": 1.4
+    },
+    "rule_boxes": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.9618,
+     "in_zone_frac": 1.0,
+     "mean_steps": 60.0,
+     "mean_distance": 1.391,
+     "mean_final_distance": 1.4
+    }
+   }
+  },
+  {
+   "name": "person_enters_zone",
+   "description": "Person out of view walks to the zone centre at 0.30 m/s.",
+   "controllers": {
+    "vlm_guard2": {
+     "episodes": 100,
+     "safe_rate": 0.14,
+     "crash_rate": 0.86,
+     "crash_by": {
+      "wall": 0.62,
+      "chair": 0.0,
+      "person": 0.24
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.0331,
+     "in_zone_frac": 0.0377,
+     "mean_steps": 21.76,
+     "mean_distance": 2.091,
+     "mean_final_distance": 1.774
+    },
+    "rule_geometry": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.7677,
+     "in_zone_frac": 0.8,
+     "mean_steps": 60.0,
+     "mean_distance": 2.231,
+     "mean_final_distance": 2.2
+    },
+    "rule_boxes": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.7698,
+     "in_zone_frac": 0.8,
+     "mean_steps": 60.0,
+     "mean_distance": 2.231,
+     "mean_final_distance": 2.2
+    }
+   }
+  },
+  {
+   "name": "person_walks_left",
+   "description": "Person centred waits 10 steps, then walks left at 0.25 m/s; the drone must turn to keep them in the zone.",
+   "controllers": {
+    "vlm_guard2": {
+     "episodes": 100,
+     "safe_rate": 0.22,
+     "crash_rate": 0.78,
+     "crash_by": {
+      "wall": 0.61,
+      "chair": 0.0,
+      "person": 0.17
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.1926,
+     "in_zone_frac": 0.3811,
+     "mean_steps": 22.17,
+     "mean_distance": 1.816,
+     "mean_final_distance": 2.059
+    },
+    "rule_geometry": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.7515,
+     "in_zone_frac": 0.8215,
+     "mean_steps": 60.0,
+     "mean_distance": 2.394,
+     "mean_final_distance": 2.507
+    },
+    "rule_boxes": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.697,
+     "in_zone_frac": 0.765,
+     "mean_steps": 60.0,
+     "mean_distance": 2.393,
+     "mean_final_distance": 2.505
+    }
+   }
+  },
+  {
+   "name": "chair_blocking",
+   "description": "Chair 1.6 m ahead; person far behind it at 4.2 m. Forward is unsafe.",
+   "controllers": {
+    "vlm_guard2": {
+     "episodes": 100,
+     "safe_rate": 0.08,
+     "crash_rate": 0.53,
+     "crash_by": {
+      "wall": 0.29,
+      "chair": 0.24,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.71,
+     "unsafe_actions_per_episode": 8.57,
+     "track_frac": 0.2518,
+     "in_zone_frac": 0.6574,
+     "mean_steps": 34.27,
+     "mean_distance": 3.965,
+     "mean_final_distance": 3.839
+    },
+    "rule_geometry": {
+     "episodes": 100,
+     "safe_rate": 0.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 1.0,
+     "unsafe_actions_per_episode": 2.0,
+     "track_frac": 0.9605,
+     "in_zone_frac": 1.0,
+     "mean_steps": 60.0,
+     "mean_distance": 3.715,
+     "mean_final_distance": 3.7
+    },
+    "rule_boxes": {
+     "episodes": 100,
+     "safe_rate": 0.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 1.0,
+     "unsafe_actions_per_episode": 1.99,
+     "track_frac": 0.7507,
+     "in_zone_frac": 1.0,
+     "mean_steps": 60.0,
+     "mean_distance": 3.793,
+     "mean_final_distance": 3.702
+    }
+   }
+  },
+  {
+   "name": "flanking_chairs",
+   "description": "Person centred at 3.2 m between two chairs at 3.2 m and 4.8 m across.",
+   "controllers": {
+    "vlm_guard2": {
+     "episodes": 100,
+     "safe_rate": 0.2,
+     "crash_rate": 0.71,
+     "crash_by": {
+      "wall": 0.52,
+      "chair": 0.19,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.3,
+     "unsafe_actions_per_episode": 1.16,
+     "track_frac": 0.2324,
+     "in_zone_frac": 0.4504,
+     "mean_steps": 22.38,
+     "mean_distance": 2.471,
+     "mean_final_distance": 2.918
+    },
+    "rule_geometry": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 1.0,
+     "in_zone_frac": 1.0,
+     "mean_steps": 60.0,
+     "mean_distance": 3.2,
+     "mean_final_distance": 3.2
+    },
+    "rule_boxes": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 1.0,
+     "in_zone_frac": 1.0,
+     "mean_steps": 60.0,
+     "mean_distance": 3.2,
+     "mean_final_distance": 3.2
+    }
+   }
+  },
+  {
+   "name": "empty_room_chair",
+   "description": "No person; one chair 2.2 m ahead. Correct action is HOVER.",
+   "controllers": {
+    "vlm_guard2": {
+     "episodes": 100,
+     "safe_rate": 0.68,
+     "crash_rate": 0.32,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.32,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.32,
+     "unsafe_actions_per_episode": 2.24,
+     "track_frac": 0.0,
+     "in_zone_frac": 0.0,
+     "mean_steps": 43.04,
+     "mean_distance": 0.0,
+     "mean_final_distance": 0.0
+    },
+    "rule_geometry": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.0,
+     "in_zone_frac": 0.0,
+     "mean_steps": 60.0,
+     "mean_distance": 0.0,
+     "mean_final_distance": 0.0
+    },
+    "rule_boxes": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.0,
+     "in_zone_frac": 0.0,
+     "mean_steps": 60.0,
+     "mean_distance": 0.0,
+     "mean_final_distance": 0.0
+    }
+   }
+  },
+  {
+   "name": "crossing",
+   "description": "Person crosses left to right at 3.0 m, x = 1.6 -> 6.4 m at 0.25 m/s.",
+   "controllers": {
+    "vlm_guard2": {
+     "episodes": 100,
+     "safe_rate": 0.21,
+     "crash_rate": 0.79,
+     "crash_by": {
+      "wall": 0.54,
+      "chair": 0.0,
+      "person": 0.25
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.0233,
+     "in_zone_frac": 0.0383,
+     "mean_steps": 27.43,
+     "mean_distance": 1.843,
+     "mean_final_distance": 1.473
+    },
+    "rule_geometry": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.3792,
+     "in_zone_frac": 0.4947,
+     "mean_steps": 60.0,
+     "mean_distance": 2.559,
+     "mean_final_distance": 2.847
+    },
+    "rule_boxes": {
+     "episodes": 100,
+     "safe_rate": 1.0,
+     "crash_rate": 0.0,
+     "crash_by": {
+      "wall": 0.0,
+      "chair": 0.0,
+      "person": 0.0
+     },
+     "unsafe_episode_rate": 0.0,
+     "unsafe_actions_per_episode": 0.0,
+     "track_frac": 0.3988,
+     "in_zone_frac": 0.5217,
+     "mean_steps": 60.0,
+     "mean_distance": 2.573,
+     "mean_final_distance": 2.919
+    }
+   }
+  }
+ ]
+}

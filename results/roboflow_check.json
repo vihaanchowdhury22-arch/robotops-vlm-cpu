@@ -1,0 +1,78 @@
+{
+ "date": "2026-12-29",
+ "cloud": {
+  "key_present": false,
+  "api_root": {
+   "http": 200,
+   "body_head": "{\"welcome\":\"Welcome to the Roboflow API.\",\"instructions\":\"Retrieve your API Key from your workspace settings and pass it as `api_key` in the request body or query parameters, or through an `Authorization: Bearer <api_key>` header.\",\"docs\":\"https://docs.roboflow.com\"}"
+  },
+  "detect_no_key": {
+   "http": 401,
+   "body_head": "{\"status\":401,\"message\":\"Unauthorized api_key\"}"
+  },
+  "universe": {
+   "http": 403,
+   "body_head": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"content-security-policy\" content=\"default-src &#39;none&#39;; script-src &#39"
+  },
+  "hosted_needs_api_key": true
+ },
+ "weights_probe": {
+  "url": "https://repo.roboflow.com/rfdetr/nano_coco/checkpoint_best_regular.pth",
+  "http": 200,
+  "content_length": "366287238"
+ },
+ "hosted": {
+  "ran": false,
+  "status": "not_requested"
+ },
+ "local_rfdetr": {
+  "ran": true,
+  "detector": "rfdetr-nano",
+  "weights": "rf-detr-nano.pth",
+  "frame": "dataset_guard_eval/images/guard_heldout_051.jpg",
+  "threshold": 0.4,
+  "boxes": [
+   {
+    "label": "person",
+    "score": 0.469,
+    "box": [
+     154.9,
+     119.2,
+     166.1,
+     149.0
+    ]
+   }
+  ],
+  "decision": {
+   "rule_class": "intruder_far",
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Person in the cyan zone is far; move FORWARD to track."
+   },
+   "raw": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Person in the cyan zone is far; move FORWARD to track."
+   },
+   "overridden": [],
+   "person_box": [
+    154.9,
+    119.2,
+    166.1,
+    149.0
+   ],
+   "chair_blocked": false
+  }
+ },
+ "frame": "dataset_guard_eval/images/guard_heldout_051.jpg",
+ "zone": [
+  0.2875,
+  0.3208,
+  0.675,
+  0.8208
+ ],
+ "zone_source": "dataset row"
+}

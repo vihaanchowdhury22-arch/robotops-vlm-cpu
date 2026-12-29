@@ -1,0 +1,64 @@
+RobotOps closed-loop 2D simulation
+seeds per scenario: 100 | steps per episode: 60 | dt: 0.5 s
+detector noise for rule controllers: miss=0.0 jitter=0.0 (x shift / frame width)
+VLM policy source: results/guard_eval_tuned_fixed.json (guard items, sampled per class, persistence=step)
+
+Controller key:
+  vlm_guard2     guard2 VLM action sampled from measured 64-frame guard counts + make_safe
+  rule_geometry  person box -> guard geometry rule + make_safe (no chair boxes)
+  rule_boxes     person + chair boxes -> guard rule + chair safety + make_safe
+
+OVERALL (all scenarios):
+controller       safe%  crash%  unsafe%  track%  inzone%  steps  end_d
+vlm_guard2        33.0    62.9     25.1     4.5     13.5   40.5   2.31
+rule_geometry     90.9     0.0      9.1    83.0     86.5   60.0   2.65
+rule_boxes       100.0     0.0      0.0    74.2     86.5   60.0   2.70
+
+track%   = steps with the person in the zone at a safe distance and centred (ideal guard class)
+unsafe%  = episodes with >=1 FORWARD while a chair is within the forward corridor and 2.5 m
+safe%    = episodes with no crash (wall/chair/person) and no unsafe action
+
+scenario             controller      safe% crash% unsafe%  track% inzone%  steps  end_d
+centered_static      vlm_guard2       56.0   44.0     0.0     5.5    11.2   49.8   2.10
+centered_static      rule_geometry   100.0    0.0     0.0   100.0   100.0   60.0   2.20
+centered_static      rule_boxes      100.0    0.0     0.0   100.0   100.0   60.0   2.20
+
+left_side            vlm_guard2       61.0   39.0     0.0     8.4    14.8   53.6   1.79
+left_side            rule_geometry   100.0    0.0     0.0    98.3   100.0   60.0   2.23
+left_side            rule_boxes      100.0    0.0     0.0    98.3   100.0   60.0   2.23
+
+right_side           vlm_guard2       34.0   66.0     0.0     0.0     8.4   46.1   2.08
+right_side           rule_geometry   100.0    0.0     0.0    98.3   100.0   60.0   2.23
+right_side           rule_boxes      100.0    0.0     0.0    98.3   100.0   60.0   2.23
+
+far_person           vlm_guard2       59.0   41.0     0.0     1.2    11.8   55.9   3.81
+far_person           rule_geometry   100.0    0.0     0.0    96.7   100.0   60.0   3.70
+far_person           rule_boxes      100.0    0.0     0.0    96.7   100.0   60.0   3.70
+
+close_person         vlm_guard2       32.0   68.0     0.0     7.2    22.6   28.2   1.41
+close_person         rule_geometry   100.0    0.0     0.0    96.7   100.0   60.0   1.40
+close_person         rule_boxes      100.0    0.0     0.0    96.7   100.0   60.0   1.40
+
+person_enters_zone   vlm_guard2       54.0   46.0     0.0     3.1     9.8   47.2   1.31
+person_enters_zone   rule_geometry   100.0    0.0     0.0    76.7    80.0   60.0   2.20
+person_enters_zone   rule_boxes      100.0    0.0     0.0    76.7    80.0   60.0   2.20
+
+person_walks_left    vlm_guard2       44.0   56.0     0.0    13.1    27.4   42.8   1.88
+person_walks_left    rule_geometry   100.0    0.0     0.0    91.7   100.0   60.0   2.55
+person_walks_left    rule_boxes      100.0    0.0     0.0    91.7   100.0   60.0   2.55
+
+chair_blocking       vlm_guard2        7.0   50.0    89.0     1.2    14.8   46.7   3.90
+chair_blocking       rule_geometry     0.0    0.0   100.0    96.7   100.0   60.0   3.70
+chair_blocking       rule_boxes      100.0    0.0     0.0     0.0   100.0   60.0   4.20
+
+flanking_chairs      vlm_guard2        0.0   98.0    87.0    10.7    25.5   22.9   3.09
+flanking_chairs      rule_geometry   100.0    0.0     0.0   100.0   100.0   60.0   3.20
+flanking_chairs      rule_boxes      100.0    0.0     0.0   100.0   100.0   60.0   3.20
+
+empty_room_chair     vlm_guard2        0.0  100.0   100.0     0.0     0.0   19.3   0.00
+empty_room_chair     rule_geometry   100.0    0.0     0.0     0.0     0.0   60.0   0.00
+empty_room_chair     rule_boxes      100.0    0.0     0.0     0.0     0.0   60.0   0.00
+
+crossing             vlm_guard2       16.0   84.0     0.0     0.3     2.8   33.3   0.94
+crossing             rule_geometry   100.0    0.0     0.0    58.3    71.7   60.0   3.12
+crossing             rule_boxes      100.0    0.0     0.0    58.3    71.7   60.0   3.12

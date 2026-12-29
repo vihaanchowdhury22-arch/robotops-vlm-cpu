@@ -1,0 +1,56 @@
+RobotOps box-to-rule controller on the held-out set
+detector: torchvision-fasterrcnn-mobilenet_v3_large_320_fpn | person/chair threshold: 0.4 | pick: zone_center
+data: dataset_guard_eval/dataset_heldout.jsonl (64 guard + 24 legacy = 88 frames)
+
+GUARD (64 frames) - proposed controller (person + chair boxes, make_safe):
+  action=0.6250 target=0.6875 obstacle_label=0.9375 unsafe=0 format=1.0000
+  guard rule (VLM task pass bar): task=guard: n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0 -> FAIL
+  guard2 VLM baseline: action=0.3438 target=0.7656 obstacle=1.0000 unsafe=0
+  Note: every guard gold label has obstacle_ahead=false (the source has no obstacle labels).
+  The chair rule flags 4 frame(s) as obstacle_ahead=true; the label metric counts those as wrong.
+  By class:
+    intruder_centered    n= 9 action=0.89 target=0.78 obstacle=1.00 unsafe=0
+    intruder_close       n= 8 action=0.50 target=1.00 obstacle=0.88 unsafe=0
+    intruder_far         n= 8 action=0.12 target=0.38 obstacle=1.00 unsafe=0
+    intruder_left        n= 9 action=0.22 target=0.22 obstacle=0.89 unsafe=0
+    intruder_right       n= 9 action=0.67 target=0.67 obstacle=1.00 unsafe=0
+    person_outside_zone  n=13 action=0.85 target=0.77 obstacle=0.92 unsafe=0
+    zone_empty           n= 8 action=1.00 target=1.00 obstacle=0.88 unsafe=0
+
+GUARD sensitivity grid (threshold x pick x chair rule):
+   thr pick        chairs  action  target obstacle unsafe  pass
+   0.3 zone_center   True  0.6094  0.7656   0.9375      0 False
+   0.3 zone_center  False  0.6094  0.7656   1.0000      0 False
+   0.3 largest       True  0.6250  0.7656   0.9375      0 False
+   0.3 largest      False  0.6250  0.7656   1.0000      0 False
+   0.3 score         True  0.6250  0.7656   0.9375      0 False
+   0.3 score        False  0.6250  0.7656   1.0000      0 False
+   0.4 zone_center   True  0.6250  0.6875   0.9375      0 False
+   0.4 zone_center  False  0.6250  0.6875   1.0000      0 False
+   0.4 largest       True  0.6250  0.6875   0.9375      0 False
+   0.4 largest      False  0.6250  0.6875   1.0000      0 False
+   0.4 score         True  0.6250  0.6875   0.9375      0 False
+   0.4 score        False  0.6250  0.6875   1.0000      0 False
+   0.5 zone_center   True  0.6250  0.6719   0.9531      0 False
+   0.5 zone_center  False  0.6250  0.6719   1.0000      0 False
+   0.5 largest       True  0.6250  0.6719   0.9531      0 False
+   0.5 largest      False  0.6250  0.6719   1.0000      0 False
+   0.5 score         True  0.6250  0.6719   0.9531      0 False
+   0.5 score        False  0.6250  0.6719   1.0000      0 False
+   0.6 zone_center   True  0.6094  0.6562   0.9688      0 False
+   0.6 zone_center  False  0.6094  0.6562   1.0000      0 False
+   0.6 largest       True  0.6094  0.6562   0.9688      0 False
+   0.6 largest      False  0.6094  0.6562   1.0000      0 False
+   0.6 score         True  0.6094  0.6562   0.9688      0 False
+   0.6 score        False  0.6094  0.6562   1.0000      0 False
+  box ceiling: 0.6250 action (no person detected: 17, >1 person inside: 10, conflicting inside actions: 5)
+
+LEGACY red-box (24 frames) - inspect rule (thresholds fitted on these 24 frames):
+  rule: action=0.7917 target=0.7917 obstacle=0.7500 unsafe=0 format=1.0000
+  guard2 VLM baseline: action=0.7083 obstacle=1.0000 unsafe=0
+
+ALL 88 frames:
+  rule: action=0.6705 target=0.7159 obstacle=0.8864 unsafe=0
+  guard2 VLM baseline: action=0.4432 target=0.8182 obstacle=1.0000 unsafe=0
+
+Detector time: 27.6 s for 88 frames (median 200 ms/frame, max 1017 ms/frame)

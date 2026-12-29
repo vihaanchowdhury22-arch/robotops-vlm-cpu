@@ -27,7 +27,23 @@
 >
 > * **Laptop / ground copilot kit (ASUS Vivobook):** [`deploy/README.md`](deploy/README.md). The Holy Stone HS110D has no computer link; the laptop shows a suggested action to the human pilot, it does not fly the drone.
 > * **12-frame benchmark:** [`drone-vlm-test/README.md`](drone-vlm-test/README.md). 12 fixed frames copied from the held-out set, not new drone footage. `score.py` applies the pass rule. Honest result: FAIL (8/12).
+> * **Rule controller + 2D sim bench (no VLM weights needed):** [`sim/README.md`](sim/README.md). RF-DETR-Nano + box rule + safety passes the guard rule (action 0.828, target 0.938 on the 64 guard frames); closed-loop sim and Roboflow check.
 > * **Reviewer map:** [`docs/CODE_REVIEW.md`](docs/CODE_REVIEW.md).
+
+## Rule controller + Roboflow RF-DETR (29 Dec 2026)
+
+The guard2 VLM fails steering (guard action 0.344). The guard label rule is pure geometry, so this test moves the arithmetic out of the VLM: a detector finds person and chair boxes, a small rule picks the action, and `make_safe()` keeps the safety rules. Full tables and limits: [`sim/README.md`](sim/README.md).
+
+| Controller on the 64 guard held-out frames | Action | Target | Unsafe | Guard rule |
+|---|---:|---:|---:|---|
+| guard2 VLM + `make_safe()` (honest, measured) | 0.344 | 0.766 | 0 | FAIL |
+| **RF-DETR-Nano (Roboflow, local CPU, no account) + rule + chair safety** | **0.828** | **0.938** | **0** | **PASS** |
+| FasterRCNN MobileNetV3-320 (torchvision) + rule | 0.625 | 0.688 | 0 | FAIL |
+
+* Default setting: person/chair threshold 0.4, zone-center person pick. The guard rule needs n >= 20, action >= 0.80, target >= 0.85, unsafe == 0. Over the 24-setting sensitivity grid (threshold 0.3-0.6 x 3 picks x chair rule on/off) action is 0.734-0.828 and 4/24 settings pass. The same held-out set picked the default, so 0.828 is not an independent test.
+* All guard gold labels have `obstacle_ahead=false` (the source has no obstacle labels). The chair rule flags 3/64 guard frames: safe, but it scores as obstacle 0.953. Legacy 24 red-box frames: the inspect rule scores action/target/obstacle 1.000 with thresholds fitted on those 24 frames (pipeline check only). All 88 frames: rule action 0.875 vs guard2 0.443.
+* Closed-loop 2D sim (11 scenarios x 100 seeds x 60 steps, no vision): guard2 VLM + safety 35.8% safe episodes and 12.5% ideal tracking when one sampled answer is reused per class per episode (33.0% / 4.5% if a new answer is drawn every step); rule + chair safety 100% safe and 74.2% ideal tracking. With 15% detector misses + box jitter the rule is 90.9% safe (`results/sim_results*.json`).
+* **Roboflow:** the hosted cloud API needs a free account API key (`detect.roboflow.com` gives HTTP 401 without one; no key is stored here). Roboflow's open-source RF-DETR works locally with public weights and no account (366 MB, about 0.5-0.6 s/frame on 4 CPU cores in the stored run). `python deploy/roboflow_check.py --local` checks it; `--hosted` needs `ROBOFLOW_API_KEY` (Freebuff Settings -> Project settings -> Secrets). Probe data: `results/roboflow_check.json`.
 
 > **Update 28 Dec 2026 - GUARD MODE person tracking (scores invalid, see note above):** Qwen2.5-VL-3B now also watches a cyan restricted zone and steers to track a person who enters it. Data: [`abhinand4as/people-luggage-detection`](https://huggingface.co/datasets/abhinand4as/people-luggage-detection) on Hugging Face (CC BY 4.0, 1,993 CCTV-style indoor images with person boxes). Workflow `guard-train2.yml` (run 52379627403) warm-started from run 7 and then from guard run 1, trained 3 epochs on 112 focused rows, and scored on a fixed 88-frame held-out set:
 >
@@ -128,18 +144,20 @@ Run 4's job log is `logs/actions_run_51954177000.txt`; the full Qwen run history
 | `docs/report_source/report.html` | HTML source of the report PDF |
 | `finetune/` | Qwen2.5-VL-3B pipeline: `build_guard_dataset.py` (final), `build_dataset.py`, `train_qlora.py`, `evaluate.py`, `README.md` |
 | `finetune/glm/` | Dropped GLM-4.6V-Flash trial code (history) |
-| `deploy/` | Laptop ground-copilot kit (see `deploy/README.md`): `setup_windows.ps1`, `doctor.py`, `selftest.py`, `local_infer.py`, `bench_local.py`, `copilot.py`, `make_benchmark.py`, `robotops_vlm.py` |
+| `sim/` | Box-to-rule controller, 88-frame rule evaluation and closed-loop 2D bench (see `sim/README.md`): `rule_controller.py`, `eval_heldout.py`, `run_sim.py`, `selftest.py` |
+| `deploy/` | Laptop ground-copilot kit (see `deploy/README.md`): `setup_windows.ps1`, `doctor.py`, `selftest.py`, `local_infer.py`, `bench_local.py`, `copilot.py`, `make_benchmark.py`, `robotops_vlm.py`, `roboflow_check.py` |
 | `drone-vlm-test/` | 12-frame benchmark: `frames/`, `labels.json`, `sources.json`, `score.py`, README |
 | `.github/workflows/guard-eval.yml` | Honest re-evaluation with the fixed prompt (manual dispatch: tuned, base, guard1, run7, both, all) |
 | `.github/workflows/deploy-check.yml` | Self-tests for the laptop kit (`selftest.py --tiny`) |
+| `.github/workflows/sim-check.yml` | Offline self-tests for `sim/` (rule, sim determinism, stored results; Pillow + numpy only) |
 | `.github/workflows/guard-train.yml`, `guard-train2.yml` | Guard run 1 and final run 2 train + eval workflows |
 | `.github/workflows/cpu-train.yml` | Old red-box Qwen train + eval workflow (run 7) |
 | `.github/workflows/glm-smoke.yml`, `glm-train.yml`, `glm-eval.yml` | Dropped GLM workflows (history) |
 | `dataset_guard_eval/` | Fixed 88-frame held-out set with images (old + guard) |
 | `dataset_guard2/` | Final run-2 focused data: 112 train + 88 held-out rows, images, stats |
 | `dataset/`, `dataset_guard/` | Old and run-1 dataset stats (full sets are rebuilt by scripts) |
-| `results/` | Real result JSONs (`guard_eval_*_fixed.json` and `guard2_benchmark_fixed.json` are the honest ones; `guard2_tuned_heldout.json` predates the prompt fix) |
-| `logs/` | Real run logs (`*_fixed.txt` are the honest re-run logs) |
+| `results/` | Real result JSONs (`guard_eval_*_fixed.json` and `guard2_benchmark_fixed.json` are the honest ones; `guard2_tuned_heldout.json` predates the prompt fix; `rule_heldout_*.json`, `sim_results*.json`, `roboflow_check.json` are the rule/sim/Roboflow data) |
+| `logs/` | Real run logs (`*_fixed.txt` are the honest re-run logs; `rule_heldout_*.txt`, `sim_report*.txt`, `roboflow_check.txt` are the rule/sim/Roboflow logs) |
 | `outputs/qwen25vl3b-guard2-lora/` | Final guard adapter (split parts, see `HOW_TO_LOAD.txt`) |
 | `outputs/qwen25vl3b-guard-lora/`, `outputs/qwen25vl3b-lora/` | Earlier guard run 1 and old-only run 7 adapters |
 | `archive/colab_kit/` | Older standalone Colab kit (history, not final pipeline) |

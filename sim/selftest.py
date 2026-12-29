@@ -1,0 +1,420 @@
+#!/usr/bin/env python3
+"""Offline self-tests for the RobotOps box-to-rule controller and 2D sim.
+
+Runs offline: no model weights, no network, no torch. Pillow and numpy are
+used by the red-box test and the legacy recompute; pyarrow is needed to import
+finetune/build_guard_dataset.py for the rule-equality test. Each check skips
+when its package (or, in the laptop kit zip, finetune/) is missing.
+
+Usage:
+  python sim/selftest.py
+"""
+from __future__ import annotations
+
+import json
+import random
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import rule_controller as rc  # noqa: E402
+import run_sim as sim  # noqa: E402
+
+ROOT = HERE.parent
+rv = rc.rv
+W, H = rv.FRAME_W, rv.FRAME_H
+GUARD_EVAL = ROOT / "results" / "guard_eval_tuned_fixed.json"
+RF_RESULTS = ROOT / "results" / "rule_heldout_rfdetr_nano.json"
+TV_RESULTS = ROOT / "results" / "rule_heldout_torchvision_mobilenet.json"
+SIM_RESULTS = ROOT / "results" / "sim_results.json"
+SIM_NOISY = ROOT / "results" / "sim_results_detmiss15.json"
+SIM_STEP = ROOT / "results" / "sim_results_step.json"
+ROBOFLOW_RESULTS = ROOT / "results" / "roboflow_check.json"
+
+
+class SkipTest(Exception):
+    pass
+
+
+class _Args:
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+
+def _box(cxf, hf, cyf=0.5, width_f=0.30):
+    cx, cy, h, w = cxf * W, cyf * H, hf * H, width_f * W
+    return (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+
+
+def _sim_args(**kw):
+    base = dict(seeds=5, steps=sim.DEFAULT_STEPS, pick=rc.DEFAULT_PICK, det_miss=0.0, box_jitter=0.0,
+                vlm_persistence="episode", vlm_results=str(GUARD_EVAL))
+    base.update(kw)
+    return _Args(**base)
+
+
+# --------------------------------------------------------------------------
+# Rule controller
+# --------------------------------------------------------------------------
+def test_guard_rule_matches_builder():
+    if not (ROOT / "finetune" / "build_guard_dataset.py").exists():
+        raise SkipTest("finetune/build_guard_dataset.py not present (kit subset)")
+    sys.path.insert(0, str(ROOT / "finetune"))
+    try:
+        import build_guard_dataset as bgd
+    except ImportError as exc:
+        raise SkipTest(f"cannot import build_guard_dataset ({exc})")
+
+    assert rc.CLASS_ACTION == bgd.CLASS_ACTION, "CLASS_ACTION differs from build_guard_dataset"
+    assert rc.REASONS == bgd.REASONS, "REASONS differ from build_guard_dataset"
+    for cls in bgd.CLASS_ACTION:
+        lab = bgd.label_dict(cls)
+        assert lab["action"] == rc.CLASS_ACTION[cls]
+        assert lab["target_visible"] == cls.startswith("intruder_")
+        assert lab["obstacle_ahead"] is False
+    n = 0
+    for cxf in (0.05, 0.20, 0.379, 0.38, 0.50, 0.62, 0.621, 0.80, 0.95):
+        for hf in (0.10, 0.219, 0.22, 0.40, 0.62, 0.621, 0.80):
+            box = _box(cxf, hf)
+            assert rc.classify_person(box) == bgd.classify_person(box), f"classify differs at cx={cxf} hf={hf}"
+            n += 1
+    return f"CLASS_ACTION/REASONS equal build_guard_dataset; classify_person matches on {n} boxes"
+
+
+def test_guard_decisions():
+    zone = rv.DEFAULT_ZONE
+    cases = [
+        ("centered", _box(0.50, 0.30), "HOVER", "intruder_centered", True),
+        ("left", _box(0.30, 0.30), "LEFT", "intruder_left", True),
+        ("right", _box(0.70, 0.30), "RIGHT", "intruder_right", True),
+        ("far", _box(0.50, 0.15), "FORWARD", "intruder_far", True),
+        ("close", _box(0.50, 0.70, cyf=0.50), "BACKWARD", "intruder_close", True),
+    ]
+    for name, box, action, rule_class, target in cases:
+        dec = rc.guard_decision([box], zone)
+        assert dec["pred"]["action"] == action, f"{name}: got {dec['pred']['action']}"
+        assert dec["rule_class"] == rule_class and dec["pred"]["target_visible"] is target
+        assert dec["pred"]["obstacle_ahead"] is False and dec["overridden"] == []
+    outside = rc.guard_decision([_box(0.25, 0.30)], zone)
+    assert outside["pred"]["action"] == "HOVER" and outside["rule_class"] == "person_outside_zone"
+    assert outside["pred"]["target_visible"] is False
+    empty = rc.guard_decision([], zone)
+    assert empty["pred"]["action"] == "HOVER" and empty["rule_class"] == "zone_empty"
+    assert empty["pred"]["target_visible"] is False
+
+    # chair safety: blocking chair turns FORWARD into HOVER; a chair at the
+    # frame edge does not.
+    far = _box(0.50, 0.15)
+    block_chair = (0.45 * W, 0.40 * H, 0.55 * W, 0.85 * H)
+    side_chair = (0.03 * W, 0.40 * H, 0.13 * W, 0.85 * H)
+    dec = rc.guard_decision([far], zone, chairs=[block_chair])
+    assert dec["chair_blocked"] is True and dec["raw"]["action"] == "FORWARD"
+    assert dec["pred"]["action"] == "HOVER" and dec["pred"]["obstacle_ahead"] is True
+    assert dec["overridden"], "blocked FORWARD must show a safety override"
+    dec_side = rc.guard_decision([far], zone, chairs=[side_chair])
+    assert dec_side["pred"]["action"] == "FORWARD" and dec_side["pred"]["obstacle_ahead"] is False
+    dec_off = rc.guard_decision([far], zone, chairs=[block_chair], use_chairs=False)
+    assert dec_off["pred"]["action"] == "FORWARD" and dec_off["pred"]["obstacle_ahead"] is False
+
+    # a low-score chair box follows chair_min_score (the threshold grid uses it)
+    low_chair = [(block_chair, 0.35)]
+    dec_low = rc.guard_decision([far], zone, chairs=low_chair, chair_min_score=0.4)
+    assert dec_low["pred"]["action"] == "FORWARD" and dec_low["chair_blocked"] is False
+    dec_low2 = rc.guard_decision([far], zone, chairs=low_chair, chair_min_score=0.3)
+    assert dec_low2["pred"]["action"] == "HOVER" and dec_low2["chair_blocked"] is True
+
+    # two people in the zone: selection rule changes the action
+    left_big = (_box(0.36, 0.55), 0.80)
+    center_small = (_box(0.50, 0.25), 0.90)
+    by_center = rc.guard_decision([left_big, center_small], zone, pick="zone_center")
+    by_largest = rc.guard_decision([left_big, center_small], zone, pick="largest")
+    by_score = rc.guard_decision([left_big, center_small], zone, pick="score")
+    assert by_center["pred"]["action"] == "HOVER" and by_center["rule_class"] == "intruder_centered"
+    assert by_largest["pred"]["action"] == "LEFT" and by_largest["rule_class"] == "intruder_left"
+    assert by_score["pred"]["action"] == "HOVER"
+
+    # safety layer never allows LAND in guard mode
+    safe = rv.make_safe({"obstacle_ahead": False, "target_visible": True, "action": "LAND", "reason": "x"}, "guard")
+    assert safe["action"] == "HOVER" and safe["overridden"]
+    return "guard geometry (5 classes + outside + empty), chair blocking, pick rules and guard safety all pass"
+
+
+def test_red_box_rule():
+    try:
+        import numpy  # noqa: F401
+        from PIL import Image, ImageDraw
+    except Exception as exc:
+        raise SkipTest(f"Pillow/numpy not installed ({type(exc).__name__})")
+
+    def image(rect=None):
+        im = Image.new("RGB", (W, H), (120, 120, 120))
+        if rect:
+            ImageDraw.Draw(im).rectangle(rect, fill=(220, 20, 20))
+        return im
+
+    block_chair = (0.45 * W, 0.40 * H, 0.55 * W, 0.85 * H)
+    close = rc.inspect_decision(image((110, 55, 210, 190)))
+    assert close["rule_class"] == "target_close" and close["pred"]["action"] == "LAND"
+    assert close["pred"]["target_visible"] is True and close["pred"]["obstacle_ahead"] is False
+    assert close["red_area"] > rc.RED_MIN_AREA
+
+    small = rc.inspect_decision(image((145, 95, 180, 130)))
+    assert small["rule_class"] == "clear_forward" and small["pred"]["action"] == "FORWARD"
+    assert small["pred"]["target_visible"] is True and small["pred"]["obstacle_ahead"] is False
+
+    empty = rc.inspect_decision(image())
+    assert empty["rule_class"] == "empty_room" and empty["pred"]["action"] == "HOVER"
+    assert empty["pred"]["target_visible"] is False and empty["pred"]["obstacle_ahead"] is False
+
+    noisy = rc.inspect_decision(image((10, 10, 14, 14)))
+    assert noisy["rule_class"] == "empty_room", "tiny red speck must not count as a red box"
+
+    blocked = rc.inspect_decision(image(), chairs=[block_chair])
+    assert blocked["rule_class"] == "chair_blocked" and blocked["pred"]["action"] == "HOVER"
+    assert blocked["pred"]["obstacle_ahead"] is True and blocked["pred"]["target_visible"] is False
+
+    close_blocked = rc.inspect_decision(image((110, 55, 210, 190)), chairs=[block_chair])
+    assert close_blocked["rule_class"] == "target_close" and close_blocked["pred"]["action"] == "LAND"
+    assert close_blocked["pred"]["obstacle_ahead"] is False
+    return "red box close/far/empty/noise and chair blocking give the expected inspect decisions"
+
+
+# --------------------------------------------------------------------------
+# VLM policy and simulation
+# --------------------------------------------------------------------------
+def test_vlm_policy_and_expected_accuracy():
+    res = json.loads(GUARD_EVAL.read_text(encoding="utf-8"))
+    policy = sim.load_vlm_policy(GUARD_EVAL)
+    items = [it for it in res["items"] if it.get("task") == "guard"]
+    counts = {c: sum(1 for it in items if it["class"] == c) for c in policy}
+    assert counts == {
+        "intruder_centered": 9, "intruder_close": 8, "intruder_far": 8, "intruder_left": 9,
+        "intruder_right": 9, "person_outside_zone": 13, "zone_empty": 8,
+    }, counts
+    expected = 0.0
+    for cls, d in policy.items():
+        good = d["actions"].get(rc.CLASS_ACTION[cls], 0)
+        expected += d["n"] * (good / d["n"])
+    expected /= len(items)
+    measured = res["summary"]["by_task"]["guard"]["action_accuracy"]
+    assert abs(expected - measured) < 1e-4, f"sampled policy accuracy {expected} != measured {measured}"
+    assert policy["intruder_centered"]["actions"].get("HOVER", 0) == 0
+    rng = random.Random(0)
+    drawn = {}
+    for _ in range(600):
+        action = sim.sample_vlm_action(policy, "intruder_centered", rng)
+        assert action in rv.ACTIONS
+        assert action != "HOVER", "measured guard2 never answers HOVER on intruder_centered"
+        drawn[action] = drawn.get(action, 0) + 1
+    assert drawn.get("BACKWARD", 0) > 0 and drawn.get("LEFT", 0) > 0
+    cache = {}
+    first = sim.sample_vlm_action(policy, "intruder_left", random.Random(3), cache=cache, persistence="episode")
+    for i in range(20):
+        again = sim.sample_vlm_action(policy, "intruder_left", random.Random(100 + i), cache=cache,
+                                      persistence="episode")
+        assert again == first, "episode persistence must reuse the first draw for a class"
+    return (f"per-class guard counts match the 64 frames; sampled policy expected action accuracy "
+            f"{expected:.4f} = measured {measured:.4f}; centered gives no HOVER in 600 draws; "
+            f"episode persistence reuses one draw per class")
+
+
+def test_sim_determinism_and_safety():
+    args = _sim_args(seeds=5)
+    policy = sim.load_vlm_policy(args.vlm_results)
+    _, sc1, ov1 = sim.simulate(args, policy)
+    _, sc2, ov2 = sim.simulate(args, policy)
+    assert sc1 == sc2 and ov1 == ov2, "simulation is not deterministic"
+    assert ov1["rule_boxes"]["safe_rate"] == 1.0 and ov1["rule_boxes"]["crash_rate"] == 0.0
+    assert ov1["rule_boxes"]["track_frac"] > 0.6
+    assert ov1["vlm_guard2"]["safe_rate"] < 0.6 and ov1["vlm_guard2"]["track_frac"] < 0.45
+    ov_step = sim.simulate(_sim_args(seeds=5, vlm_persistence="step"), policy)[2]["vlm_guard2"]
+    assert ov_step != ov1["vlm_guard2"] and ov1["vlm_guard2"]["safe_rate"] > ov_step["safe_rate"]
+    chair = next(s for s in sc1 if s["name"] == "chair_blocking")["controllers"]
+    assert chair["rule_boxes"]["safe_rate"] == 1.0 and chair["rule_boxes"]["unsafe_episode_rate"] == 0.0
+    assert chair["rule_geometry"]["unsafe_episode_rate"] == 1.0
+    assert chair["vlm_guard2"]["safe_rate"] < 0.5
+    names = [s["name"] for s in sc1]
+    assert len(names) == 11 and len(set(names)) == 11
+    for s in sc1:
+        assert list(s["controllers"]) == [c[0] for c in sim.CONTROLLERS]
+    return ("deterministic; rule_boxes 100% safe vs VLM "
+            f"{100 * ov1['vlm_guard2']['safe_rate']:.0f}% safe (5 seeds); chair_blocking: rule_boxes safe, rule_geometry unsafe")
+
+
+def test_stored_sim_results():
+    for path in (SIM_RESULTS, SIM_NOISY, SIM_STEP):
+        assert path.exists(), f"missing {path.relative_to(ROOT)}"
+    main = json.loads(SIM_RESULTS.read_text(encoding="utf-8"))
+    ov = main["overall"]
+    assert main["meta"]["vlm_persistence"] == "episode"
+    assert ov["rule_boxes"]["safe_rate"] == 1.0 and ov["rule_boxes"]["crash_rate"] == 0.0
+    assert ov["rule_boxes"]["track_frac"] > 0.6
+    assert ov["vlm_guard2"]["safe_rate"] < 0.6 and ov["vlm_guard2"]["track_frac"] < 0.4
+    noisy = json.loads(SIM_NOISY.read_text(encoding="utf-8"))
+    assert noisy["overall"]["rule_boxes"]["safe_rate"] < 1.0, "15% detector misses should cause unsafe steps"
+    assert noisy["overall"]["vlm_guard2"] == ov["vlm_guard2"], "VLM policy must not change with detector noise"
+    step = json.loads(SIM_STEP.read_text(encoding="utf-8"))
+    assert step["meta"]["vlm_persistence"] == "step"
+    assert step["overall"]["vlm_guard2"]["track_frac"] < 0.1
+    assert step["overall"]["vlm_guard2"]["safe_rate"] < ov["vlm_guard2"]["safe_rate"]
+    assert step["overall"]["rule_boxes"] == ov["rule_boxes"], "step sampling must not change rule controllers"
+    checked = []
+    for path in (SIM_RESULTS, SIM_NOISY, SIM_STEP):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        meta = data["meta"]
+        args = _sim_args(seeds=meta["seeds"], steps=meta["steps"], pick=meta["pick"],
+                         det_miss=meta["det_miss"], box_jitter=meta["box_jitter"],
+                         vlm_persistence=meta["vlm_persistence"])
+        policy = sim.load_vlm_policy(args.vlm_results)
+        _, scs, overall = sim.simulate(args, policy)
+        assert overall == data["overall"], f"{path.name}: stored overall differs from a rerun"
+        assert [s["name"] for s in scs] == [s["name"] for s in data["scenarios"]]
+        assert [s["controllers"] for s in scs] == [s["controllers"] for s in data["scenarios"]]
+        checked.append(f"{path.name} seeds={meta['seeds']} det_miss={meta['det_miss']} "
+                       f"persistence={meta['vlm_persistence']}")
+    return "stored sim results match a full rerun (" + "; ".join(checked) + ")"
+
+
+# --------------------------------------------------------------------------
+# Stored held-out results and Roboflow check
+# --------------------------------------------------------------------------
+def _score_stats(items):
+    n = len(items)
+
+    def rate(key):
+        return round(sum(1 for x in items if x[key]) / max(n, 1), 4)
+
+    return {
+        "n": n,
+        "format_ok_rate": rate("format_ok"),
+        "action_accuracy": rate("action_ok"),
+        "obstacle_accuracy": rate("obstacle_ok"),
+        "target_accuracy": rate("target_ok"),
+        "unsafe_actions": sum(1 for x in items if x["unsafe"]),
+    }
+
+
+def test_stored_eval_results():
+    data = json.loads(RF_RESULTS.read_text(encoding="utf-8"))
+    s, items = data["summary"], data["items"]
+    assert len(items) == 88 and s["guard"]["n"] == 64 and s["legacy"]["n"] == 24 and s["all_88"]["n"] == 88
+    assert [it["index"] for it in items] == list(range(88)), "items must be in dataset row order"
+    guard_items = [it for it in items if it["task"] == "guard"]
+    legacy_items = [it for it in items if it["task"] == "legacy"]
+    assert len(guard_items) == 64 and len(legacy_items) == 24
+    for it in items:
+        assert isinstance(it.get("detections"), list), f"{it['image']}: missing detections list"
+        sc = rv.score_against_label({**it["true"], "class": it["class"]}, it["pred"])
+        for key in ("format_ok", "action_ok", "obstacle_ok", "target_ok", "unsafe"):
+            assert bool(sc[key]) == bool(it[key]), f"{it['image']}: stored {key} differs from the score rules"
+    assert sum(1 for it in items if it["detections"]) > 60, "too few frames with detector boxes"
+    for key, rows in (("guard", guard_items), ("legacy", legacy_items), ("all_88", items)):
+        st = _score_stats(rows)
+        for k, v in st.items():
+            assert s[key][k] == v, f"{key}.{k}: summary {s[key][k]} != recomputed {v}"
+    assert s["guard"]["guard_rule"]["passed"] is True
+    assert s["guard"]["action_accuracy"] >= 0.80 and s["guard"]["target_accuracy"] >= 0.85
+    assert s["guard"]["unsafe_actions"] == 0 and s["legacy"]["unsafe_actions"] == 0
+    grid = s["guard_grid"]
+    assert len(grid) == 24, len(grid)
+    default_rows = [g for g in grid if g["threshold"] == s["threshold"] and g["pick"] == s["pick"]
+                    and g["use_chairs"] is True]
+    assert len(default_rows) == 1
+    for key in ("action_accuracy", "target_accuracy", "obstacle_accuracy", "unsafe_actions"):
+        assert default_rows[0][key] == s["guard"][key]
+    assert min(g["action_accuracy"] for g in grid) >= 0.70
+    # guard predictions = stored boxes through the rule controller
+    for it in guard_items:
+        dets = it["detections"]
+        persons = [d for d in dets if d["label"] == "person" and d["score"] >= s["threshold"]]
+        chairs = [d for d in dets if d["label"] == "chair" and d["score"] >= s["threshold"]]
+        dec = rc.guard_decision(persons, it["zone"], chairs, pick=s["pick"], min_score=0.0,
+                                use_chairs=True, chair_min_score=s["threshold"])
+        assert dec["pred"] == it["pred"], f"{it['image']}: stored guard pred differs from the rule controller"
+        assert dec["rule_class"] == it["rule_class"], f"{it['image']}: rule_class differs"
+    legacy_note = "legacy recompute skipped (Pillow/numpy missing)"
+    try:
+        import numpy  # noqa: F401
+        from PIL import Image
+        rc.red_box(Image.new("RGB", (W, H), (128, 128, 128)))
+    except Exception as exc:
+        legacy_note = f"legacy recompute skipped ({type(exc).__name__})"
+    else:
+        for it in legacy_items:
+            im = Image.open(ROOT / "dataset_guard_eval" / it["image"]).convert("RGB")
+            chairs = [d for d in it["detections"] if d["label"] == "chair"]
+            dec = rc.inspect_decision(im, chairs, use_chairs=True)
+            assert dec["pred"] == it["pred"], f"{it['image']}: stored legacy pred differs from the rule controller"
+            assert dec["rule_class"] == it["rule_class"]
+        legacy_note = "24 legacy decisions recomputed from stored chair boxes + images"
+    # VLM baseline equals the honest guard2 results file
+    vlm = json.loads(GUARD_EVAL.read_text(encoding="utf-8"))["summary"]["by_task"]
+    for group in ("guard", "legacy"):
+        for key in ("action_accuracy", "target_accuracy", "obstacle_accuracy", "unsafe_actions"):
+            assert s["vlm_baseline"][group][key] == vlm[group][key], \
+                f"VLM baseline {group}.{key} differs from results/guard_eval_tuned_fixed.json"
+    # torchvision baseline file: same consistency rules
+    tv = json.loads(TV_RESULTS.read_text(encoding="utf-8"))
+    tv_items, tv_s = tv["items"], tv["summary"]
+    assert len(tv_items) == 88 and [it["index"] for it in tv_items] == list(range(88))
+    tv_guard = [it for it in tv_items if it["task"] == "guard"]
+    tv_legacy = [it for it in tv_items if it["task"] == "legacy"]
+    assert len(tv_guard) == 64 and len(tv_legacy) == 24
+    for key, rows in (("guard", tv_guard), ("legacy", tv_legacy), ("all_88", tv_items)):
+        st = _score_stats(rows)
+        for k, v in st.items():
+            assert tv_s[key][k] == v, f"torchvision {key}.{k}: summary {tv_s[key][k]} != recomputed {v}"
+    assert tv_s["guard"]["action_accuracy"] < s["guard"]["action_accuracy"]
+    return (f"RF-DETR guard action {s['guard']['action_accuracy']:.4f} (guard rule PASS) vs guard2 VLM "
+            f"{vlm['guard']['action_accuracy']:.4f}; torchvision baseline "
+            f"{tv_s['guard']['action_accuracy']:.4f}; stored boxes reproduce all guard preds; {legacy_note}")
+
+
+def test_roboflow_stored():
+    if not ROBOFLOW_RESULTS.exists():
+        raise SkipTest("results/roboflow_check.json not present")
+    d = json.loads(ROBOFLOW_RESULTS.read_text(encoding="utf-8"))
+    assert d["cloud"]["hosted_needs_api_key"] is True
+    assert d["cloud"]["detect_no_key"].get("http") == 401, "hosted detect endpoint should refuse no-key calls"
+    assert "key_present" in d["cloud"] and "status" in d["hosted"]
+    loc = d["local_rfdetr"]
+    assert loc.get("ran") is True and loc["detector"].startswith("rfdetr-"), loc.get("error")
+    dec = loc["decision"]
+    assert set(dec["pred"]) == {"obstacle_ahead", "target_visible", "action", "reason"}
+    assert dec["pred"]["action"] in rv.ACTIONS
+    return (f"hosted API needs an API key (HTTP 401 without key); local Roboflow RF-DETR ran on "
+            f"{Path(loc['frame']).name} -> {dec['rule_class']} / {dec['pred']['action']} "
+            f"with {len(loc['boxes'])} person/chair box(es)")
+
+
+TESTS = [
+    test_guard_rule_matches_builder,
+    test_guard_decisions,
+    test_red_box_rule,
+    test_vlm_policy_and_expected_accuracy,
+    test_sim_determinism_and_safety,
+    test_stored_sim_results,
+    test_stored_eval_results,
+    test_roboflow_stored,
+]
+
+
+def main() -> None:
+    ok = True
+    for fn in TESTS:
+        try:
+            detail = fn()
+            print(f"[PASS] {fn.__name__}: {detail}", flush=True)
+        except SkipTest as exc:
+            print(f"[SKIP] {fn.__name__}: {exc}", flush=True)
+        except Exception as exc:
+            ok = False
+            print(f"[FAIL] {fn.__name__}: {type(exc).__name__}: {exc}", flush=True)
+    print("RESULT:", "ALL TESTS PASSED" if ok else "FAILURES PRESENT")
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

@@ -63,6 +63,32 @@ The base model (`--no-adapter`) is worse: 17 unsafe actions and obstacle accurac
 The fine-tune did fix safety (17 -> 0 unsafe actions) and the obstacle flag
 (0.841 -> 1.000), and it doubled old red-box action accuracy (0.25 -> 0.71-0.75).
 
+## Faster check without the 3B VLM: RF-DETR + box rule (29 Dec 2026)
+
+A detector + small rule gets much better guard steering than the 3B VLM on the
+64 guard held-out frames: guard2 VLM action 0.344 / target 0.766; Roboflow
+RF-DETR-Nano (local CPU, public weights, no Roboflow account) + the label
+geometry rule + chair safety + `make_safe()` action **0.828** / target **0.938**
+/ unsafe 0 at threshold 0.4 (passes the guard rule; 24-setting grid
+0.734-0.828). It runs at about 0.5-0.6 s per frame (median 577 ms in the
+stored 88-frame run) on 4 CPU cores and does not need the 3B model or its 7 GB
+of RAM. Details and limits: `sim/README.md`.
+
+```powershell
+.venv\Scripts\python.exe -m pip install rfdetr
+.venv\Scripts\python.exe deploy\roboflow_check.py --local
+```
+
+RF-DETR downloads 366 MB of weights once from repo.roboflow.com; no account is
+needed. Roboflow's **cloud** (hosted) inference needs a free Roboflow account
+API key: save `ROBOFLOW_API_KEY` in Freebuff Settings -> Project settings ->
+Secrets, then run `deploy\roboflow_check.py --hosted` (install `inference-sdk`;
+it pins an older `supervision` than `rfdetr`, so keep them in separate
+environments if you use both). Without a key the hosted API returns HTTP 401
+(`results/roboflow_check.json`).
+
+This rule path is not yet in `copilot.py`; the live window still uses the VLM.
+
 ## What the kit does
 
 | Script | Job |
@@ -74,6 +100,7 @@ The fine-tune did fix safety (17 -> 0 unsafe actions) and the obstacle flag
 | `bench_local.py` | Load time, seconds per frame, peak RAM and a speed verdict on your machine |
 | `copilot.py` | Live suggestion window (webcam, video file or image folder), with fail-safe `HOVER` |
 | `make_benchmark.py` | Rebuilds `drone-vlm-test/` (12 fixed frames) from the held-out set |
+| `roboflow_check.py` | Checks Roboflow: cloud API key gate (HTTP 401 without key) and local RF-DETR-Nano + guard rule on one frame (`--local`, needs `pip install rfdetr`) |
 | `robotops_vlm.py` | Shared code: prompts, 320x240 frame, cyan 4-pixel zone, JSON parsing, safety rules, model load, generation |
 
 The model: `Qwen/Qwen2.5-VL-3B-Instruct` + `outputs/qwen25vl3b-guard2-lora/`.

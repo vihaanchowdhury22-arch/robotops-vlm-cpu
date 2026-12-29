@@ -31,6 +31,17 @@ by the user prompt.
 > 0 unsafe actions and obstacle 1.000, and old red-box action rises from 0.250 (base)
 > to 0.708-0.750. Guard2 is the best of the four on target accuracy and on the old
 > task, but a new run with more data is needed before it is a working controller.
+>
+> **Follow-up (29 Dec 2026) - box rule + detector on the same 64 guard frames:**
+> Roboflow RF-DETR-Nano (public local weights, no account, CPU) + the label
+> geometry rule + `make_safe()` + a chair safety rule scores guard action
+> **0.828**, target **0.938**, unsafe **0** (default threshold 0.4, zone-center
+> pick; 24-setting sensitivity grid 0.734-0.828, 4/24 settings pass) -> passes
+> the guard rule. The 24 legacy red-box frames score 1.000 with thresholds fitted
+> on those frames (pipeline check). Closed-loop 2D sim: rule 100% safe / 74.2%
+> ideal tracking vs guard2 35.8% / 12.5% (one sampled answer per guard class
+> per episode; 33.0% / 4.5% with a new draw every step). See `sim/README.md`.
+> The VLM results above are unchanged.
 
 ## Training data
 

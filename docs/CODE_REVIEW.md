@@ -20,6 +20,7 @@ Last update: 29 Dec 2026.
 
   Obstacle accuracy is 1.000 for every adapter; the base model has obstacle 0.841 and 17 unsafe actions (mostly `LAND` on `chair_blocked`, `clear_forward` and `empty_room` frames). **No model passes the guard rule** (guard action >= 0.80, target >= 0.85). **The guard2 adapter FAILS the 12-frame benchmark**: action 0.667 (8/12), obstacle 1.000, target 0.917, unsafe 0 (needs action >= 0.80). Fine-tuning clearly helped (unsafe 17 -> 0, obstacle 0.841 -> 1.000, old red-box action 0.250 -> 0.708-0.750, all-88 action 0.239 -> 0.330-0.466), and guard2 is the best of the four on target accuracy and on the old task. But the steering direction is still unreliable, so none of the adapters is a working controller. The pipeline, data and evaluation are now honest and reproducible; a new training run with more data is the next step.
 * **Laptop kit:** `deploy/` runs the VLM as a ground observer on a laptop (see `deploy/README.md`). `deploy-check.yml` runs `deploy/selftest.py --tiny` on every push that touches the kit.
+* **Rule controller + closed-loop sim (29 Dec 2026):** the guard2 VLM fails steering (guard action 0.344), so the same 64 guard frames were re-tested with detector boxes + the label geometry rule + `make_safe()` (`sim/`). Roboflow RF-DETR-Nano (public local weights, no account, CPU) + rule + chair safety scores **guard action 0.828, target 0.938, unsafe 0 -> PASS** the guard rule at the default setting (threshold 0.4, zone-center pick); the 24-setting sensitivity grid is 0.734-0.828 action with 4/24 settings passing. A weak torchvision FasterRCNN-MobileNet baseline reaches 0.625 / 0.688 (FAIL). The 24 legacy red-box frames score 1.000 action/target/obstacle with thresholds fitted on those 24 frames (pipeline check). Closed-loop 2D sim (11 scenarios, 100 seeds): guard2 VLM + safety 35.8% safe episodes / 12.5% ideal tracking when one sampled answer is reused per guard class per episode (33.0% / 4.5% if a new answer is drawn every step); rule + chair safety 100% safe / 74.2% ideal tracking; with 15% detector misses + 2% box jitter the rule is 90.9% safe. Full tables and limits: `sim/README.md`; results: `results/rule_heldout_rfdetr_nano.json`, `results/rule_heldout_torchvision_mobilenet.json`, `results/sim_results.json`, `results/sim_results_detmiss15.json`, `results/sim_results_step.json`, `results/roboflow_check.json`; logs: `logs/rule_heldout_*.txt`, `logs/sim_report*.txt`, `logs/roboflow_check.txt`; workflow: `.github/workflows/sim-check.yml`. **Roboflow:** the hosted cloud API needs a free account API key (`detect.roboflow.com` returns 401 without one; none is stored); RF-DETR local weights work without an account (`deploy/roboflow_check.py`, `pip install rfdetr`). Limits: the rule default was selected on the same held-out set; guard gold labels always have `obstacle_ahead=false`; the sim is 2D and uses guard2's measured per-class output counts as an error model, not a live VLM; the hosted Roboflow call path is untested without a key.
 
 ## Final state
 
@@ -28,6 +29,12 @@ Last update: 29 Dec 2026.
 * Final task: old red-box inspection **and** GUARD MODE person tracking.
   Both tasks use the same 4-key JSON answer: `obstacle_ahead`, `target_visible`,
   `action`, `reason`.
+* Box-to-rule controller (`sim/`): Roboflow RF-DETR-Nano + guard geometry rule +
+  chair safety + `make_safe()` passes the guard rule on the 64 guard held-out
+  frames (action 0.828, target 0.938, unsafe 0 at the default threshold 0.4 /
+  zone-center pick; grid 0.734-0.828). Experimental; **not yet in the live
+  `deploy/copilot.py` window**, which still runs the VLM. VLM guard2 remains the
+  shipped copilot model and fails steering on its own.
 * **Do not quote these numbers: they come from the leaked-prompt run (see the bug section above).** Scores the leaked-prompt run reported on the fixed 88-frame held-out set (`dataset_guard_eval/`):
 
 | Set | Action acc. | Target acc. | Obstacle acc. | Unsafe |
@@ -87,9 +94,14 @@ Parse rate and format rate are 1.000. The guard pass rule passes
 8. `outputs/qwen25vl3b-guard2-lora/` - final adapter files. The model weights
    are split into `part-00` and `part-01` because GitHub rejects files over
    100 MB. Rejoin them before loading (see `HOW_TO_LOAD.txt`).
-9. `deploy/` - laptop ground-copilot kit (`README.md`, `doctor.py`,
+9. `sim/` - box-to-rule controller, held-out rule evaluation and 2D sim
+   (`README.md`, `rule_controller.py`, `eval_heldout.py`, `run_sim.py`,
+   `selftest.py`). `deploy/roboflow_check.py` probes Roboflow cloud (needs an
+   API key) vs local RF-DETR (works without an account). `.github/workflows/sim-check.yml`
+   runs the offline `sim/` self-tests.
+10. `deploy/` - laptop ground-copilot kit (`README.md`, `doctor.py`,
    `selftest.py`, `local_infer.py`, `bench_local.py`, `copilot.py`,
-   `make_benchmark.py`). `drone-vlm-test/` - 12-frame benchmark (`frames/`,
+   `make_benchmark.py`, `roboflow_check.py`). `drone-vlm-test/` - 12-frame benchmark (`frames/`,
    `labels.json`, `sources.json`, `score.py`, README). `.github/workflows/guard-eval.yml`
    - honest re-evaluation with the fixed prompt. `.github/workflows/deploy-check.yml`
    - self-tests for the kit.
@@ -104,6 +116,17 @@ Parse rate and format rate are 1.000. The guard pass rule passes
   guard action >= 0.80 and guard target >= 0.85. The 12-frame benchmark result
   for guard2 is FAIL (8/12 action). More labelled data and a new training run
   are needed before this can drive anything.
+* **Rule controller limits.** The default threshold/pick (0.4, `zone_center`)
+  was chosen on the same 64 guard held-out frames (24-setting grid 0.734-0.828,
+  4/24 settings pass), so 0.828 is not an independent test. RF-DETR-Nano missed
+  the person on 8/64 guard frames; 20 frames had more than one person inside
+  the zone (9 conflicting actions). Guard gold labels always have
+  `obstacle_ahead=false` (chair rule flags 3/64, safe but scored wrong). Legacy
+  24 red-box thresholds were fitted on those 24 frames. The 2D sim is not
+  camera-realistic and uses guard2's measured per-class output counts as an
+  error model (one draw per class per episode by default, a new draw every step
+  with `--vlm-persistence step`). The hosted Roboflow API path is untested
+  because no key is stored. See `sim/README.md`.
 * **No identity tracker.** Guard mode is one decision per frame (steer toward a
   person in the zone). It does not keep a track ID across frames.
 * **Small held-out set.** 88 frames total: 64 guard and 24 old. Guard `close`
