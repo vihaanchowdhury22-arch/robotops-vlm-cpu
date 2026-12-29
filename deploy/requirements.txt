@@ -1,0 +1,11 @@
+# Installed by deploy/setup_windows.ps1 or deploy/setup_linux.sh.
+# torch and torchvision are installed separately by the setup script
+# (CPU wheels from https://download.pytorch.org/whl/cpu).
+transformers>=4.49.0
+peft>=0.14.0
+accelerate>=1.0.0
+qwen-vl-utils>=0.0.8
+pillow
+numpy
+huggingface_hub
+opencv-python

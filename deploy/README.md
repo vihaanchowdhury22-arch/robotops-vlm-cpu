@@ -1,0 +1,152 @@
+# RobotOps laptop kit - run the VLM on the ASUS Vivobook (ground copilot)
+
+This folder runs the RobotOps VLM on a normal laptop and shows **one suggested
+action** per frame. The laptop is a **ground observer**. It does not fly a drone.
+
+## Read this first: what the HS110D can and cannot do
+
+* The **Holy Stone HS110D** is a toy-class FPV camera drone. It flies from its
+  own 2.4 GHz remote and its phone app. It has **no onboard computer, no
+  autopilot, no GPS, no SDK and no computer link**. No program can send it
+  commands. Do not try to connect the laptop to its flight control.
+* So the VLM cannot "go into" the HS110D. What this kit does instead: the VLM
+  runs on the laptop, the laptop shows a suggested action
+  (`FORWARD`, `BACKWARD`, `LEFT`, `RIGHT`, `HOVER`, `LAND`), and the human pilot
+  decides what to do with the remote.
+* A drone that a computer can command needs a flight-controller API. Examples:
+  a small PX4/ArduPilot quad with a companion computer (Raspberry Pi / Jetson)
+  and MAVLink, or a DJI/Ryze Tello (UDP SDK, 720p video). That is a hardware
+  change for later, not part of this kit.
+* The model has **never been tested on real drone footage**. Its scores were
+  measured on fixed indoor CCTV-style images (`dataset_guard_eval/`). Real
+  frames with motion blur and changing height must be tested.
+
+## What the kit does
+
+| Script | Job |
+|---|---|
+| `setup_windows.ps1` / `setup_linux.sh` | Create `.venv`, install CPU torch and the other packages, run the doctor |
+| `doctor.py` | Print this machine's CPU, RAM, GPU and packages; say if the 3B model can fit; run the offline tests |
+| `selftest.py` | Offline tests: JSON rules, safety rules, prompts match the data, prompts do **not** contain the gold answer, 320x240 cyan zone matches training, 12-frame benchmark labels, plus `--tiny` end-to-end model test |
+| `local_infer.py` | One image or one webcam frame -> JSON decision + timing + RAM (also `--download-only`) |
+| `bench_local.py` | Load time, seconds per frame, peak RAM and a speed verdict on your machine |
+| `copilot.py` | Live suggestion window (webcam, video file or image folder), with fail-safe `HOVER` |
+| `make_benchmark.py` | Rebuilds `drone-vlm-test/` (12 fixed frames) from the held-out set |
+| `robotops_vlm.py` | Shared code: prompts, 320x240 frame, cyan 4-pixel zone, JSON parsing, safety rules, model load, generation |
+
+The model: `Qwen/Qwen2.5-VL-3B-Instruct` + `outputs/qwen25vl3b-guard2-lora/`.
+The kit joins the two adapter parts automatically on first load.
+
+## One-time setup on the Vivobook (Windows 10/11)
+
+1. Install **Python 3.12** from <https://www.python.org/downloads/windows/>.
+   Tick **"Add python.exe to PATH"**. Install **Git for Windows** from
+   <https://git-scm.com/download/win>.
+2. Open **PowerShell** and run:
+
+   ```powershell
+   cd $HOME\Documents
+   git clone https://github.com/vihaanchowdhury22-arch/robotops-vlm-cpu.git
+   cd robotops-vlm-cpu
+   powershell -ExecutionPolicy Bypass -File deploy\setup_windows.ps1
+   ```
+
+   The script creates `.venv`, installs the packages (a few minutes), and
+   writes `deploy_out\doctor.txt`. Read the **VERDICT** line in that file.
+3. Run the self-tests (downloads a 15 MB tiny test model once):
+
+   ```powershell
+   .venv\Scripts\python.exe deploy\selftest.py --tiny
+   ```
+
+   You want `RESULT: ALL TESTS PASSED`.
+
+## Test the real model on your machine
+
+```powershell
+# 1. Optional: download the 3B model now (about 7 GB, one time)
+.venv\Scripts\python.exe deploy\local_infer.py --download-only
+
+# 2. Speed + memory check on 3 held-out frames (first run downloads the model if needed)
+.venv\Scripts\python.exe deploy\bench_local.py --limit 3
+
+# 3. One image -> one decision
+.venv\Scripts\python.exe deploy\local_infer.py --image dataset_guard_eval\images\guard_heldout_051.jpg
+```
+
+`bench_local.py` stops before downloading when the machine looks too small
+(less RAM than the model needs). Add `--force` only if you still want to try.
+
+Speed verdict from `bench_local.py`:
+
+| Median seconds per frame | Verdict | Meaning |
+|---|---|---|
+| <= 1.0 s | `REALTIME` | fast enough to follow in the live window |
+| 1 - 3 s | `COPILOT_OK` | slow suggestions only |
+| > 3 s | `TOO_SLOW` | not usable live on this machine |
+
+## Desk demo: live suggestion window
+
+```powershell
+# Laptop webcam, guard mode (cyan zone drawn at 0.30,0.22,0.70,0.78)
+.venv\Scripts\python.exe deploy\copilot.py --camera 0 --mode guard
+
+# Any video file, one decision every 2 seconds
+.venv\Scripts\python.exe deploy\copilot.py --video test.mp4 --mode guard --every 2
+
+# No window, write decisions to a log (also works on a headless machine)
+.venv\Scripts\python.exe deploy\copilot.py --dir some_frames --no-window --log deploy_out\copilot_log.jsonl
+```
+
+Press `q` or `Esc` in the window to quit.
+
+What the window shows and does:
+
+* The cyan 4-pixel rectangle is drawn on the 320x240 frame exactly like the
+  guard training data. Change its place with `--zone x1,y1,x2,y2` (0..1).
+* The model answer goes through the safety layer in `robotops_vlm.make_safe`:
+  * no valid JSON -> `HOVER` (fail-safe, marked invalid),
+  * in guard mode `LAND` is never allowed -> becomes `HOVER`,
+  * `FORWARD` while `obstacle_ahead` is true -> becomes `HOVER`.
+  Overrides are printed and logged.
+* `inspect` mode is the old red-box task (no cyan zone). `guard` mode follows a
+  person inside the cyan zone.
+
+## What to send back
+
+After setup and the bench, send the two files:
+
+* `deploy_out\doctor.txt`
+* `deploy_out\bench_local.json`
+
+They tell us the CPU, RAM, GPU, load time, seconds per frame and peak memory.
+If the model is too slow on the Vivobook, the next options are a free GPU
+(GitHub Actions / Colab), a smaller quantized runtime (unverified for this
+adapter), or a machine with a GPU. Do not fly with an action older than 1 s.
+
+## Model sizes (why the laptop may be too small)
+
+| Mode | RAM / VRAM | Speed |
+|---|---|---|
+| CPU float32 | 12-14 GB RAM | slow |
+| CPU bfloat16 | 6-7 GB RAM | fast only on CPUs with AVX512-BF16 / AMX; about 100x slower without it |
+| CUDA 4-bit NF4 | about 3 GB VRAM | needs `bitsandbytes` and an NVIDIA GPU |
+
+Many Vivobooks have 8 GB RAM, no NVIDIA GPU and no AVX512-BF16. `doctor.py`
+checks all three. On such a laptop the 3B model most likely does not fit; the
+tiny-model tests still pass and prove the code is ready for a bigger machine.
+
+## Linux
+
+```bash
+bash deploy/setup_linux.sh
+source .venv/bin/activate
+python deploy/selftest.py --tiny
+```
+
+## Safety rules
+
+* The pilot keeps full control of the drone at all times.
+* This kit never sends commands to a drone.
+* Suggestions are for an adult pilot; keep the drone in sight.
+* Do not use the output to fly over people or near obstacles.
