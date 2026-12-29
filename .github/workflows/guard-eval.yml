@@ -1,12 +1,18 @@
 name: guard-eval
-# Re-evaluate the final guard2 adapter (and optionally the base model) with the
-# FIXED prompt: finetune/evaluate.py no longer puts the gold answer in the prompt.
-# Manual dispatch only. Results are committed as results/*_fixed.json.
+# Honest re-evaluation with the FIXED prompt: finetune/evaluate.py no longer puts
+# the gold answer into the prompt. Manual dispatch only.
+# which: tuned  = guard2 adapter (final)
+#        base   = base Qwen2.5-VL-3B-Instruct, no adapter
+#        guard1 = outputs/qwen25vl3b-guard-lora (guard run 1)
+#        run7   = outputs/qwen25vl3b-lora (old red-box run 7)
+#        both   = base + guard2
+#        all    = base + guard1 + run7 + guard2
+# Results go to results/guard_eval_<name>_fixed.json (+ benchmark for guard2).
 on:
   workflow_dispatch:
     inputs:
       which:
-        description: "What to evaluate: tuned (guard2 only) or both (base + guard2)"
+        description: "tuned | base | guard1 | run7 | both | all"
         default: "tuned"
       benchmark:
         description: "Also evaluate guard2 on the 12-frame drone-vlm-test benchmark (true/false)"
@@ -28,29 +34,41 @@ jobs:
           python -m pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -q "transformers>=4.49.0" "peft>=0.14.0" "accelerate>=1.0.0" "qwen-vl-utils>=0.0.8" pillow
       - name: Environment info
+        env:
+          WHICH: ${{ inputs.which }}
         run: |
           mkdir -p results logs
-          { echo "== CPU =="; lscpu | grep -E 'Model name|^CPU\(s\)' | cut -c1-160; echo "== MEM =="; free -h; echo "== DISK =="; df -h .; python -c "import torch, transformers, peft; print('torch', torch.__version__); print('transformers', transformers.__version__); print('peft', peft.__version__); print('avx512_bf16', torch.cpu._is_avx512_bf16_supported())"; } | tee logs/guard_eval_fixed_env.txt
+          { echo "== CPU =="; lscpu | grep -E 'Model name|^CPU\(s\)' | cut -c1-160; echo "== MEM =="; free -h; echo "== DISK =="; df -h .; python -c "import torch, transformers, peft; print('torch', torch.__version__); print('transformers', transformers.__version__); print('peft', peft.__version__); print('avx512_bf16', torch.cpu._is_avx512_bf16_supported())"; } | tee "logs/guard_eval_env_${WHICH}.txt"
       - name: Prompt-leak self-check (gold answer must not be in the prompt)
         run: python deploy/selftest.py
       - name: Build the 12-frame benchmark frames from the held-out set
         run: python deploy/make_benchmark.py
-      - name: Join guard2 adapter parts
-        run: cat outputs/qwen25vl3b-guard2-lora/adapter_model.safetensors.part-* > outputs/qwen25vl3b-guard2-lora/adapter_model.safetensors
       - name: Evaluate with the fixed prompt
         env:
-          TORCH_THREADS: "4"
           WHICH: ${{ inputs.which }}
           BENCHMARK: ${{ inputs.benchmark }}
         run: |
           set -o pipefail
-          if [ "$WHICH" = "both" ]; then
-            python -u finetune/evaluate.py --data dataset_guard_eval/dataset_heldout.jsonl \
-              --device cpu --dtype auto --threads 4 --out results/guard_eval_base_fixed.json 2>&1 | tee logs/guard_eval_base_fixed.txt
-          fi
-          python -u finetune/evaluate.py --data dataset_guard_eval/dataset_heldout.jsonl \
-            --adapter outputs/qwen25vl3b-guard2-lora \
-            --device cpu --dtype auto --threads 4 --out results/guard_eval_tuned_fixed.json 2>&1 | tee logs/guard_eval_tuned_fixed.txt
+          eval_one() {
+            name="$1"; adapter="$2"
+            if [ -n "$adapter" ]; then
+              cat "$adapter"/adapter_model.safetensors.part-* > "$adapter"/adapter_model.safetensors
+              python -u finetune/evaluate.py --data dataset_guard_eval/dataset_heldout.jsonl --adapter "$adapter" \
+                --device cpu --dtype auto --threads 4 --out "results/guard_eval_${name}_fixed.json" 2>&1 | tee "logs/guard_eval_${name}_fixed.txt"
+            else
+              python -u finetune/evaluate.py --data dataset_guard_eval/dataset_heldout.jsonl \
+                --device cpu --dtype auto --threads 4 --out "results/guard_eval_${name}_fixed.json" 2>&1 | tee "logs/guard_eval_${name}_fixed.txt"
+            fi
+          }
+          case "$WHICH" in
+            tuned) eval_one tuned outputs/qwen25vl3b-guard2-lora ;;
+            base) eval_one base "" ;;
+            guard1) eval_one guard1 outputs/qwen25vl3b-guard-lora ;;
+            run7) eval_one run7 outputs/qwen25vl3b-lora ;;
+            both) eval_one base ""; eval_one tuned outputs/qwen25vl3b-guard2-lora ;;
+            all) eval_one base ""; eval_one guard1 outputs/qwen25vl3b-guard-lora; eval_one run7 outputs/qwen25vl3b-lora; eval_one tuned outputs/qwen25vl3b-guard2-lora ;;
+            *) echo "unknown which=$WHICH"; exit 1 ;;
+          esac
           if [ "$BENCHMARK" = "true" ]; then
             python -u finetune/build_dataset.py --drone-test drone-vlm-test --out dataset_bench --real-augs 0 2>&1 | tee logs/benchmark_build.txt
             python -u finetune/evaluate.py --data dataset_bench/benchmark.jsonl \
@@ -63,15 +81,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          rm -f outputs/qwen25vl3b-guard2-lora/adapter_model.safetensors
+          rm -f outputs/qwen25vl3b-guard2-lora/adapter_model.safetensors outputs/qwen25vl3b-guard-lora/adapter_model.safetensors outputs/qwen25vl3b-lora/adapter_model.safetensors
           if [ -d drone-vlm-test/frames ]; then git add -f drone-vlm-test/frames; fi
-          for f in results/guard_eval_base_fixed.json results/guard_eval_tuned_fixed.json results/guard2_benchmark_fixed.json \
-                   logs/guard_eval_fixed_env.txt logs/guard_eval_base_fixed.txt logs/guard_eval_tuned_fixed.txt \
-                   logs/benchmark_build.txt logs/guard2_benchmark_fixed.txt logs/guard2_benchmark_score.txt; do
+          for f in results/guard_eval_base_fixed.json results/guard_eval_tuned_fixed.json results/guard_eval_guard1_fixed.json results/guard_eval_run7_fixed.json results/guard2_benchmark_fixed.json logs/guard_eval_env_*.txt logs/guard_eval_fixed_env.txt logs/guard_eval_base_fixed.txt logs/guard_eval_tuned_fixed.txt logs/guard_eval_guard1_fixed.txt logs/guard_eval_run7_fixed.txt logs/benchmark_build.txt logs/guard2_benchmark_fixed.txt logs/guard2_benchmark_score.txt; do
             if [ -f "$f" ]; then git add -f "$f"; fi
           done
-          git commit -m "guard eval with fixed prompt (no answer leak) [skip ci]" || true
-          for i in 1 2 3 4 5; do
+          git commit -m "guard eval with fixed prompt [skip ci]" || true
+          for i in 1 2 3 4 5 6; do
             if git pull --rebase --autostash -q origin main && git push -q origin HEAD:main; then
               echo "Pushed eval results."; break
             fi
