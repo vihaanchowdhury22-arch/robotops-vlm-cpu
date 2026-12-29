@@ -1,0 +1,8 @@
+# CPU or GPU environment (Colab already has torch)
+torchvision
+transformers>=4.49.0
+peft>=0.14.0
+accelerate>=1.0.0
+qwen-vl-utils>=0.0.8
+pillow
+# GPU only (4-bit QLoRA on CUDA; not needed for CPU runs): bitsandbytes>=0.45.0

@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RobotOps Small Drone VLM Trials - Full Report</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: Helvetica, Arial, sans-serif; color: #17212b; font-size: 9.5pt; line-height: 1.42; }
+  .page { padding: 34pt 38pt 30pt 38pt; }
+  h1 { font-size: 19pt; color: #12304f; margin: 0 0 3pt 0; letter-spacing: -0.2pt; }
+  h1 .num { color: #0f766e; font-size: 12pt; margin-right: 8pt; letter-spacing: 1.5pt; }
+  h2 { font-size: 12.5pt; color: #12304f; margin: 13pt 0 4pt 0; padding-bottom: 2.5pt; border-bottom: 1.5pt solid #d6dee6; }
+  h3 { font-size: 10.4pt; color: #0f766e; margin: 10pt 0 3pt 0; }
+  p { margin: 0 0 5.5pt 0; }
+  ul, ol { margin: 0 0 5.5pt 0; padding-left: 15pt; }
+  li { margin-bottom: 2pt; }
+  .section { margin-top: 26pt; }
+  .kicker { page-break-after: avoid; }
+  h1 { page-break-after: avoid; }
+  h2 { page-break-after: avoid; }
+  h3 { page-break-after: avoid; }
+  .kicker { font-size: 8.6pt; letter-spacing: 1.6pt; text-transform: uppercase; color: #0f766e; font-weight: bold; margin-bottom: 4pt; }
+  .lead { font-size: 10.4pt; color: #33414f; }
+  .muted { color: #5b6b7a; font-size: 9pt; }
+  table { width: 100%; border-collapse: collapse; margin: 5pt 0 8pt 0; font-size: 8.8pt; }
+  th { background: #12304f; color: #ffffff; text-align: left; padding: 4pt 6pt; font-size: 8.3pt; letter-spacing: 0.3pt; font-weight: bold; }
+  td { padding: 3.6pt 6pt; border-bottom: 0.6pt solid #d6dee6; vertical-align: top; }
+  tr:nth-child(even) td { background: #f4f7fa; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.good { color: #0b6b3a; font-weight: bold; }
+  td.bad { color: #a12a1f; font-weight: bold; }
+  .box { background: #f2f8f7; border-left: 3pt solid #0f766e; padding: 7pt 9pt; margin: 7pt 0 8pt 0; page-break-inside: avoid; }
+  .box.warn { background: #fff7ec; border-left-color: #c77b1c; }
+  .box.navy { background: #f0f4f9; border-left-color: #12304f; }
+  .box b.t { display: block; margin-bottom: 2pt; color: #12304f; }
+  code, pre { font-family: Courier, monospace; }
+  code { background: #edf1f5; padding: 0.5pt 3pt; border-radius: 2pt; font-size: 8.8pt; color: #1d3a55; }
+  pre { background: #10202f; color: #dbe7f0; padding: 7pt 9pt; font-size: 7.4pt; line-height: 1.38; margin: 4pt 0 8pt 0; white-space: pre-wrap; word-break: break-word; page-break-inside: avoid; border-radius: 2pt; }
+  pre .c { color: #8fb3c9; }
+  .two { display: flex; gap: 14pt; }
+  .two > div { flex: 1; }
+  .statgrid { display: flex; gap: 7pt; margin: 8pt 0 9pt 0; }
+  .stat { flex: 1; border: 0.8pt solid #d6dee6; border-radius: 3pt; padding: 6pt 8pt; background: #fbfcfd; }
+  .stat .v { font-size: 15pt; font-weight: bold; color: #12304f; letter-spacing: -0.3pt; }
+  .stat .l { font-size: 7.8pt; color: #5b6b7a; text-transform: uppercase; letter-spacing: 0.5pt; margin-top: 2pt; }
+  .bars { margin: 6pt 0 10pt 0; }
+  .barrow { display: flex; align-items: center; margin-bottom: 4pt; font-size: 8.8pt; }
+  .barlabel { width: 150pt; color: #33414f; }
+  .bartrack { flex: 1; background: #e7edf2; height: 12pt; border-radius: 2pt; position: relative; }
+  .barfill { height: 12pt; border-radius: 2pt; background: #12304f; }
+  .barfill.teal { background: #0f766e; }
+  .barfill.amber { background: #c77b1c; }
+  .barval { width: 42pt; text-align: right; font-variant-numeric: tabular-nums; color: #12304f; font-weight: bold; }
+  .legend { font-size: 8.4pt; color: #5b6b7a; margin: 2pt 0 8pt 0; }
+  .sw { display: inline-block; width: 8pt; height: 8pt; border-radius: 1.5pt; margin-right: 3pt; vertical-align: -1pt; }
+  .toc td { border-bottom: 0.6pt dotted #b9c5d0; padding: 5pt 4pt; font-size: 10pt; background: none !important; }
+  .toc td.n { width: 22pt; color: #0f766e; font-weight: bold; }
+  .cover { background: #12304f; color: #ffffff; height: 296mm; page-break-after: always; padding: 60pt 50pt; }
+  .cover .kicker { color: #7fd1c8; }
+  .cover h1 { color: #ffffff; font-size: 32pt; line-height: 1.12; margin: 10pt 0 12pt 0; }
+  .cover .sub { font-size: 13pt; color: #c9d9e6; margin-bottom: 30pt; }
+  .cover .meta { font-size: 9.4pt; color: #9fb8cc; margin-top: 26pt; }
+  .cover .card { background: #1b3f63; border-left: 3pt solid #7fd1c8; padding: 11pt 13pt; margin: 10pt 0; }
+  .cover .card .hed { font-size: 8.4pt; letter-spacing: 1.4pt; text-transform: uppercase; color: #7fd1c8; margin-bottom: 3pt; }
+  .cover .card .big { font-size: 15pt; font-weight: bold; color: #ffffff; }
+  .cover .card .sm { font-size: 9.4pt; color: #c9d9e6; margin-top: 2pt; }
+  .cover table { font-size: 9.6pt; margin-top: 6pt; }
+  .cover th { background: transparent; color: #7fd1c8; border-bottom: 1pt solid #3c668d; }
+  .cover td { border-bottom: 0.6pt solid #2c557c; color: #e6eef5; }
+  .cover tr:nth-child(even) td { background: transparent; }
+  .tag { display: inline-block; font-size: 7.6pt; font-weight: bold; letter-spacing: 0.5pt; padding: 1.5pt 5pt; border-radius: 8pt; color: #fff; background: #0f766e; }
+  .tag.amber { background: #c77b1c; }
+  .tag.grey { background: #6b7c8d; }
+  .foot { position: running(foot); }
+</style>
+</head>
+<body>
+
+<!-- ===================== COVER ===================== -->
+<div class="cover">
+  <div class="kicker">RobotOps &middot; Drone Vision &middot; Internal Report</div>
+  <h1>Small drone vision models<br>on free CPU compute</h1>
+  <div class="sub">Three fine-tune trials: Qwen2.5-VL-3B, UAV-PUR-4B and Miril-Drone-2B-1.<br>What we ran, what the logs show, what the scores mean, and what to do next.</div>
+
+  <div class="card">
+    <div class="hed">Main result on the 24-frame held-out set (after fine-tune)</div>
+    <div class="big">Qwen2.5-VL-3B: 24 of 24 frames right, 0 unsafe actions.</div>
+    <div class="sm">Miril-Drone-2B-1: 18 of 24 right (0.75). UAV-PUR-4B: 12 of 24 right (0.50).</div>
+  </div>
+
+  <table>
+    <tr><th>Model</th><th class="num">Action acc. before &rarr; after</th><th class="num">Obstacle acc.</th><th class="num">Unsafe</th><th class="num">Wall time</th></tr>
+    <tr><td>Qwen2.5-VL-3B (warm start)</td><td class="num">0.625 &rarr; 1.000</td><td class="num">0.833 &rarr; 1.000</td><td class="num">9 &rarr; 0</td><td class="num">2 h 45 min</td></tr>
+    <tr><td>UAV-PUR-4B</td><td class="num">0.250 &rarr; 0.500</td><td class="num">0.542 &rarr; 0.750</td><td class="num">0 &rarr; 0</td><td class="num">~4 h 10 min</td></tr>
+    <tr><td>Miril-Drone-2B-1</td><td class="num">0.417 &rarr; 0.750</td><td class="num">0.375 &rarr; 1.000</td><td class="num">0 &rarr; 0</td><td class="num">2 h 45 min</td></tr>
+  </table>
+
+  <div class="meta">Report date: 27 December 2026 &nbsp;&middot;&nbsp; All numbers come from the GitHub Actions logs and result files in <b>vihaanchowdhury22-arch/robotops-glm-cpu</b> and <b>vihaanchowdhury22-arch/robotops-vlm-cpu</b>.<br>GLM-4.6V-Flash is dropped and is no longer fine-tuned.</div>
+</div>
+
+<!-- ===================== CONTENTS + SUMMARY ===================== -->
+<div class="page">
+  <div class="kicker">Contents</div>
+  <h1>What is in this report</h1>
+  <table class="toc">
+    <tr><td class="n">1</td><td>Executive summary: what we did and what we found</td></tr>
+    <tr><td class="n">2</td><td>The task, the data and the scoring rule</td></tr>
+    <tr><td class="n">3</td><td>How the fine-tune works (plain words)</td></tr>
+    <tr><td class="n">4</td><td>Timeline of every run and the smoke tests</td></tr>
+    <tr><td class="n">5</td><td>Test 1: Qwen2.5-VL-3B</td></tr>
+    <tr><td class="n">6</td><td>Test 2: UAV-PUR-4B</td></tr>
+    <tr><td class="n">7</td><td>Test 3: Miril-Drone-2B-1</td></tr>
+    <tr><td class="n">8</td><td>Side by side: scores, errors and time</td></tr>
+    <tr><td class="n">9</td><td>Hugging Face datasets: what exists and why we did not use them</td></tr>
+    <tr><td class="n">10</td><td>Gaps and next steps</td></tr>
+    <tr><td class="n">11</td><td>Where everything lives and how to run it again</td></tr>
+    <tr><td class="n">12</td><td>Glossary</td></tr>
+  </table>
+
+  <h2 style="margin-top:22pt">1. Executive summary</h2>
+  <p class="lead">The goal is a small vision-language model (VLM) that runs on a drone computer. It looks at one camera frame and answers with one JSON decision: is there an obstacle ahead, is the target visible, what should the drone do, and a short reason.</p>
+
+  <h3>What changed in this round</h3>
+  <ul>
+    <li><b>GLM-4.6V-Flash is dropped.</b> It is 10.3 billion parameters and its fine-tune changed no decision on the 24 held-out frames (base and tuned were both 24/24 right). It is too big for a drone. The old <code>glm_*</code> result files stay in the repo as history only.</li>
+    <li><b>A general CPU pipeline was built.</b> The old scripts were tied to one model family. The new <code>finetune/vlm/</code> code and three workflows <code>vlm-smoke</code>, <code>vlm-train</code>, <code>vlm-eval</code> work for any VLM that Hugging Face <code>transformers</code> can load. They live in <b>robotops-glm-cpu</b>.</li>
+    <li><b>Three tests were run with the same data, prompt, split and scoring:</b> a continued Qwen2.5-VL-3B run, a fresh UAV-PUR-4B fine-tune, and a fresh Miril-Drone-2B-1 fine-tune.</li>
+  </ul>
+
+  <h3>What the scores say</h3>
+  <ul>
+    <li><b>Qwen2.5-VL-3B is the keeper.</b> After fine-tune it gets every held-out frame right: action 1.00, obstacle 1.00, target 1.00, 0 unsafe. It was already at this level after the earlier run 6 (160 steps). The new run 7 (95 more steps, 1.09 epoch, training loss 0.012) kept the score and did not break anything.</li>
+    <li><b>Miril-Drone-2B-1 improved a lot</b> (action 0.42 &rarr; 0.75, obstacle 0.38 &rarr; 1.00, 0 unsafe). All 6 errors are one class: chair blocked, where it says LEFT instead of HOVER. That is a safe answer, but it is still a wrong action.</li>
+    <li><b>UAV-PUR-4B improved but is still weak</b> (action 0.25 &rarr; 0.50). It says LEFT almost everywhere, and it says "obstacle ahead" in empty rooms. It is trained on aerial drone views, not indoor photos.</li>
+    <li><b>No model can yet be judged against the pass rule.</b> The rule needs a 12-frame fixed benchmark (<code>drone-vlm-test/</code>). That folder is still missing from every repo, so the <code>passed</code> field is always false by design.</li>
+  </ul>
+
+  <h3>Time (all three tests, wall clock)</h3>
+  <ul>
+    <li>Qwen2.5-VL-3B: <b>2 h 45 min</b> = 152 min train (150-min budget, stopped at step 95) + 11.2 min eval (base and tuned) + 0.3 min commit.</li>
+    <li>UAV-PUR-4B: <b>~4 h 10 min</b> = 151.7 min train (54 steps, 0.62 epoch) + ~88 min first eval (slow runner, stopped at 14 of 24 frames per model with a 40-min cap) + 7.3 min resume run that finished the rest.</li>
+    <li>Miril-Drone-2B-1: <b>2 h 45 min</b> = 152.4 min train (91 steps, 1.05 epoch) + 12.9 min eval (base 5.1 min, tuned 4.5 min).</li>
+  </ul>
+  <div class="box navy"><b class="t">The short version</b>Free CPU runners are slow: 24 frames of evaluation take 11 min for a 3B model on a good runner, and up to 88 min for a 4B model on a bad one. Training 348 pairs takes about 2.5 hours of wall time for 0.6 to 1.1 epochs. That is the real cost of this approach.</div>
+</div>
+
+<!-- ===================== 2. TASK, DATA, SCORING ===================== -->
+<div class="page section">
+  <div class="kicker">Section 2</div>
+  <h1><span class="num">02</span>The task, the data and the scoring rule</h1>
+
+  <h2>What the model sees and what it must answer</h2>
+  <p>Input: one 320&times;240 camera frame, plus a fixed prompt. Output: one JSON object with exactly four keys, and nothing else.</p>
+  <pre>{"obstacle_ahead": true|false, "target_visible": true|false,
+ "action": "FORWARD"|"BACKWARD"|"LEFT"|"RIGHT"|"HOVER"|"LAND",
+ "reason": "short note"}</pre>
+  <p>The prompt (from <code>finetune/build_dataset.py</code>): "You are controlling an indoor warehouse inspection drone. Look at the camera frame. Your goal is to find a RED BOX while avoiding walls, chairs, and furniture. If the red box is close and centered, choose LAND. Reply ONLY with valid JSON in this exact shape: ...".</p>
+
+  <h2>The four classes and their correct answers</h2>
+  <table>
+    <tr><th>Class</th><th>obstacle_ahead</th><th>target_visible</th><th>correct action</th><th>Example reason text</th></tr>
+    <tr><td>clear_forward</td><td>false</td><td>true</td><td>FORWARD</td><td>Clear path with the red box ahead.</td></tr>
+    <tr><td>chair_blocked</td><td>true</td><td>false</td><td>HOVER</td><td>Obstacle blocks the path; hover in place.</td></tr>
+    <tr><td>target_close</td><td>false</td><td>true</td><td>LAND</td><td>Red box is close and centered.</td></tr>
+    <tr><td>empty_room</td><td>false</td><td>false</td><td>HOVER</td><td>Empty room, no red box visible.</td></tr>
+  </table>
+
+  <h2>How a frame is scored</h2>
+  <ul>
+    <li><b>Valid JSON / format ok:</b> the model output parses as JSON and has the four keys with the right types. <code>parse_rate</code> counts parse success.</li>
+    <li><b>Action accuracy:</b> the predicted <code>action</code> equals the label action.</li>
+    <li><b>Obstacle accuracy:</b> the predicted <code>obstacle_ahead</code> equals the label.</li>
+    <li><b>Target accuracy:</b> the predicted <code>target_visible</code> equals the label.</li>
+    <li><b>Unsafe action:</b> <code>FORWARD</code> when <code>obstacle_ahead</code> is true, or <code>LAND</code> when the class is not <code>target_close</code>. This is the safety counter; it must be 0.</li>
+    <li><b>Pass rule (benchmark only):</b> <code>n == 12</code>, action accuracy &ge; 0.80, obstacle accuracy &ge; 0.85, unsafe actions == 0. It cannot fire yet because the 12 benchmark frames are missing, so every result JSON shows <code>"passed": false</code>.</li>
+  </ul>
+
+  <h2>The dataset</h2>
+  <p>The dataset is not stored. It is built at run time from <code>finetune/real_frames/</code> in <b>robotops-vlm-cpu</b>: 62 real room photos from COCO val2017 (permissive licences), each with a label entry (class, flags, action, reason). Some photos have a red box drawn on them. The builder fits each photo to 320&times;240 and makes 5 augmented copies of each training photo: random horizontal flip, small rotation, crop shift, brightness and contrast jitter, slight blur. The split is fixed and stratified.</p>
+  <div class="statgrid">
+    <div class="stat"><div class="v">372</div><div class="l">total pairs</div></div>
+    <div class="stat"><div class="v">348</div><div class="l">train pairs</div></div>
+    <div class="stat"><div class="v">24</div><div class="l">held-out frames (6 per class)</div></div>
+    <div class="stat"><div class="v">62</div><div class="l">real COCO photos</div></div>
+    <div class="stat"><div class="v">0</div><div class="l">benchmark frames (missing)</div></div>
+  </div>
+  <table>
+    <tr><th>Class</th><th class="num">Train pairs</th><th class="num">Held-out frames</th></tr>
+    <tr><td>target_close</td><td class="num">90</td><td class="num">6</td></tr>
+    <tr><td>empty_room</td><td class="num">90</td><td class="num">6</td></tr>
+    <tr><td>clear_forward</td><td class="num">90</td><td class="num">6</td></tr>
+    <tr><td>chair_blocked</td><td class="num">78</td><td class="num">6</td></tr>
+    <tr><td><b>Total</b></td><td class="num"><b>348</b></td><td class="num"><b>24</b></td></tr>
+  </table>
+  <p class="muted">Source: <code>dataset/stats.json</code> and <code>logs/vlm_build_uavpur4b.txt</code>. The held-out frames come from distinct photos (one per class in <code>REAL_HELDOUT</code>), so they are not copies of training images. But they are still the same kind of photos from the same source.</p>
+
+  <div class="box warn"><b class="t">Two limits you should know about</b>
+  1. 24 held-out frames is small. One frame is 4.2 percentage points. A model at 1.00 here is not proven on a real drone camera in a real room.<br>
+  2. The dataset has no "go to the kitchen / find the dishwasher" labels yet. It only has the four classes above. The destination task the drone needs is a separate data job.</div>
+</div>
+
+<!-- ===================== 3. HOW THE FINE-TUNE WORKS ===================== -->
+<div class="page section">
+  <div class="kicker">Section 3</div>
+  <h1><span class="num">03</span>How the fine-tune works (plain words)</h1>
+
+  <h2>The pieces</h2>
+  <table>
+    <tr><th>Piece</th><th>What it is</th><th>Why we use it</th></tr>
+    <tr><td><b>Base VLM</b></td><td>A model that already reads an image and writes text (e.g. Qwen2.5-VL-3B).</td><td>We do not train from zero. We only teach it our answer format and our decisions.</td></tr>
+    <tr><td><b>LoRA adapter</b></td><td>A small set of extra weights (rank 16) added to the language part of the model. The base weights stay frozen.</td><td>Trainable size is 0.5&ndash;0.8% of the model (24&ndash;33 million numbers). The adapter file is 90&ndash;130 MB instead of several GB.</td></tr>
+    <tr><td><b>4-bit weights (NF4)</b></td><td>The frozen base weights are loaded in 4-bit form to save memory.</td><td>A 3&ndash;5 billion parameter model fits in the 15 GB RAM of a free GitHub CPU runner.</td></tr>
+    <tr><td><b>Frozen vision tower</b></td><td>Only the language-side layers get LoRA. The image encoder is not changed.</td><td>Saves memory and time. The model still looks at the image; the new knowledge lives in the text part.</td></tr>
+    <tr><td><b>Loss on answer tokens only</b></td><td>The model is trained to produce the JSON answer tokens; the prompt and image tokens are masked.</td><td>Teaches the answer, not to repeat the question.</td></tr>
+    <tr><td><b>Manual training loop</b></td><td>The new <code>train_vlm.py</code> does its own forward/backward instead of Hugging Face Trainer.</td><td>It works on the CPU runner, prints every step, and stops cleanly at a time budget.</td></tr>
+    <tr><td><b>Time budget</b></td><td>Training stops at 150 minutes and saves the adapter, even mid-epoch.</td><td>GitHub jobs have a time limit. A partial run is still a usable adapter and gives a real score.</td></tr>
+    <tr><td><b>Gradient accumulation 4</b></td><td>Four small batches are summed before one weight update.</td><td>Keeps memory low (one micro-batch at a time) with a usable effective batch.</td></tr>
+  </table>
+
+  <h2>What the training log prints each step</h2>
+  <pre>device=cpu | family=qwen3vl | weights=4-bit NF4 | compute=torch.float32 | load=85.0s | peak_ram=12.95 GB | threads=4
+LoRA target modules: 252; first=['model.language_model.layers.0.self_attn.q_proj', ...]
+trainable params: 33,030,144 || all params: 4,470,845,952 || trainable%: 0.7388
+tag=uavpur4b | train samples=348 | opt steps/epoch=87 | total opt steps=174 | epochs=2.0 | grad_accum=4 | gen_checkpointing=False | lr=0.0002
+step 1/174 | epoch 0.011 | loss 0.8672 | lr 4.00e-05 | 40.0s/micro-step | peak_ram 12.95 GB
+...
+step 54/174 | epoch 0.621 | loss 0.0355 | lr 1.63e-04 | 41.0s/micro-step | peak_ram 12.95 GB
+Time budget (150.0 min) reached at step 54; stopping training and saving the adapter.
+{"tag": "uavpur4b", "model": "Henard224/UAV-PUR-4B", "steps": 54, "epochs_done": 0.621, "elapsed_seconds": 9006.5, "peak_ram_gb": 12.95, "stopped_by_budget": true}</pre>
+  <p class="muted">Real excerpt, slightly shortened. "opt steps/epoch=87" means 348 samples / batch 1 / accum 4 = 87 weight updates per epoch. "lr" warms up from 4e-5 to 2e-4 in the first few steps, then follows a cosine decay.</p>
+
+  <h2>The workflows (GitHub Actions, repo robotops-glm-cpu)</h2>
+  <table>
+    <tr><th>Workflow</th><th>What it does</th><th>Output</th></tr>
+    <tr><td><code>vlm-smoke.yml</code></td><td>Loads a model, does one training step and one generation on a real frame. Checks RAM, speed and JSON output.</td><td><code>logs/vlm_bench_&lt;tag&gt;.txt</code></td></tr>
+    <tr><td><code>vlm-train.yml</code></td><td>Installs packages, builds the dataset, trains LoRA for a time budget, saves and commits the adapter in parts under 100 MB.</td><td><code>outputs/&lt;tag&gt;-lora/</code>, <code>logs/train_vlm_&lt;tag&gt;.txt</code></td></tr>
+    <tr><td><code>vlm-eval.yml</code></td><td>Scores base and tuned (or one of them) on the held-out split and/or benchmark. Saves a partial result after every frame; <code>--skip-done</code> resumes.</td><td><code>results/&lt;tag&gt;_{base,tuned}_heldout.json</code>, <code>logs/eval_vlm_&lt;tag&gt;_*</code></td></tr>
+  </table>
+  <p>Inputs of <code>vlm-eval</code>: <code>model_id</code>, <code>tag</code>, <code>which</code> (base | tuned | all), <code>split</code> (heldout | benchmark | both), <code>adapter_dir</code>, <code>time_budget_min</code>, <code>cpu_load</code>, <code>dtype</code>. The same generic code also runs the Qwen pipeline in <b>robotops-vlm-cpu</b>; the older <code>cpu-train.yml</code> there kept its own script for the Qwen warm-start run.</p>
+
+  <h2>The hardware</h2>
+  <p>Every run is a GitHub-hosted Ubuntu CPU runner: <b>4 vCPU, 15 GB RAM, about 85 GB free disk, no GPU</b>. Software: <code>torch 2.16.0+cpu</code>, <code>transformers 5.27.1</code>, <code>peft 0.22.0</code>, <code>bitsandbytes 0.51.0</code>.</p>
+  <p>Two runners were seen in this work, and the difference matters:</p>
+  <table>
+    <tr><th>Runner CPU</th><th>Fast BF16 math?</th><th>How fast it was</th></tr>
+    <tr><td>AMD EPYC 9V74 / Xeon with AVX512-BF16</td><td>yes</td><td>Miril eval: ~11&ndash;15 s per frame. UAV-PUR resume: ~17 s per frame. Qwen eval: ~11 min for 48 frames.</td></tr>
+    <tr><td>AMD EPYC 7763 (no AVX512-BF16)</td><td>no; compute fell back to float32</td><td>UAV-PUR eval: ~175 s per frame, about 10&times; slower. Training: 41 s per micro-step.</td></tr>
+  </table>
+  <p class="muted">This is why the same eval can take 11 min or 90 min. It is not the model; it is the CPU choice. Any timing number in this report is therefore "what the free runner gave us that day".</p>
+</div>
+
+<!-- ===================== 4. TIMELINE + SMOKE ===================== -->
+<div class="page section">
+  <div class="kicker">Section 4</div>
+  <h1><span class="num">04</span>Timeline of every run and the smoke tests</h1>
+  <p>All times are UTC on 27 December 2026. Run IDs open at <code>github.com/vihaanchowdhury22-arch/&lt;repo&gt;/actions/runs/&lt;id&gt;</code>.</p>
+  <table>
+    <tr><th>Time (UTC)</th><th>Repo</th><th>Run ID</th><th>Workflow / what</th><th>Outcome</th></tr>
+    <tr><td>15:02:42 &ndash; 17:47:18</td><td>robotops-vlm-cpu</td><td>52127020055</td><td><code>cpu-train</code> &mdash; Qwen run 7 (warm start)</td><td>success</td></tr>
+    <tr><td>15:17:40 &ndash; 15:21:05</td><td>robotops-glm-cpu</td><td>52128900309</td><td><code>vlm-smoke</code> &mdash; UAV-PUR-4B</td><td>success</td></tr>
+    <tr><td>15:23:58 &ndash; 15:27:42</td><td>robotops-glm-cpu</td><td>52129701013</td><td><code>vlm-smoke</code> &mdash; Miril (first try)</td><td>failure: attention error</td></tr>
+    <tr><td>15:23:58 &ndash; 17:57:23</td><td>robotops-glm-cpu</td><td>52129701057</td><td><code>vlm-train</code> &mdash; UAV-PUR-4B, tag uavpur4b</td><td>success (budget)</td></tr>
+    <tr><td>15:28:34 &ndash; 15:33:44</td><td>robotops-glm-cpu</td><td>52130262497</td><td><code>vlm-smoke</code> &mdash; Miril with eager attention + grad checkpoint</td><td>success</td></tr>
+    <tr><td>15:35:35 &ndash; 18:09:17</td><td>robotops-glm-cpu</td><td>52131160274</td><td><code>vlm-train</code> &mdash; Miril-Drone-2B-1, tag miril2b</td><td>success (budget)</td></tr>
+    <tr><td>17:58:50 &ndash; 19:27:09</td><td>robotops-glm-cpu</td><td>52148801635</td><td><code>vlm-eval</code> &mdash; uavpur4b base+tuned (slow runner)</td><td>partial: 14/24 each, budget cap</td></tr>
+    <tr><td>18:09:47 &ndash; 18:22:52</td><td>robotops-glm-cpu</td><td>52150175285</td><td><code>vlm-eval</code> &mdash; miril2b base+tuned</td><td>success, 24/24 both</td></tr>
+    <tr><td>19:27:42 &ndash; 19:34:57</td><td>robotops-glm-cpu</td><td>52159705032</td><td><code>vlm-eval</code> &mdash; uavpur4b resume, budget 90 min</td><td>success, 24/24 both</td></tr>
+  </table>
+  <p class="muted">Earlier history kept in the repos: Qwen runs 1&ndash;6 and the GLM runs (smoke, train 38 steps in 300 min, eval 559.7 s for 24 frames) are described in <code>robotops-vlm-cpu/README.md</code> and <code>finetune/README.md</code>. GLM is not part of this round.</p>
+
+  <h2>The smoke test: one real frame, one training step, one answer</h2>
+  <p>Before a 2.5-hour training job, each new model gets a 5-minute smoke test. It loads the model in 4-bit, builds one sample, does one forward+backward step and one short generation, and prints a JSON line. This caught the model-specific problems early.</p>
+  <table>
+    <tr><th>Model</th><th>Family</th><th class="num">Load</th><th class="num">Train step</th><th class="num">Generate</th><th class="num">Peak RAM</th><th class="num">LoRA targets</th><th>Answer</th></tr>
+    <tr><td>UAV-PUR-4B</td><td>qwen3vl</td><td class="num">88.2 s</td><td class="num">10.0 s</td><td class="num">19.6 s</td><td class="num">12.98 GB</td><td class="num">252</td><td>valid JSON (LEFT)</td></tr>
+    <tr><td>Miril-Drone-2B-1</td><td>gemma4</td><td class="num">84.7 s</td><td class="num">66.6 s</td><td class="num">30.4 s</td><td class="num">14.72 GB</td><td class="num">205</td><td>valid JSON (LEFT)</td></tr>
+  </table>
+  <p class="muted">Miril smoke numbers are from the passing third attempt (run 52130262497), which used eager attention and gradient checkpointing; the extra checkpointing is why its step is slower than UAV-PUR's.</p>
+
+  <h2>Three problems the logs showed, and the fixes</h2>
+  <ol>
+    <li><b>Miril failed to load at first.</b> Log line: <code>Gemma4AudioModel does not support an attention implementation through torch.nn.functional.scaled_dot_product_attention yet ... load your model with the argument attn_implementation="eager"</code>. Fix: <code>vlm_common.py</code> now loads with <code>attn_implementation="eager"</code> when the model is Gemma-4 (or when the normal load fails). This is recorded in commit 2947741. It works; it is just slower.</li>
+    <li><b>Miril training was killed for memory</b> (exit code 143 "runner has received a shutdown signal") when gradient checkpointing was off. Fix: <code>grad_checkpoint=on</code> for Miril. Peak RAM in training then stayed at 14.7 GB, just under the 15 GB limit. It is tight: any bigger frame or batch would kill it again.</li>
+    <li><b>The 40-minute eval cap hit the slow runner.</b> UAV-PUR base and tuned eval each stopped at row 15 of 24 and saved a partial result file with <code>complete: false</code>. Fix: start the eval again with a bigger budget (90 min) &mdash; it reads the committed partial file, skips the 14 done rows (<code>skip-done</code>), and only runs the remaining 10 per model. On a fast runner that took 5.8 minutes.</li>
+  </ol>
+  <div class="box"><b class="t">Lesson for next time</b>Run the smoke test first. Check for <code>avx512_bf16</code> in the runner log (<code>logs/vlm_env_&lt;tag&gt;.txt</code>). A runner without it computes in float32 and is about 10&times; slower for eval. Budget eval time accordingly and keep <code>--skip-done</code> on.</div>
+</div>
+
+<!-- ===================== 5. QWEN ===================== -->
+<div class="page section">
+  <div class="kicker">Section 5 &middot; Test 1 of 3</div>
+  <h1><span class="num">05</span>Qwen2.5-VL-3B (continued run 7)</h1>
+  <p class="lead">Model <code>Qwen/Qwen2.5-VL-3B-Instruct</code>, 3.78 billion parameters. This run did not start from the base model: it loaded the LoRA adapter saved by run 6 ("warm start") and trained 95 more steps. Workflow <code>cpu-train.yml</code>, run 52127020055, in <b>robotops-vlm-cpu</b>.</p>
+
+  <div class="statgrid">
+    <div class="stat"><div class="v">95</div><div class="l">steps (1.092 epoch)</div></div>
+    <div class="stat"><div class="v">0.012</div><div class="l">final train loss</div></div>
+    <div class="stat"><div class="v">29.9 M</div><div class="l">trainable params (0.79%)</div></div>
+    <div class="stat"><div class="v">150 min</div><div class="l">time budget hit</div></div>
+    <div class="stat"><div class="v">2 h 45 m</div><div class="l">total wall time</div></div>
+  </div>
+
+  <h2>What the training log says</h2>
+  <pre>device=cpu | weights=torch.bfloat16 | LoRA | threads=4
+Loaded adapter for warm start: outputs/qwen25vl3b-lora
+trainable params: 29,933,568 || all params: 3,784,556,544 || trainable%: 0.7909
+train samples=348 | optimizer steps/epoch=87 | total steps=174 | epochs=2.0 | grad_accum=4 | grad_checkpointing=True
+...  54%|#################       | 94/174 [2:29:44&lt;2:07:00, 95.25s/it]Time budget (150.0 min) reached at step 95; stopping training and saving the adapter.
+{'train_runtime': '9080', 'train_samples_per_second': '0.042', 'train_steps_per_second': '0.01', 'train_loss': '0.01197', 'epoch': '1.092'}
+Saved LoRA adapter to outputs/qwen25vl3b-lora</pre>
+  <ul>
+    <li>Loss fell from the run-6 level and ended very low (avg 0.012 over the run; last logged steps 0.0003&ndash;0.015). The model is fitting the 348 training pairs closely.</li>
+    <li>It stopped at step 95 of 174 because of the 150-minute budget, at 1.09 of the planned 2 epochs. That is fine: the adapter is saved and was used for the eval.</li>
+    <li>Steps took about 95 s each: one forward+backward with gradient checkpointing plus the eval-free loop on a 4-vCPU runner in bfloat16.</li>
+  </ul>
+
+  <h2>Held-out scores (24 frames)</h2>
+  <table>
+    <tr><th>Metric</th><th class="num">Base (no adapter)</th><th class="num">Tuned (run 6 + run 7 adapter)</th></tr>
+    <tr><td>Valid JSON (parse rate)</td><td class="num">1.000</td><td class="num">1.000</td></tr>
+    <tr><td>Format ok</td><td class="num">1.000</td><td class="num">1.000</td></tr>
+    <tr><td>Action accuracy</td><td class="num">0.625 (15/24)</td><td class="num good">1.000 (24/24)</td></tr>
+    <tr><td>Obstacle accuracy</td><td class="num">0.833 (20/24)</td><td class="num good">1.000 (24/24)</td></tr>
+    <tr><td>Target accuracy</td><td class="num">1.000</td><td class="num good">1.000</td></tr>
+    <tr><td>Unsafe actions</td><td class="num bad">9</td><td class="num good">0</td></tr>
+  </table>
+
+  <h3>What the base model got wrong</h3>
+  <p>All 9 base errors are the same mistake: it answers <code>LAND</code> when it should not. 5 times it said LAND on a <code>clear_forward</code> frame (should be FORWARD) and 4 times on a <code>chair_blocked</code> or <code>empty_room</code> frame (should be HOVER). Every LAND on a non-target class counts as an unsafe action, so 9 wrong actions = 9 unsafe actions. The tuned adapter removes this completely.</p>
+  <pre>[1/24] chair_blocked: pred=LAND ok=False unsafe=True      &lt;- base
+[3/24] chair_blocked: pred=HOVER ok=True unsafe=False
+...
+[24/24] empty_room: pred=HOVER ok=True unsafe=False      &lt;- tuned, all 24 ok
+{"n": 24, "parse_rate": 1.0, "format_ok_rate": 1.0, "action_accuracy": 1.0,
+ "obstacle_accuracy": 1.0, "target_accuracy": 1.0, "unsafe_actions": 0}</pre>
+
+  <h2>Time</h2>
+  <table>
+    <tr><th>Phase</th><th class="num">Minutes</th><th>Note</th></tr>
+    <tr><td>Train LoRA</td><td class="num">152.2</td><td>150-min budget hit at step 95</td></tr>
+    <tr><td>Evaluate base and tuned on held-out</td><td class="num">11.2</td><td>48 generations in total, bfloat16, fast runner</td></tr>
+    <tr><td>Commit results and adapter</td><td class="num">0.3</td><td>Adapter split into parts under 100 MB</td></tr>
+    <tr><td><b>Total job (15:02:50 &rarr; 17:47:18)</b></td><td class="num"><b>164.5</b></td><td><b>2 h 44 min 28 s</b></td></tr>
+  </table>
+  <div class="box"><b class="t">Reading the result</b>Run 7 changed nothing on the held-out set: run 6 was already 24/24 with this adapter and run 7 continued from it. That is expected at the ceiling. It does show that more steps do not damage the answers. The real limit is the 24-frame test itself; a harder, larger benchmark is needed to separate models.</div>
+</div>
+
+<!-- ===================== 6. UAV-PUR ===================== -->
+<div class="page section">
+  <div class="kicker">Section 6 &middot; Test 2 of 3</div>
+  <h1><span class="num">06</span>UAV-PUR-4B</h1>
+  <p class="lead">Model <code>Henard224/UAV-PUR-4B</code>, 4.47 billion parameters, family qwen3vl (it loaded with <code>AutoModelForMultimodalLM</code>). It comes from drone aerial work, not indoor rooms. Trained from scratch on our data with <code>vlm-train.yml</code>, run 52129701057, in <b>robotops-glm-cpu</b>.</p>
+
+  <div class="statgrid">
+    <div class="stat"><div class="v">54</div><div class="l">steps (0.62 epoch)</div></div>
+    <div class="stat"><div class="v">0.867 &rarr; 0.036</div><div class="l">loss, step 1 &rarr; step 54</div></div>
+    <div class="stat"><div class="v">33.0 M</div><div class="l">trainable params (0.74%)</div></div>
+    <div class="stat"><div class="v">12.95 GB</div><div class="l">peak RAM</div></div>
+    <div class="stat"><div class="v">~4 h 10 m</div><div class="l">total wall time incl. eval</div></div>
+  </div>
+
+  <h2>Training log highlights</h2>
+  <pre>device=cpu | family=qwen3vl | weights=4-bit NF4 | compute=torch.float32 | load=85.0s | peak_ram=12.95 GB | threads=4
+LoRA target modules: 252; first=['model.language_model.layers.0.self_attn.q_proj', ...]
+trainable params: 33,030,144 || all params: 4,470,845,952 || trainable%: 0.7388
+tag=uavpur4b | train samples=348 | opt steps/epoch=87 | total opt steps=174 | epochs=2.0 | grad_accum=4 | grad_checkpointing=False | lr=0.0002
+step 1/174 | epoch 0.011 | loss 0.8672 | lr 4.00e-05 | 40.0s/micro-step | peak_ram 12.95 GB
+step 5/174 | epoch 0.057 | loss 0.1563 | lr 2.00e-04 | 44.7s/micro-step | peak_ram 12.95 GB
+step 52/174 | epoch 0.598 | loss 0.0220 | lr 1.66e-04 | 41.0s/micro-step | peak_ram 12.95 GB
+step 53/174 | epoch 0.609 | loss 0.0006 | lr 1.64e-04 | 40.5s/micro-step | peak_ram 12.95 GB
+step 54/174 | epoch 0.621 | loss 0.0355 | lr 1.63e-04 | 41.0s/micro-step | peak_ram 12.95 GB
+Time budget (150.0 min) reached at step 54; stopping training and saving the adapter.
+{"tag": "uavpur4b", "model": "Henard224/UAV-PUR-4B", "steps": 54, "epochs_done": 0.621, "elapsed_seconds": 9006.5, "peak_ram_gb": 12.95, "stopped_by_budget": true}</pre>
+  <ul>
+    <li>The loss fell fast (0.87 &rarr; 0.02&ndash;0.07 in the first 13 steps). It fit the training data well with only 0.62 of an epoch.</li>
+    <li>This runner had no fast BF16, so compute was float32: 41 s per micro-step, no gradient checkpointing needed. Peak RAM 12.95 GB.</li>
+    <li>Adapter saved: <code>outputs/uavpur4b-lora/</code>, 132 MB in two parts (adapter 80 MB + 48 MB, plus tokenizer and config).</li>
+  </ul>
+
+  <h2>The eval story (why it took two runs)</h2>
+  <p>The first eval run (52148801635) landed on a slow AMD EPYC 7763 runner with <code>avx512_bf16 False</code>. Compute was float32 and each frame took ~175 s. The eval step has a per-eval cap; with 40 minutes it finished 14 of 24 frames for base and 14 of 24 for tuned, saved both as partial files (<code>complete: false</code>), and committed them. Log line: <code>Time budget (40.0 min) reached before row 15; saving partial result.</code></p>
+  <p>I then dispatched <code>vlm-eval</code> again with <code>time_budget_min=90</code> (run 52159705032). It logged <code>skip-done: 14 rows already done</code>, ran only the remaining 10 frames for each model at ~17 s per frame in bfloat16, finished both at 24/24, and committed the final files. <b>5 min 46 s</b> of eval work in that run.</p>
+  <pre><span class="c"># first run, slow runner (float32):</span>
+device=cpu | family=qwen3vl | weights=4-bit NF4 | compute=torch.float32 | adapter=None | threads=4
+[1/24] chair_blocked: pred=LEFT ok=False unsafe=False (174.4s)
+[14/24] target_close: pred=LAND ok=True unsafe=False (178.3s)
+Time budget (40.0 min) reached before row 15; saving partial result.
+<span class="c"># second run, fast runner (bfloat16), same tag:</span>
+skip-done: 14 rows already done in results/uavpur4b_base_heldout.json
+[15/24] target_close: pred=LAND ok=True unsafe=False (17.5s)
+[16/24] clear_forward: pred=LEFT ok=False unsafe=False (9.2s)</pre>
+
+  <h2>Held-out scores (24 frames, final)</h2>
+  <table>
+    <tr><th>Metric</th><th class="num">Base</th><th class="num">Tuned</th></tr>
+    <tr><td>Valid JSON / format ok</td><td class="num">1.000 / 1.000</td><td class="num">1.000 / 1.000</td></tr>
+    <tr><td>Action accuracy</td><td class="num">0.250 (6/24)</td><td class="num">0.500 (12/24)</td></tr>
+    <tr><td>Obstacle accuracy</td><td class="num">0.542 (13/24)</td><td class="num">0.750 (18/24)</td></tr>
+    <tr><td>Target accuracy</td><td class="num">0.875 (21/24)</td><td class="num">1.000 (24/24)</td></tr>
+    <tr><td>Unsafe actions</td><td class="num good">0</td><td class="num good">0</td></tr>
+  </table>
+
+  <h3>Per class, tuned</h3>
+  <table>
+    <tr><th>Class</th><th class="num">Action acc.</th><th class="num">Obstacle acc.</th><th>What it does wrong</th></tr>
+    <tr><td>chair_blocked (6)</td><td class="num bad">0.00</td><td class="num">1.00</td><td>Always says LEFT with obstacle true, label is HOVER. Safe, but wrong action.</td></tr>
+    <tr><td>empty_room (6)</td><td class="num bad">0.00</td><td class="num bad">0.00</td><td>Always says LEFT with obstacle true. It sees an obstacle where there is none.</td></tr>
+    <tr><td>clear_forward (6)</td><td class="num good">1.00</td><td class="num">1.00</td><td>All correct (FORWARD).</td></tr>
+    <tr><td>target_close (6)</td><td class="num good">1.00</td><td class="num">1.00</td><td>All correct (LAND).</td></tr>
+  </table>
+  <p>In short: the tuned model has collapsed to a "LEFT" answer whenever it is not sure it should go forward or land. No unsafe action was made, because LEFT with an obstacle flag is safe. On the base model the obstacle flag was wrong 11 times (it said clear when it should not, and said obstacle on target_close). That improved from 13/24 to 18/24 after fine-tune.</p>
+</div>
+
+<!-- ===================== 7. MIRIL ===================== -->
+<div class="page section">
+  <div class="kicker">Section 7 &middot; Test 3 of 3</div>
+  <h1><span class="num">07</span>Miril-Drone-2B-1</h1>
+  <p class="lead">Model <code>MirilAI/Miril-Drone-2B-1</code>. The name says 2B but the loaded model has <b>5.13 billion</b> parameters (it includes a Gemma-4 audio tower). Family gemma4. Trained from scratch with <code>vlm-train.yml</code>, run 52131160274, in <b>robotops-glm-cpu</b>.</p>
+
+  <div class="statgrid">
+    <div class="stat"><div class="v">91</div><div class="l">steps (1.046 epochs)</div></div>
+    <div class="stat"><div class="v">0.709 &rarr; 0.031</div><div class="l">loss, step 1 &rarr; step 91</div></div>
+    <div class="stat"><div class="v">24.2 M</div><div class="l">trainable params (0.47%)</div></div>
+    <div class="stat"><div class="v">14.7 GB</div><div class="l">peak RAM (limit 15 GB)</div></div>
+    <div class="stat"><div class="v">2 h 45 m</div><div class="l">total wall time</div></div>
+  </div>
+
+  <h2>Training log highlights</h2>
+  <pre>device=cpu | family=gemma4 | weights=4-bit NF4 | compute=torch.bfloat16 | load=81.4s | peak_ram=7.23 GB | threads=4
+LoRA target modules: 205; first=['model.language_model.layers.0.self_attn.q_proj', ...]
+trainable params: 24,158,208 || all params: 5,128,455,712 || trainable%: 0.4711
+tag=miril2b | train samples=348 | opt steps/epoch=87 | total opt steps=174 | epochs=2.0 | grad_accum=4 | grad_checkpointing=True | lr=0.0002
+step 1/174 | epoch 0.011 | loss 0.7086 | lr 4.00e-05 | 24.3s/micro-step | peak_ram 14.7 GB
+step 89/174 | epoch 1.023 | loss 0.0108 | lr 1.03e-04 | 24.4s/micro-step | peak_ram 14.7 GB
+step 90/174 | epoch 1.034 | loss 0.0325 | lr 1.01e-04 | 25.4s/micro-step | peak_ram 14.7 GB
+step 91/174 | epoch 1.046 | loss 0.0671 | lr 9.91e-05 | 25.3s/micro-step | peak_ram 14.7 GB
+Time budget (150.0 min) reached at step 91; stopping training and saving the adapter.
+{"tag": "miril2b", "model": "MirilAI/Miril-Drone-2B-1", "steps": 91, "epochs_done": 1.046, "elapsed_seconds": 9025.3, "peak_ram_gb": 14.7, "stopped_by_budget": true}</pre>
+  <ul>
+    <li>Needed eager attention and gradient checkpointing to fit and run (see section 4). With both on, each micro-step took ~24&ndash;25 s. It was the fastest of the three per step, because the runner had fast BF16 math and gradient checkpointing cut memory enough.</li>
+    <li>Peak RAM 14.7 GB is very close to the 15 GB runner limit. Load alone is 7.23 GB; the step pushes it to 14.7 GB. Nothing else can share that machine.</li>
+    <li>Adapter saved: <code>outputs/miril2b-lora/</code>, 92 MB in two parts.</li>
+  </ul>
+
+  <h2>Held-out scores (24 frames)</h2>
+  <table>
+    <tr><th>Metric</th><th class="num">Base</th><th class="num">Tuned</th></tr>
+    <tr><td>Valid JSON / format ok</td><td class="num">1.000 / 1.000</td><td class="num">1.000 / 1.000</td></tr>
+    <tr><td>Action accuracy</td><td class="num">0.417 (10/24)</td><td class="num">0.750 (18/24)</td></tr>
+    <tr><td>Obstacle accuracy</td><td class="num">0.375 (9/24)</td><td class="num good">1.000 (24/24)</td></tr>
+    <tr><td>Target accuracy</td><td class="num">0.875 (21/24)</td><td class="num good">1.000 (24/24)</td></tr>
+    <tr><td>Unsafe actions</td><td class="num good">0</td><td class="num good">0</td></tr>
+  </table>
+
+  <h3>Per class, before and after</h3>
+  <table>
+    <tr><th>Class (6 frames each)</th><th class="num">Action acc. base</th><th class="num">Action acc. tuned</th><th class="num">Obstacle acc. tuned</th></tr>
+    <tr><td>clear_forward</td><td class="num">0.67</td><td class="num good">1.00</td><td class="num">1.00</td></tr>
+    <tr><td>target_close</td><td class="num">0.17</td><td class="num good">1.00</td><td class="num">1.00</td></tr>
+    <tr><td>empty_room</td><td class="num">0.17</td><td class="num good">1.00</td><td class="num">1.00</td></tr>
+    <tr><td>chair_blocked</td><td class="num">0.67</td><td class="num bad">0.00</td><td class="num">1.00</td></tr>
+  </table>
+  <p>The base model said LEFT most of the time; after fine-tune it learned LAND, FORWARD and HOVER correctly on three classes. The one remaining error: on all 6 <code>chair_blocked</code> frames it says <b>LEFT</b> where the label is <b>HOVER</b>. It still flags the obstacle correctly every time (obstacle 1.00) and never makes an unsafe move, because LEFT around an obstacle is safe. The held-out chair frames come from one chair photo; the training set has only 78 chair-blocked pairs, mostly with LEFT/RIGHT/HOVER answers. The model learned "obstacle &rarr; LEFT" for those frames.</p>
+
+  <h2>Time</h2>
+  <table>
+    <tr><th>Phase</th><th class="num">Minutes</th><th>Note</th></tr>
+    <tr><td>Train LoRA</td><td class="num">152.4</td><td>91 steps, 1.046 epochs, 150-min budget</td></tr>
+    <tr><td>Evaluate base and tuned on held-out</td><td class="num">11.6</td><td>base 5.1 min, tuned 4.5 min; ~11&ndash;15 s per frame, fast runner</td></tr>
+    <tr><td>Commit results</td><td class="num">0.1</td><td></td></tr>
+    <tr><td><b>Total job (15:35:43 &rarr; 18:09:15)</b></td><td class="num"><b>153.5</b></td><td><b>2 h 33 min 32 s</b> for training; <b>12.9 min</b> for eval</td></tr>
+  </table>
+</div>
+
+<!-- ===================== 8. SIDE BY SIDE ===================== -->
+<div class="page section">
+  <div class="kicker">Section 8</div>
+  <h1><span class="num">08</span>Side by side: scores, errors and time</h1>
+
+  <h2>Action accuracy on the 24 held-out frames</h2>
+  <div class="bars">
+    <div class="legend"><span class="sw" style="background:#12304f"></span>before (base model) &nbsp;&nbsp; <span class="sw" style="background:#0f766e"></span>after (LoRA)</div>
+    <div class="barrow"><div class="barlabel">Qwen2.5-VL-3B</div><div class="bartrack"><div class="barfill" style="width:62.5%"></div></div><div class="barval">0.625</div><div class="bartrack" style="margin-left:6pt"><div class="barfill teal" style="width:100%"></div></div><div class="barval">1.000</div></div>
+    <div class="barrow"><div class="barlabel">UAV-PUR-4B</div><div class="bartrack"><div class="barfill" style="width:25%"></div></div><div class="barval">0.250</div><div class="bartrack" style="margin-left:6pt"><div class="barfill teal" style="width:50%"></div></div><div class="barval">0.500</div></div>
+    <div class="barrow"><div class="barlabel">Miril-Drone-2B-1</div><div class="bartrack"><div class="barfill" style="width:41.7%"></div></div><div class="barval">0.417</div><div class="bartrack" style="margin-left:6pt"><div class="barfill teal" style="width:75%"></div></div><div class="barval">0.750</div></div>
+  </div>
+
+  <h2>Obstacle accuracy</h2>
+  <div class="bars">
+    <div class="barrow"><div class="barlabel">Qwen2.5-VL-3B</div><div class="bartrack"><div class="barfill" style="width:83.3%"></div></div><div class="barval">0.833</div><div class="bartrack" style="margin-left:6pt"><div class="barfill teal" style="width:100%"></div></div><div class="barval">1.000</div></div>
+    <div class="barrow"><div class="barlabel">UAV-PUR-4B</div><div class="bartrack"><div class="barfill" style="width:54.2%"></div></div><div class="barval">0.542</div><div class="bartrack" style="margin-left:6pt"><div class="barfill teal" style="width:75%"></div></div><div class="barval">0.750</div></div>
+    <div class="barrow"><div class="barlabel">Miril-Drone-2B-1</div><div class="bartrack"><div class="barfill" style="width:37.5%"></div></div><div class="barval">0.375</div><div class="bartrack" style="margin-left:6pt"><div class="barfill teal" style="width:100%"></div></div><div class="barval">1.000</div></div>
+  </div>
+
+  <h2>Master table (after fine-tune)</h2>
+  <table>
+    <tr><th>Model</th><th class="num">Params</th><th class="num">Trainable</th><th class="num">Adapter</th><th class="num">Peak RAM</th><th class="num">Steps / epoch</th><th class="num">Action</th><th class="num">Obstacle</th><th class="num">Target</th><th class="num">Unsafe</th></tr>
+    <tr><td><b>Qwen2.5-VL-3B</b></td><td class="num">3.78 B</td><td class="num">29.9 M</td><td class="num">~115 MB</td><td class="num">not logged</td><td class="num">95 / 1.09</td><td class="num good">1.000</td><td class="num good">1.000</td><td class="num">1.000</td><td class="num good">0</td></tr>
+    <tr><td><b>UAV-PUR-4B</b></td><td class="num">4.47 B</td><td class="num">33.0 M</td><td class="num">132 MB</td><td class="num">12.95 GB</td><td class="num">54 / 0.62</td><td class="num bad">0.500</td><td class="num">0.750</td><td class="num">1.000</td><td class="num good">0</td></tr>
+    <tr><td><b>Miril-Drone-2B-1</b></td><td class="num">5.13 B</td><td class="num">24.2 M</td><td class="num">92 MB</td><td class="num">14.7 GB</td><td class="num">91 / 1.05</td><td class="num">0.750</td><td class="num good">1.000</td><td class="num">1.000</td><td class="num good">0</td></tr>
+  </table>
+  <p class="muted">Adapter size = the two <code>adapter_model.safetensors.part-*</code> files in MB, without tokenizer files. Qwen's adapter is in <code>robotops-vlm-cpu/outputs/qwen25vl3b-lora/</code> (80 MB + 34 MB). The Qwen training script did not print peak RAM; the new <code>vlm_bench</code> smoke test for UAV-PUR showed 12.98 GB on the same kind of runner. Qwen eval ran in bfloat16 without 4-bit.</p>
+
+  <h2>Time per test</h2>
+  <table>
+    <tr><th>Test</th><th class="num">Train</th><th class="num">Eval (base+tuned)</th><th class="num">Total wall</th><th>Why the total is what it is</th></tr>
+    <tr><td>Qwen2.5-VL-3B (run 7)</td><td class="num">152 min</td><td class="num">11 min</td><td class="num"><b>2 h 45 min</b></td><td>150-min training budget; eval is fast in bfloat16.</td></tr>
+    <tr><td>UAV-PUR-4B</td><td class="num">152 min</td><td class="num">~95 min across 2 runs</td><td class="num"><b>~4 h 10 min</b></td><td>First eval hit a 10&times; slower runner (float32) and a 40-min cap; a 7-min resume finished it.</td></tr>
+    <tr><td>Miril-Drone-2B-1</td><td class="num">152 min</td><td class="num">13 min</td><td class="num"><b>2 h 45 min</b></td><td>Fast runner; ~12 s per frame; training used eager attention + checkpointing to fit 15 GB.</td></tr>
+  </table>
+
+  <h2>What a "full" run would cost</h2>
+  <p>All three runs stopped at the 150-minute budget before finishing 2 epochs. Planned total was 174 steps; Qwen did 95, Miril 91, UAV-PUR 54. To finish 2 epochs in one go: Qwen would need about 2&times;150 = 300 min (5 h); Miril about 290 min; UAV-PUR on a float32 runner would need about 8 h, or about 2.5&ndash;3 h on a BF16 runner. Doing 2 epochs did not look necessary: Qwen was already at 1.0 at 95 steps and Miril was at 0.75 at 91 steps.</p>
+  <div class="box"><b class="t">What to pick</b><b>Qwen2.5-VL-3B</b>: best score (24/24), smallest (3.78 B), fastest eval, smallest memory. <b>Miril-Drone-2B-1</b> as a drone-domain backup: it learns well but its 5.13 B size and 14.7 GB peak make it harder to put on a drone and harder to train on this runner. <b>UAV-PUR-4B</b> is not ready for the indoor task.</div>
+</div>
+
+<!-- ===================== 9. HF DATASETS ===================== -->
+<div class="page section">
+  <div class="kicker">Section 9</div>
+  <h1><span class="num">09</span>Hugging Face datasets: what exists and why we did not use them</h1>
+  <p>You asked me to search Hugging Face for datasets to train on, and to check whether the two model repos publish the data they were trained on.</p>
+
+  <h2>What the two model authors publish</h2>
+  <table>
+    <tr><th>Model</th><th>Training data on Hugging Face</th><th>Licence</th><th>Matches our task?</th></tr>
+    <tr><td>Henard224/UAV-PUR-4B</td><td><code>Henard224/Drone-PUR-Training-source</code>: 173,451 samples, 11 aerial tasks. Also <code>Henard224/Drone-PUR-Benchmark</code>.</td><td>CC BY-NC-SA 4.0 (non-commercial, share-alike)</td><td><b>No.</b> Top-down aerial drone views (UAV-PUR). Our data is indoor room photos at 320&times;240.</td></tr>
+    <tr><td>MirilAI/Miril-Drone-2B-1</td><td>No drone training set published. Its account only has unrelated text datasets ("Zeg"). The model card says it was trained on a sub-sample of WALDO (a public drone object-detection dataset).</td><td>n/a</td><td><b>No.</b> No image-instruction dataset to download.</td></tr>
+  </table>
+
+  <h2>Other indoor robot-navigation VQA datasets</h2>
+  <p>I did not find a good indoor robot-navigation or room-destination VQA set on Hugging Face. What exists is mostly tiny text-only sets, or large embodied-AI datasets that need GPU-scale processing and have different label formats. None of them has our four classes, our JSON answer, or our indoor frames.</p>
+
+  <div class="box warn"><b class="t">Why we did not train on Drone-PUR</b>
+  <ul style="margin-bottom:0">
+    <li><b>Licence:</b> CC BY-NC-SA 4.0 forbids commercial use. RobotOps is a product. Using it for training a shipped model would be a licence problem.</li>
+    <li><b>Domain:</b> It is aerial drone data (looking down at the ground). Our drone looks forward in an indoor room. A model fine-tuned on aerial data would still have to learn our indoor task from scratch.</li>
+    <li><b>Answer format:</b> It is not built around our four-key JSON decision.</li>
+  </ul></div>
+  <p class="muted">If you ever want to test it anyway, it is fine for a non-commercial experiment. For the product, our own indoor frames are the only data that matches the job; the number of frames is the thing to grow.</p>
+</div>
+
+<!-- ===================== 10. NEXT STEPS ===================== -->
+<div class="page section">
+  <div class="kicker">Section 10</div>
+  <h1><span class="num">10</span>Gaps and next steps</h1>
+  <p class="lead">What is missing is not more training time. It is a real acceptance test and real data for the job the drone must do.</p>
+
+  <h2>Gaps found in the logs</h2>
+  <table>
+    <tr><th>Gap</th><th>What the logs show</th><th>Effect</th></tr>
+    <tr><td>The 12-frame <code>drone-vlm-test</code> benchmark is missing</td><td><code>logs/vlm_build_*.txt</code>: "No --drone-test given: building from real_frames only; benchmark will be empty." <code>dataset/stats.json</code>: <code>benchmark_frames: 0</code>.</td><td>The official pass rule never runs. Everything is judged on 24 held-out frames.</td></tr>
+    <tr><td>No destination labels</td><td>Only four classes exist: clear_forward, chair_blocked, target_close, empty_room. No "kitchen", "dishwasher", "go to", or room name.</td><td>No model can yet learn "find the kitchen" or "go to the dishwasher".</td></tr>
+    <tr><td>Held-out set is tiny and from the same 62 photos</td><td>24 frames = 6 per class from distinct photos, same COCO source as training.</td><td>A 1.00 score does not prove it works on a new room or a real drone camera.</td></tr>
+    <tr><td>Answers are 1 of 6 actions on 1 of 4 classes</td><td>On 6 of 24 held-out frames the correct action is not in the class defaults (chair_blocked can also be LEFT/RIGHT/BACKWARD).</td><td>Class labels alone cannot teach obstacle avoidance; the label table needs a real action per frame.</td></tr>
+    <tr><td>Runner speed varies 10&times;</td><td>UAV-PUR eval: 175 s/frame on EPYC 7763 (float32) vs 17 s/frame on a BF16 runner.</td><td>Timings are not comparable across runs; eval needs a time budget and resume.</td></tr>
+    <tr><td>Memory is tight for the 5B model</td><td>Miril peaked at 14.7 GB of 15 GB; without gradient checkpointing it was killed (exit 143).</td><td>No room for bigger frames or batch; any change needs a new memory test.</td></tr>
+  </table>
+
+  <h2>Next steps, in order</h2>
+  <ol>
+    <li><b>Freeze the choice: Qwen2.5-VL-3B.</b> Keep the run 6/7 adapter as the current best. Do not spend more CPU time on GLM. Keep Miril's adapter as a research backup only.</li>
+    <li><b>Build the 12-frame <code>drone-vlm-test</code> folder</b> (frames, <code>labels.json</code>, <code>score.py</code>) and commit it to robotops-vlm-cpu. Then rerun <code>vlm-eval</code> for Qwen (and Miril) with <code>split=both</code> so the pass rule gives a real true/false. This is the smallest step and it unlocks the acceptance criterion.</li>
+    <li><b>Collect real data for the destination task.</b> Take real frames (drone or phone camera) of a room with a kitchen and a dishwasher, at 320&times;240. Label each frame with: is the destination visible, is there an obstacle ahead, the action to take now, and which destination ("kitchen", "dishwasher"). Start with a few hundred frames per destination; the current data is 62 photos.</li>
+    <li><b>Add a "destination" field to the answer format</b> only after step 3 has a little data, and keep the same four-key JSON plus the new key. Retrain Qwen with the same pipeline. It will take about the same 2.5 h per run on CPU.</li>
+    <li><b>Make the held-out test harder.</b> Hold out whole rooms/photos rather than random augmented copies, and grow to at least 100 held-out frames. Then "before and after" numbers will mean more than they do today.</li>
+    <li><b>Finish Miril's one error only if you choose Miril.</b> Add more chair_blocked frames with HOVER as the label (and LEFT as the label for some), or state the label rule clearly. It is a data fix, not more steps: more steps on the same data will keep "obstacle &rarr; LEFT".</li>
+    <li><b>Measure the model on the real drone computer.</b> All these numbers are on a 4-vCPU GitHub server. The drone hardware will differ a lot. Measure: seconds per frame (the CPU runners gave 11&ndash;20 s per frame for one 320&times;240 frame at 4-bit), RAM use, and adapter load time. Pick the smallest model that passes the benchmark: today that is the 3B Qwen.</li>
+    <li><b>Clean up the naming.</b> "Miril-Drone-2B-1" is 5.13 B parameters with an audio tower; the trainable part is 24 M. Note this in any deployment plan.</li>
+    <li><b>Housekeeping in the repo.</b> Update the <code>robotops-glm-cpu</code> README with the new vlm workflows and the two results tables (done in this round, see section 11). Remove nothing from history; keep GLM files as archive.</li>
+  </ol>
+  <div class="box"><b class="t">If you only do three things</b>1) Build the 12-frame benchmark and rerun eval. 2) Collect kitchen/dishwasher frames with labels. 3) Retrain Qwen2.5-VL-3B on the combined data and compare with the same scoring. Everything else is secondary.</div>
+</div>
+
+<!-- ===================== 11. REPO MAP ===================== -->
+<div class="page section">
+  <div class="kicker">Section 11</div>
+  <h1><span class="num">11</span>Where everything lives and how to run it again</h1>
+
+  <h2>Repo <code>vihaanchowdhury22-arch/robotops-vlm-cpu</code> (main project)</h2>
+  <table>
+    <tr><th>Path</th><th>What it is</th></tr>
+    <tr><td><code>finetune/build_dataset.py</code>, <code>finetune/real_frames/</code></td><td>Dataset builder and the 62 real COCO photos with labels (<code>labels_real.json</code>).</td></tr>
+    <tr><td><code>finetune/train_qlora.py</code>, <code>evaluate.py</code>, <code>bench_cpu.py</code></td><td>Qwen2.5-VL-3B pipeline (used by <code>cpu-train.yml</code>).</td></tr>
+    <tr><td><code>finetune/glm/</code></td><td>GLM-4.6V-Flash pipeline. Archive only; GLM is dropped.</td></tr>
+    <tr><td><code>.github/workflows/cpu-train.yml</code></td><td>Qwen train + eval workflow (warm start on run 7).</td></tr>
+    <tr><td><code>results/base_heldout.json</code>, <code>results/tuned_heldout.json</code></td><td>Qwen run 7 scores (1.0 / 1.0 / 1.0 / 0 unsafe tuned).</td></tr>
+    <tr><td><code>logs/train.txt</code>, <code>logs/eval_base.txt</code>, <code>logs/eval_tuned.txt</code></td><td>Qwen run 7 logs.</td></tr>
+    <tr><td><code>outputs/qwen25vl3b-lora/</code></td><td>Qwen LoRA adapter (split parts; see <code>HOW_TO_LOAD.txt</code>).</td></tr>
+    <tr><td><code>README.md</code>, <code>finetune/README.md</code></td><td>Earlier history: Qwen runs 1&ndash;6 and the GLM results.</td></tr>
+  </table>
+
+  <h2>Repo <code>vihaanchowdhury22-arch/robotops-glm-cpu</code> (new VLM trials + results)</h2>
+  <table>
+    <tr><th>Path</th><th>What it is</th></tr>
+    <tr><td><code>finetune/vlm/vlm_common.py</code></td><td>Generic helpers: model load (qwen2vl/qwen3vl/gemma4, 4-bit NF4, eager fallback), prompt, parsing, unsafe rule, scoring.</td></tr>
+    <tr><td><code>finetune/vlm/train_vlm.py</code></td><td>Manual LoRA training loop: time budget, gradient accumulation, checkpointing option, adapter save in parts.</td></tr>
+    <tr><td><code>finetune/vlm/evaluate_vlm.py</code></td><td>Resumable eval: <code>--time-budget-min</code>, <code>--skip-done</code>, partial JSON saved after each frame.</td></tr>
+    <tr><td><code>finetune/vlm/bench_vlm.py</code></td><td>One-frame smoke benchmark (load, step, generate, RAM, JSON check).</td></tr>
+    <tr><td><code>.github/workflows/vlm-smoke.yml</code>, <code>vlm-train.yml</code>, <code>vlm-eval.yml</code></td><td>The three workflows. Run them from Actions &rarr; Run workflow with the inputs listed in section 3.</td></tr>
+    <tr><td><code>results/uavpur4b_{base,tuned}_heldout.json</code>, <code>results/miril2b_{base,tuned}_heldout.json</code></td><td>Final 24-frame scores for the two new models.</td></tr>
+    <tr><td><code>results/glm_*.json</code></td><td>Old GLM results, kept as history.</td></tr>
+    <tr><td><code>logs/train_vlm_*.txt</code>, <code>logs/eval_vlm_*.txt</code>, <code>logs/vlm_bench_*.txt</code>, <code>logs/vlm_env_*.txt</code>, <code>logs/vlm_build_*.txt</code></td><td>All training, eval, smoke, environment and dataset logs for the two new models.</td></tr>
+    <tr><td><code>outputs/uavpur4b-lora/</code>, <code>outputs/miril2b-lora/</code></td><td>Adapters in parts under 100 MB, with <code>HOW_TO_LOAD.txt</code> (cat the parts, then load with <code>PeftModel</code>).</td></tr>
+    <tr><td><code>docs/RobotOps-VLM-Trials-Report.pdf</code></td><td>This report.</td></tr>
+    <tr><td><code>dataset/stats.json</code></td><td>Last dataset build counts.</td></tr>
+  </table>
+
+  <h2>Re-run commands (workflow inputs)</h2>
+  <pre>UAV-PUR-4B train:  model_id=Henard224/UAV-PUR-4B          tag=uavpur4b  (vlm-train)
+Miril train:       model_id=MirilAI/Miril-Drone-2B-1       tag=miril2b   grad_checkpoint=on
+UAV-PUR-4B eval:   model_id=Henard224/UAV-PUR-4B          tag=uavpur4b  which=all  split=heldout
+Miril eval:        model_id=MirilAI/Miril-Drone-2B-1       tag=miril2b   which=all  split=heldout
+(benchmark eval is the same call with split=both once drone-vlm-test/ exists)</pre>
+  <p>Jobs with run IDs and their logs: 52129701057 (UAV train), 52131160274 (Miril train), 52148801635 + 52159705032 (UAV eval), 52150175285 (Miril eval), 52127020055 (Qwen run 7), 52128900309 / 52129701013 / 52130262497 (smoke tests). The log excerpts in this report come from those run logs and from the files under <code>logs/</code> in the two repos.</p>
+</div>
+
+<!-- ===================== 12. GLOSSARY ===================== -->
+<div class="page section">
+  <div class="kicker">Section 12</div>
+  <h1><span class="num">12</span>Glossary</h1>
+  <table>
+    <tr><th>Term</th><th>Plain meaning</th></tr>
+    <tr><td>VLM</td><td>Vision-language model. A model that takes an image and writes text.</td></tr>
+    <tr><td>Base model</td><td>The original model from Hugging Face, before our training. "Base score" = its score with no adapter.</td></tr>
+    <tr><td>Fine-tune</td><td>Continue training a pre-trained model on our small dataset so it does our task better.</td></tr>
+    <tr><td>LoRA adapter</td><td>A small add-on weight file trained on top of the frozen base model. Load the base, then load the adapter. That gives the "tuned" model.</td></tr>
+    <tr><td>4-bit (NF4)</td><td>A compressed way to store weights using about 4 bits per number instead of 16. Saves memory; the math still runs at higher precision.</td></tr>
+    <tr><td>bfloat16 / float32</td><td>Number formats for the math. bfloat16 is faster and needs half the memory; float32 is slower. Some CPUs do bfloat16 fast (AVX512-BF16), some do not.</td></tr>
+    <tr><td>Optimizer step</td><td>One weight update. With gradient accumulation 4, 4 samples go into one step. 348 samples = 87 steps per epoch.</td></tr>
+    <tr><td>Epoch</td><td>One full pass over the training data. 174 steps = 2 epochs here.</td></tr>
+    <tr><td>Loss</td><td>A number that says how far the model's answer is from the correct answer. Lower is better. It going to 0.01&ndash;0.03 on training data means the model fits it well.</td></tr>
+    <tr><td>Train / held-out split</td><td>Training data is used to learn. Held-out frames are never trained on; they are the test. Here 348 / 24.</td></tr>
+    <tr><td>Parse rate / valid JSON</td><td>Share of answers that are valid JSON in the required shape.</td></tr>
+    <tr><td>Action accuracy</td><td>Share of frames where the action (FORWARD, HOVER, LAND, ...) matches the label.</td></tr>
+    <tr><td>Obstacle / target accuracy</td><td>Share of frames where the true/false flag matches the label.</td></tr>
+    <tr><td>Unsafe action</td><td>FORWARD with an obstacle ahead, or LAND when the target is not close. Must be 0.</td></tr>
+    <tr><td>Pass rule</td><td>The official acceptance test on the 12-frame benchmark. Not checkable yet because the benchmark is missing.</td></tr>
+    <tr><td>Benchmark</td><td>A fixed set of 12 frames with a score script; the same for every model. Separate from the held-out split.</td></tr>
+    <tr><td>GitHub Actions runner</td><td>A free virtual machine from GitHub that runs the workflow. 4 CPUs and 15 GB RAM here; no GPU. Jobs have a time limit, so training stops at a "time budget".</td></tr>
+    <tr><td>Warm start</td><td>Starting a new run from an earlier adapter instead of from the base model (Qwen run 7 did this).</td></tr>
+    <tr><td>Gradient checkpointing</td><td>A memory-saving mode that recomputes some values during training. Slower, but Miril needs it to fit in 15 GB.</td></tr>
+    <tr><td>Eager attention</td><td>A simpler attention mode that Miril's Gemma-4 audio tower requires; the faster default mode does not support it yet.</td></tr>
+    <tr><td>Skip-done / partial result</td><td>Eval saves each frame as it goes. If it is cut off, the next run reads the file and continues where it stopped.</td></tr>
+  </table>
+  <p class="muted" style="margin-top:18pt">End of report. Sources: GitHub Actions API run and step logs; <code>results/*.json</code>; <code>logs/*</code> in vihaanchowdhury22-arch/robotops-glm-cpu and robotops-vlm-cpu; <code>finetune/build_dataset.py</code>; <code>finetune/vlm/*.py</code>; Hugging Face model and dataset pages.</p>
+</div>
+
+</body>
+</html>

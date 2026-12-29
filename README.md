@@ -8,6 +8,8 @@
 > - Adapter: `outputs/qwen25vl3b-guard2-lora/`. Guide: [`docs/GUARD_MODE.md`](docs/GUARD_MODE.md). Fixed eval set: `dataset_guard_eval/`.
 > - Limits: fixed CCTV-style images, not real drone footage; one decision per frame; no track ID across frames.
 >
+> **Reviewer map:** start with [`docs/CODE_REVIEW.md`](docs/CODE_REVIEW.md) for the full code and data reading order, known limits, and reproduction commands.
+>
 > **Update 27 Dec 2026 - full report:** [`docs/RobotOps-VLM-Trials-Report.pdf`](docs/RobotOps-VLM-Trials-Report.pdf) explains the whole process (task, data, method, every run, logs, scores, timings, Hugging Face dataset findings, next steps).
 >
 > **GLM-4.6V-Flash is dropped** (10.3B, no gain over its base, too big for the drone). Its results stay in the repo as history only.
@@ -92,15 +94,24 @@ Run 4's job log is `logs/actions_run_51954177000.txt`; the full Qwen run history
 
 | Path | Content |
 |---|---|
-| `finetune/` | Qwen2.5-VL-3B-Instruct pipeline: `build_dataset.py`, `train_qlora.py`, `evaluate.py`, `bench_cpu.py`, `README.md` |
-| `finetune/glm/` | GLM-4.6V-Flash 4-bit QLoRA pipeline: `train_glm.py`, `evaluate_glm.py`, `bench_glm.py`, `README.md` |
-| `.github/workflows/cpu-train.yml` | Qwen train + eval workflow |
-| `.github/workflows/glm-smoke.yml`, `glm-train.yml`, `glm-eval.yml` | GLM workflows: benchmark, train, eval |
-| `results/` | Real result JSONs (`*_heldout.json`; Qwen files keep their original names) |
-| `logs/` | Real run logs (`logs/glm_*` for GLM, `logs/build_glm.txt` for the GLM dataset build) |
-| `outputs/qwen25vl3b-lora/` | Qwen LoRA adapter (split parts, see `HOW_TO_LOAD.txt`) |
-| `outputs/glm46v-flash-lora/` | GLM LoRA adapter (in `robotops-glm-cpu`) |
-| `dataset/stats.json` | Dataset counts |
+| `docs/CODE_REVIEW.md` | Reviewer guide: final state, read order, limits, reproduce commands |
+| `docs/GUARD_MODE.md` | Guard-mode task, label rules, run 1 and run 2 tables, limits |
+| `docs/RobotOps-VLM-Trials-Report.pdf` | Full trial report (through 27 Dec, before guard mode) |
+| `docs/report_source/report.html` | HTML source of the report PDF |
+| `finetune/` | Qwen2.5-VL-3B pipeline: `build_guard_dataset.py` (final), `build_dataset.py`, `train_qlora.py`, `evaluate.py`, `README.md` |
+| `finetune/glm/` | Dropped GLM-4.6V-Flash trial code (history) |
+| `.github/workflows/guard-train.yml`, `guard-train2.yml` | Guard run 1 and final run 2 train + eval workflows |
+| `.github/workflows/cpu-train.yml` | Old red-box Qwen train + eval workflow (run 7) |
+| `.github/workflows/glm-smoke.yml`, `glm-train.yml`, `glm-eval.yml` | Dropped GLM workflows (history) |
+| `dataset_guard_eval/` | Fixed 88-frame held-out set with images (old + guard) |
+| `dataset_guard2/` | Final run-2 focused data: 112 train + 88 held-out rows, images, stats |
+| `dataset/`, `dataset_guard/` | Old and run-1 dataset stats (full sets are rebuilt by scripts) |
+| `results/` | Real result JSONs (`guard2_tuned_heldout.json` is final) |
+| `logs/` | Real run logs (`guard2_*` are final) |
+| `outputs/qwen25vl3b-guard2-lora/` | Final guard adapter (split parts, see `HOW_TO_LOAD.txt`) |
+| `outputs/qwen25vl3b-guard-lora/`, `outputs/qwen25vl3b-lora/` | Earlier guard run 1 and old-only run 7 adapters (history) |
+| `archive/colab_kit/` | Older standalone Colab kit (history, not final pipeline) |
+| `outputs/glm46v-flash-lora/` | GLM adapter (in `robotops-glm-cpu`) |
 
 ## GLM runner setup
 

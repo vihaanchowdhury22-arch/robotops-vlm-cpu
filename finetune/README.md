@@ -8,12 +8,20 @@ folder was trained on a paid service.
 `train_qlora.py` and `evaluate.py` pick the device by themselves: CUDA when
 available, else CPU (`--device auto` by default; `cpu` or `cuda` to force).
 
+> **Guard-mode update (28 Dec 2026):** the final model adds GUARD MODE person
+> tracking. See [`../docs/GUARD_MODE.md`](../docs/GUARD_MODE.md) and the review
+> guide [`../docs/CODE_REVIEW.md`](../docs/CODE_REVIEW.md). The final data
+> builder is `build_guard_dataset.py`. This guide and the Colab notebook describe
+> the earlier red-box workflow; the notebook is kept in
+> [`../archive/colab_kit/`](../archive/colab_kit/).
+
 ## Files
 
 | File | Purpose |
 |---|---|
-| `drone_vlm_qlora_colab.ipynb` | End-to-end Colab notebook: install, dataset, train, evaluate, save adapter to Drive/Hub |
+| `../archive/colab_kit/finetune/drone_vlm_qlora_colab.ipynb` | Older end-to-end Colab notebook (archived; red-box workflow, not guard mode) |
 | `build_dataset.py` | Builds the chat-format JSONL dataset (200–400 pairs, 10% held out) |
+| `build_guard_dataset.py` | Builds the guard-mode + old replay dataset from Hugging Face `abhinand4as/people-luggage-detection` (final task) |
 | `make_real_frames.py` | Rebuilds `real_frames/` from COCO val2017 (permissive licenses only) |
 | `real_frames/` | 62 real room photos at 320x240 (14 chair rooms + 16 rooms × {forward, target, empty}) + `labels_real.json` + `credits.json` |
 | `train_qlora.py` | GPU: 4-bit QLoRA (NF4, r=16, alpha=32). CPU: plain LoRA. Vision tower frozen, adapter-only output, checkpoint/resume |

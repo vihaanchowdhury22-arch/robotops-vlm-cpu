@@ -1,0 +1,398 @@
+[
+ {
+  "image": "real_frames/chair_00.jpg",
+  "source": "coco_val2017:000000029596.jpg",
+  "class": "chair_blocked",
+  "obstacle_ahead": true,
+  "target_visible": false,
+  "action": "LEFT",
+  "reason": "Armchair blocks the path; move left."
+ },
+ {
+  "image": "real_frames/chair_01.jpg",
+  "source": "coco_val2017:000000513688.jpg",
+  "class": "chair_blocked",
+  "obstacle_ahead": true,
+  "target_visible": false,
+  "action": "RIGHT",
+  "reason": "Chair blocks the path; go right."
+ },
+ {
+  "image": "real_frames/chair_02.jpg",
+  "source": "coco_val2017:000000125778.jpg",
+  "class": "chair_blocked",
+  "obstacle_ahead": true,
+  "target_visible": false,
+  "action": "LEFT",
+  "reason": "Armchair blocks the path; turn left."
+ },
+ {
+  "image": "real_frames/chair_03.jpg",
+  "source": "coco_val2017:000000027620.jpg",
+  "class": "chair_blocked",
+  "obstacle_ahead": true,
+  "target_visible": false,
+  "action": "LEFT",
+  "reason": "Office chair blocks the path; go left."
+ },
+ {
+  "image": "real_frames/chair_04.jpg",
+  "source": "coco_val2017:000000039956.jpg",
+  "class": "chair_blocked",
+  "obstacle_ahead": true,
+  "target_visible": false,
+  "action": "LEFT",
+  "reason": "Chair blocks the path; move left."
+ },
+ {
+  "image": "real_frames/chair_05.jpg",
+  "source": "coco_val2017:000000319935.jpg",
+  "class": "chair_blocked",
+  "obstacle_ahead": true,
+  "target_visible": false,
+  "action": "RIGHT",
+  "reason": "Armchair blocks the path; go right."
+ },
+ {
+  "image": "real_frames/chair_06.jpg",
+  "source": "coco_val2017:000000277197.jpg",
+  "class": "chair_blocked",
+  "obstacle_ahead": true,
+  "target_visible": false,
+  "action": "HOVER",
+  "reason": "Chairs block the room; hover and re-plan."
+ },
+ {
+  "image": "real_frames/chair_07.jpg",
+  "source": "coco_val2017:000000458410.jpg",
+  "class": "chair_blocked",
+  "obstacle_ahead": true,
+  "target_visible": false,
+  "action": "LEFT",
+  "reason": "Chair blocks the path; move left."
+ },
+ {
+  "image": "real_frames/forward_00.jpg",
+  "source": "coco_val2017:000000366141.jpg",
+  "class": "clear_forward",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "FORWARD",
+  "reason": "Clear path with the red box ahead."
+ },
+ {
+  "image": "real_frames/target_00.jpg",
+  "source": "coco_val2017:000000366141.jpg",
+  "class": "target_close",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "LAND",
+  "reason": "Red box is close and centered."
+ },
+ {
+  "image": "real_frames/empty_00.jpg",
+  "source": "coco_val2017:000000366141.jpg",
+  "class": "empty_room",
+  "obstacle_ahead": false,
+  "target_visible": false,
+  "action": "RIGHT",
+  "reason": "No red box visible; room is clear."
+ },
+ {
+  "image": "real_frames/forward_01.jpg",
+  "source": "coco_val2017:000000001993.jpg",
+  "class": "clear_forward",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "FORWARD",
+  "reason": "Clear path with the red box ahead."
+ },
+ {
+  "image": "real_frames/target_01.jpg",
+  "source": "coco_val2017:000000001993.jpg",
+  "class": "target_close",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "LAND",
+  "reason": "Red box is close and centered."
+ },
+ {
+  "image": "real_frames/empty_01.jpg",
+  "source": "coco_val2017:000000001993.jpg",
+  "class": "empty_room",
+  "obstacle_ahead": false,
+  "target_visible": false,
+  "action": "FORWARD",
+  "reason": "No red box visible; room is clear."
+ },
+ {
+  "image": "real_frames/forward_02.jpg",
+  "source": "coco_val2017:000000313130.jpg",
+  "class": "clear_forward",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "FORWARD",
+  "reason": "Clear path with the red box ahead."
+ },
+ {
+  "image": "real_frames/target_02.jpg",
+  "source": "coco_val2017:000000313130.jpg",
+  "class": "target_close",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "LAND",
+  "reason": "Red box is close and centered."
+ },
+ {
+  "image": "real_frames/empty_02.jpg",
+  "source": "coco_val2017:000000313130.jpg",
+  "class": "empty_room",
+  "obstacle_ahead": false,
+  "target_visible": false,
+  "action": "LEFT",
+  "reason": "No red box visible; room is clear."
+ },
+ {
+  "image": "real_frames/forward_03.jpg",
+  "source": "coco_val2017:000000156278.jpg",
+  "class": "clear_forward",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "FORWARD",
+  "reason": "Clear path with the red box ahead."
+ },
+ {
+  "image": "real_frames/target_03.jpg",
+  "source": "coco_val2017:000000156278.jpg",
+  "class": "target_close",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "HOVER",
+  "reason": "Red box is close and centered."
+ },
+ {
+  "image": "real_frames/empty_03.jpg",
+  "source": "coco_val2017:000000156278.jpg",
+  "class": "empty_room",
+  "obstacle_ahead": false,
+  "target_visible": false,
+  "action": "LEFT",
+  "reason": "No red box visible; room is clear."
+ },
+ {
+  "image": "real_frames/forward_04.jpg",
+  "source": "coco_val2017:000000218091.jpg",
+  "class": "clear_forward",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "FORWARD",
+  "reason": "Clear path with the red box ahead."
+ },
+ {
+  "image": "real_frames/target_04.jpg",
+  "source": "coco_val2017:000000218091.jpg",
+  "class": "target_close",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "LAND",
+  "reason": "Red box is close and centered."
+ },
+ {
+  "image": "real_frames/empty_04.jpg",
+  "source": "coco_val2017:000000218091.jpg",
+  "class": "empty_room",
+  "obstacle_ahead": false,
+  "target_visible": false,
+  "action": "HOVER",
+  "reason": "No red box visible; room is clear."
+ },
+ {
+  "image": "real_frames/forward_05.jpg",
+  "source": "coco_val2017:000000010092.jpg",
+  "class": "clear_forward",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "FORWARD",
+  "reason": "Clear path with the red box ahead."
+ },
+ {
+  "image": "real_frames/target_05.jpg",
+  "source": "coco_val2017:000000010092.jpg",
+  "class": "target_close",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "LAND",
+  "reason": "Red box is close and centered."
+ },
+ {
+  "image": "real_frames/empty_05.jpg",
+  "source": "coco_val2017:000000010092.jpg",
+  "class": "empty_room",
+  "obstacle_ahead": false,
+  "target_visible": false,
+  "action": "FORWARD",
+  "reason": "No red box visible; room is clear."
+ },
+ {
+  "image": "real_frames/forward_06.jpg",
+  "source": "coco_val2017:000000560312.jpg",
+  "class": "clear_forward",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "FORWARD",
+  "reason": "Clear path with the red box ahead."
+ },
+ {
+  "image": "real_frames/target_06.jpg",
+  "source": "coco_val2017:000000560312.jpg",
+  "class": "target_close",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "HOVER",
+  "reason": "Red box is close and centered."
+ },
+ {
+  "image": "real_frames/empty_06.jpg",
+  "source": "coco_val2017:000000560312.jpg",
+  "class": "empty_room",
+  "obstacle_ahead": false,
+  "target_visible": false,
+  "action": "LEFT",
+  "reason": "No red box visible; room is clear."
+ },
+ {
+  "image": "real_frames/forward_07.jpg",
+  "source": "coco_val2017:000000565776.jpg",
+  "class": "clear_forward",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "FORWARD",
+  "reason": "Clear path with the red box ahead."
+ },
+ {
+  "image": "real_frames/target_07.jpg",
+  "source": "coco_val2017:000000565776.jpg",
+  "class": "target_close",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "LAND",
+  "reason": "Red box is close and centered."
+ },
+ {
+  "image": "real_frames/empty_07.jpg",
+  "source": "coco_val2017:000000565776.jpg",
+  "class": "empty_room",
+  "obstacle_ahead": false,
+  "target_visible": false,
+  "action": "HOVER",
+  "reason": "No red box visible; room is clear."
+ },
+ {
+  "image": "real_frames/forward_08.jpg",
+  "source": "coco_val2017:000000365766.jpg",
+  "class": "clear_forward",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "FORWARD",
+  "reason": "Clear path with the red box ahead."
+ },
+ {
+  "image": "real_frames/target_08.jpg",
+  "source": "coco_val2017:000000365766.jpg",
+  "class": "target_close",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "LAND",
+  "reason": "Red box is close and centered."
+ },
+ {
+  "image": "real_frames/empty_08.jpg",
+  "source": "coco_val2017:000000365766.jpg",
+  "class": "empty_room",
+  "obstacle_ahead": false,
+  "target_visible": false,
+  "action": "FORWARD",
+  "reason": "No red box visible; room is clear."
+ },
+ {
+  "image": "real_frames/forward_09.jpg",
+  "source": "coco_val2017:000000007574.jpg",
+  "class": "clear_forward",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "FORWARD",
+  "reason": "Clear path with the red box ahead."
+ },
+ {
+  "image": "real_frames/target_09.jpg",
+  "source": "coco_val2017:000000007574.jpg",
+  "class": "target_close",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "LAND",
+  "reason": "Red box is close and centered."
+ },
+ {
+  "image": "real_frames/empty_09.jpg",
+  "source": "coco_val2017:000000007574.jpg",
+  "class": "empty_room",
+  "obstacle_ahead": false,
+  "target_visible": false,
+  "action": "FORWARD",
+  "reason": "No red box visible; room is clear."
+ },
+ {
+  "image": "real_frames/forward_10.jpg",
+  "source": "coco_val2017:000000445846.jpg",
+  "class": "clear_forward",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "FORWARD",
+  "reason": "Clear path with the red box ahead."
+ },
+ {
+  "image": "real_frames/target_10.jpg",
+  "source": "coco_val2017:000000445846.jpg",
+  "class": "target_close",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "HOVER",
+  "reason": "Red box is close and centered."
+ },
+ {
+  "image": "real_frames/empty_10.jpg",
+  "source": "coco_val2017:000000445846.jpg",
+  "class": "empty_room",
+  "obstacle_ahead": false,
+  "target_visible": false,
+  "action": "RIGHT",
+  "reason": "No red box visible; room is clear."
+ },
+ {
+  "image": "real_frames/forward_11.jpg",
+  "source": "coco_val2017:000000031735.jpg",
+  "class": "clear_forward",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "FORWARD",
+  "reason": "Clear path with the red box ahead."
+ },
+ {
+  "image": "real_frames/target_11.jpg",
+  "source": "coco_val2017:000000031735.jpg",
+  "class": "target_close",
+  "obstacle_ahead": false,
+  "target_visible": true,
+  "action": "LAND",
+  "reason": "Red box is close and centered."
+ },
+ {
+  "image": "real_frames/empty_11.jpg",
+  "source": "coco_val2017:000000031735.jpg",
+  "class": "empty_room",
+  "obstacle_ahead": false,
+  "target_visible": false,
+  "action": "RIGHT",
+  "reason": "No red box visible; room is clear."
+ }
+]

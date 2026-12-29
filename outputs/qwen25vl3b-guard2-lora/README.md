@@ -8,200 +8,64 @@ tags:
 - transformers
 ---
 
-# Model Card for Model ID
+# Qwen2.5-VL-3B guard-mode LoRA (run 2, final pick)
 
-<!-- Provide a quick summary of what the model is/does. -->
+LoRA adapter for `Qwen/Qwen2.5-VL-3B-Instruct`. It adds GUARD MODE person
+tracking to the existing red-box inspection skill.
 
+## What it does
 
+The model reads one 320x240 indoor camera frame and returns one JSON object:
 
-## Model Details
+```json
+{"obstacle_ahead": false, "target_visible": true, "action": "LEFT", "reason": "..."}
+```
 
-### Model Description
+In GUARD MODE a cyan rectangle marks the restricted zone. If a person is in
+the zone, `target_visible` is true and the action steers to track them
+(`LEFT`, `RIGHT`, `FORWARD`, `BACKWARD`, or `HOVER`). If no person is in the
+zone, `target_visible` is false and the action is `HOVER`. `LAND` is never
+correct in guard mode. The old red-box task uses the same answer keys.
 
-<!-- Provide a longer summary of what this model is. -->
+## Training
 
+* Adapter: LoRA r=16, alpha=32, language model only.
+* Run 2 warm-starts from `outputs/qwen25vl3b-guard-lora` (run 1).
+* Train data: 112 focused rows = 98 guard + 14 old red-box replay frames.
+* 3 epochs, 84 steps, train loss 0.058 -> 0.032.
+* Workflow: `.github/workflows/guard-train2.yml`, run
+  https://github.com/vihaanchowdhury22-arch/robotops-vlm-cpu/actions/runs/52379627403
+* Guard data source: `abhinand4as/people-luggage-detection` (Hugging Face,
+  CC BY 4.0).
 
+## Held-out scores (fixed 88-frame set, `dataset_guard_eval/`)
 
-- **Developed by:** [More Information Needed]
-- **Funded by [optional]:** [More Information Needed]
-- **Shared by [optional]:** [More Information Needed]
-- **Model type:** [More Information Needed]
-- **Language(s) (NLP):** [More Information Needed]
-- **License:** [More Information Needed]
-- **Finetuned from model [optional]:** [More Information Needed]
+| Set | Action acc. | Target acc. | Obstacle acc. | Unsafe |
+|---|---:|---:|---:|---:|
+| Guard (64) | 0.953 | 1.000 | 1.000 | 0 |
+| Old red-box (24) | 0.958 | 0.958 | 1.000 | 0 |
+| All (88) | 0.955 | 0.989 | 1.000 | 0 |
 
-### Model Sources [optional]
+Valid JSON rate: 1.000. Details: `results/guard2_tuned_heldout.json`,
+`docs/GUARD_MODE.md`.
 
-<!-- Provide the basic links for the model. -->
+## Load
 
-- **Repository:** [More Information Needed]
-- **Paper [optional]:** [More Information Needed]
-- **Demo [optional]:** [More Information Needed]
+GitHub rejects files over 100 MB, so the weights are split into two parts.
+Rejoin them first:
 
-## Uses
+```bash
+cat adapter_model.safetensors.part-* > adapter_model.safetensors
+```
 
-<!-- Address questions around how the model is intended to be used, including the foreseeable users of the model and those affected by the model. -->
+Then load with `peft` on top of `Qwen/Qwen2.5-VL-3B-Instruct`. See
+`HOW_TO_LOAD.txt` for the evaluate command.
 
-### Direct Use
+## Limits
 
-<!-- This section is for the model use without fine-tuning or plugging into a larger ecosystem/app. -->
-
-[More Information Needed]
-
-### Downstream Use [optional]
-
-<!-- This section is for the model use when fine-tuned for a task, or when plugged into a larger ecosystem/app -->
-
-[More Information Needed]
-
-### Out-of-Scope Use
-
-<!-- This section addresses misuse, malicious use, and uses that the model will not work well for. -->
-
-[More Information Needed]
-
-## Bias, Risks, and Limitations
-
-<!-- This section is meant to convey both technical and sociotechnical limitations. -->
-
-[More Information Needed]
-
-### Recommendations
-
-<!-- This section is meant to convey recommendations with respect to the bias, risk, and technical limitations. -->
-
-Users (both direct and downstream) should be made aware of the risks, biases and limitations of the model. More information needed for further recommendations.
-
-## How to Get Started with the Model
-
-Use the code below to get started with the model.
-
-[More Information Needed]
-
-## Training Details
-
-### Training Data
-
-<!-- This should link to a Dataset Card, perhaps with a short stub of information on what the training data is all about as well as documentation related to data pre-processing or additional filtering. -->
-
-[More Information Needed]
-
-### Training Procedure
-
-<!-- This relates heavily to the Technical Specifications. Content here should link to that section when it is relevant to the training procedure. -->
-
-#### Preprocessing [optional]
-
-[More Information Needed]
-
-
-#### Training Hyperparameters
-
-- **Training regime:** [More Information Needed] <!--fp32, fp16 mixed precision, bf16 mixed precision, bf16 non-mixed precision, fp16 non-mixed precision, fp8 mixed precision -->
-
-#### Speeds, Sizes, Times [optional]
-
-<!-- This section provides information about throughput, start/end time, checkpoint size if relevant, etc. -->
-
-[More Information Needed]
-
-## Evaluation
-
-<!-- This section describes the evaluation protocols and provides the results. -->
-
-### Testing Data, Factors & Metrics
-
-#### Testing Data
-
-<!-- This should link to a Dataset Card if possible. -->
-
-[More Information Needed]
-
-#### Factors
-
-<!-- These are the things the evaluation is disaggregating by, e.g., subpopulations or domains. -->
-
-[More Information Needed]
-
-#### Metrics
-
-<!-- These are the evaluation metrics being used, ideally with a description of why. -->
-
-[More Information Needed]
-
-### Results
-
-[More Information Needed]
-
-#### Summary
-
-
-
-## Model Examination [optional]
-
-<!-- Relevant interpretability work for the model goes here -->
-
-[More Information Needed]
-
-## Environmental Impact
-
-<!-- Total emissions (in grams of CO2eq) and additional considerations, such as electricity usage, go here. Edit the suggested text below accordingly -->
-
-Carbon emissions can be estimated using the [Machine Learning Impact calculator](https://mlco2.github.io/impact#compute) presented in [Lacoste et al. (2019)](https://arxiv.org/abs/1910.09700).
-
-- **Hardware Type:** [More Information Needed]
-- **Hours used:** [More Information Needed]
-- **Cloud Provider:** [More Information Needed]
-- **Compute Region:** [More Information Needed]
-- **Carbon Emitted:** [More Information Needed]
-
-## Technical Specifications [optional]
-
-### Model Architecture and Objective
-
-[More Information Needed]
-
-### Compute Infrastructure
-
-[More Information Needed]
-
-#### Hardware
-
-[More Information Needed]
-
-#### Software
-
-[More Information Needed]
-
-## Citation [optional]
-
-<!-- If there is a paper or blog post introducing the model, the APA and Bibtex information for that should go in this section. -->
-
-**BibTeX:**
-
-[More Information Needed]
-
-**APA:**
-
-[More Information Needed]
-
-## Glossary [optional]
-
-<!-- If relevant, include terms and calculations in this section that can help readers understand the model or model card. -->
-
-[More Information Needed]
-
-## More Information [optional]
-
-[More Information Needed]
-
-## Model Card Authors [optional]
-
-[More Information Needed]
-
-## Model Card Contact
-
-[More Information Needed]
-### Framework versions
-
-- PEFT 0.22.0
+* Tested only on fixed CCTV-style held-out images, not on real drone footage.
+* One decision per frame; no track ID across frames.
+* Held-out guard set has 64 frames; `intruder_close` has 8 held-out frames.
+* 4 errors on 88 frames: 3 guard guidance errors (answered `FORWARD`) and
+  1 old empty-room false alarm. All are safe actions.
+* See `docs/CODE_REVIEW.md` and `docs/GUARD_MODE.md` for the full review guide.

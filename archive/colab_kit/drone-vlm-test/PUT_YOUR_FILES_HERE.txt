@@ -1,0 +1,6 @@
+Put your drone-vlm-test files in this folder:
+  - frames/       (12 PNG camera frames, 320x240)
+  - labels.json   (class labels: clear_forward, chair_blocked, target_close, empty_room)
+  - score.py      (optional, kept for reference)
+Then zip the RobotOps_Colab_Kit folder and upload it to Google Drive, or upload
+the zip when the Colab notebook opens its file picker.

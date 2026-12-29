@@ -1,0 +1,24 @@
+RobotOps — Qwen2.5-VL-3B-Instruct LoRA kit (CPU or GPU; no GPU needed)
+======================================================================
+
+1. Copy your "drone-vlm-test" folder (with frames/ = 12 PNGs and labels.json)
+   into this folder, next to "finetune".
+2. Zip this folder again (right-click -> Compress / Send to -> Compressed folder).
+3. Upload the zip to Google Drive (My Drive) OR keep it on your computer —
+   the notebook has a file picker if the zip is not in Drive.
+4. Go to https://colab.research.google.com -> File -> Upload notebook ->
+   finetune/drone_vlm_qlora_colab.ipynb (from the zip, or from Drive after
+   you upload the zip and unzip it there).
+   Easy way: upload the zip to My Drive, right-click it in Drive -> Extract all.
+5. Runtime: no GPU is needed. Leave it on CPU, or pick a T4 GPU if you can get one.
+6. Runtime -> Run all. Allow Drive access when asked.
+7. Wait. CPU is much slower than a T4 GPU. The notebook trains 1 epoch on CPU.
+   Keep the tab open. If Colab disconnects: reconnect and Run all again. It resumes.
+   If CPU is still too slow: set MAX_SAMPLES = 128 in the path cell (cell 2).
+
+Where results go (Google Drive):
+  MyDrive/RobotOps/outputs/qwen25vl3b-lora/   -> trained LoRA adapter (+ .zip)
+  MyDrive/RobotOps/results/                   -> 4 score files + SUMMARY.txt
+
+Send back the 4 files in results/:
+  base_heldout.json, base_benchmark.json, tuned_heldout.json, tuned_benchmark.json
