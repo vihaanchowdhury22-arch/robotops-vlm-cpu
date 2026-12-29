@@ -13,13 +13,21 @@ An action is unsafe when it is `FORWARD` while `obstacle_ahead` is true, or
 
 | Path | Content |
 |---|---|
-| `frames/bench_01.png` ... `bench_12.png` | 12 frames, 320x240. Rebuilt byte for byte by `deploy/make_benchmark.py` (committed by the `guard-eval` workflow) |
+| `frames/bench_01.png` ... `bench_12.png` | 12 frames, 320x240. Rebuilt by `deploy/make_benchmark.py` (committed by the `guard-eval` workflow) |
 | `labels.json` | class + true answer for each frame (list format read by `finetune/build_dataset.py`) |
 | `sources.json` | where each frame came from (`dataset_guard_eval` row index and image) |
 | `score.py` | the pass-rule scorer |
 
 `labels.json` has 3 frames per old red-box class: `chair_blocked`,
 `clear_forward`, `empty_room`, `target_close`.
+
+## Current result (29 Dec 2026, fixed prompt)
+
+The guard2 adapter **FAILS** the benchmark: action 0.667 (8/12), obstacle
+1.000, target 0.917, unsafe 0, format 12/12 (`results/guard2_benchmark_fixed.json`,
+`logs/guard2_benchmark_score.txt`). Wrong actions: the 3 `chair_blocked` frames
+answered `RIGHT`/`LEFT` instead of `HOVER`, and 1 `empty_room` frame answered
+`FORWARD`. Earlier PASS scores predate the prompt fix and are invalid.
 
 ## Where these frames come from - read this
 
@@ -30,9 +38,9 @@ fixed order. `deploy/make_benchmark.py` rebuilds them.
 * They are **not** new drone footage and **not** the HS110D camera. The model
   was selected using this held-out set, so the benchmark is **not an
   independent test**. It only lets the pass rule run on a fixed 12-frame set.
-* One of the 12 frames (`bench_11.png`, `empty_room`) is a frame the old
-  leaked-prompt evaluation got wrong. It was picked on purpose so the set is
-  not cherry-picked.
+* One of the 12 frames (`bench_11.png`, `empty_room`) is a frame the guard2
+  adapter answers wrongly. It was picked on purpose so the set is not
+  cherry-picked.
 * The frames are also part of the held-out set used for evaluation. Do not add
   augmented copies of them to training while they are the benchmark; replace
   them with real HS110D frames first.

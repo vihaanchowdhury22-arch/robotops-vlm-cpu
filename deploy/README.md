@@ -20,6 +20,48 @@ action** per frame. The laptop is a **ground observer**. It does not fly a drone
 * The model has **never been tested on real drone footage**. Its scores were
   measured on fixed indoor CCTV-style images (`dataset_guard_eval/`). Real
   frames with motion blur and changing height must be tested.
+* **The model is weak and experimental.** See "Model quality" below before you
+  trust any suggestion.
+
+## How video gets to the laptop - read this
+
+`copilot.py` reads the **laptop webcam** (`--camera 0`), a **video file**
+(`--video clip.mp4`) or a **folder of images** (`--dir frames`). The HS110D
+camera is **not** a laptop camera: its live video goes to the Holy Stone phone
+app through the drone's WiFi, not to the laptop.
+
+So today you have two honest ways to use the kit:
+
+1. **Desk demo (laptop webcam):** the model watches what the laptop sees. It
+   proves the pipeline, the speed and the safety layer on your machine.
+2. **Recorded drone video:** use the phone app's record function while you
+   fly (or hold the drone and film the room), copy the file to the laptop, then
+   `python deploy/copilot.py --video drone_clip.mp4 --mode guard`. The laptop
+   shows a suggestion per frame after the flight; it is not live.
+
+A live link from the HS110D to the laptop is not available: the drone has no
+SDK and no documented video stream for computers. A different drone with a
+computer link (for example a Ryze Tello with its UDP SDK, or a PX4/ArduPilot
+quad with a companion computer) is needed for live suggestions from the drone
+camera.
+
+## Model quality - read this
+
+The adapter in this kit (`outputs/qwen25vl3b-guard2-lora`) was **re-tested with a
+fixed evaluator on 29 Dec 2026**. The old scores were invalid (the evaluator
+leaked the gold answer into the prompt). The honest numbers on the 88 held-out
+frames are: valid JSON 100%, no unsafe action, obstacle flag 100% correct, but
+**action (steering) accuracy 0.344 on guard frames and 0.708 on old red-box
+frames**. It **fails** the guard rule and the 12-frame benchmark (8/12 = 0.667,
+needs 0.80). See the banner in the root `README.md`.
+
+So treat every suggestion as **experimental**. The safety layer still holds:
+no valid JSON -> `HOVER`, `LAND` is not allowed in guard mode, `FORWARD` with
+`obstacle_ahead` -> `HOVER`. The human pilot decides and keeps full control.
+The base model (`--no-adapter`) is worse: 17 unsafe actions and obstacle accuracy
+0.841 on the same 88 frames. Do not use it as a fallback.
+The fine-tune did fix safety (17 -> 0 unsafe actions) and the obstacle flag
+(0.841 -> 1.000), and it doubled old red-box action accuracy (0.25 -> 0.71-0.75).
 
 ## What the kit does
 
@@ -129,7 +171,7 @@ adapter), or a machine with a GPU. Do not fly with an action older than 1 s.
 | Mode | RAM / VRAM | Speed |
 |---|---|---|
 | CPU float32 | 12-14 GB RAM | slow |
-| CPU bfloat16 | 6-7 GB RAM | fast only on CPUs with AVX512-BF16 / AMX; about 100x slower without it |
+| CPU bfloat16 | 6-7 GB RAM | fast only on CPUs with AVX512-BF16 / AMX; much slower without it |
 | CUDA 4-bit NF4 | about 3 GB VRAM | needs `bitsandbytes` and an NVIDIA GPU |
 
 Many Vivobooks have 8 GB RAM, no NVIDIA GPU and no AVX512-BF16. `doctor.py`
