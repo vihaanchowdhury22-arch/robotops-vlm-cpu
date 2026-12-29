@@ -10,9 +10,27 @@ by the user prompt.
 
 > **29 Dec 2026 - the run 1 and run 2 scores in this file are inflated.** They
 > came from `finetune/evaluate.py`, which put the gold answer in the prompt (see
-> `docs/CODE_REVIEW.md`). The bug is fixed. The honest re-evaluation of the
-> guard2 adapter is `.github/workflows/guard-eval.yml` -> `results/guard_eval_tuned_fixed.json`.
-> Do not quote the run 1 / run 2 score tables as model results.
+> `docs/CODE_REVIEW.md`). The bug is fixed. Do not quote the score tables below
+> as model results.
+>
+> **Honest results with the fixed prompt** (`.github/workflows/guard-eval.yml`, 88-frame held-out set):
+>
+> | Model | Guard action | Guard target | Old action | Unsafe | Valid JSON |
+> |---|---:|---:|---:|---:|---:|
+> | base Qwen2.5-VL-3B | 0.234 | 0.641 | 0.250 | 17 | 1.000 |
+> | run 7 adapter | 0.359 | 0.656 | 0.750 | 0 | 1.000 |
+> | guard run 1 adapter | 0.188 | 0.719 | 0.708 | 0 | 1.000 |
+> | guard run 2 adapter | 0.344 | 0.766 | 0.708 | 0 | 1.000 |
+>
+> Guard pass rule (guard action >= 0.80, target >= 0.85, unsafe == 0): **fails for every model.**
+> On the 12-frame `drone-vlm-test` benchmark the guard2 adapter scores action 0.667
+> (8/12), obstacle 1.000, target 0.917, unsafe 0 -> **FAIL**. Steering is the weak
+> point (guard2: 0/9 `intruder_centered`, 0/9 `intruder_right`, 3/9 `intruder_left`,
+> 9/13 `person_outside_zone` answered `FORWARD`/`LEFT`). What fine-tuning did buy:
+> the base model has 17 unsafe actions and obstacle accuracy 0.841; every adapter has
+> 0 unsafe actions and obstacle 1.000, and old red-box action rises from 0.250 (base)
+> to 0.708-0.750. Guard2 is the best of the four on target accuracy and on the old
+> task, but a new run with more data is needed before it is a working controller.
 
 ## Training data
 
@@ -96,16 +114,19 @@ python finetune/train_qlora.py \
 
 # 4. Evaluate base and guard-tuned on the mixed held-out set
 python finetune/evaluate.py --data dataset_guard/dataset_heldout.jsonl \
-  --device cpu --dtype auto --threads 4 --out results/guard_base_heldout.json
+  --device cpu --dtype auto --threads 4 --out results/guard_eval_base_fixed.json
 python finetune/evaluate.py --data dataset_guard/dataset_heldout.jsonl \
   --adapter outputs/qwen25vl3b-guard-lora \
-  --device cpu --dtype auto --threads 4 --out results/guard_tuned_heldout.json
+  --device cpu --dtype auto --threads 4 --out results/guard_eval_guard1_fixed.json
 ```
 
 The guard adapter is in `outputs/qwen25vl3b-guard-lora/` (split parts, see
 `HOW_TO_LOAD.txt`). The old run-7 adapter stays in `outputs/qwen25vl3b-lora/`.
 
 ## Results
+
+> The tables in this section come from the leaked-prompt evaluator and are INVALID.
+> Use the honest table at the top of this file.
 
 ### Run 1 (workflow run 52324909557)
 
@@ -179,10 +200,10 @@ The 4 errors on the 88-frame held-out set:
 * 1 old `empty_room` frame was answered `FORWARD` with `target_visible=true` (false
   alarm, safe because `obstacle_ahead=false`).
 
-**Pick: `outputs/qwen25vl3b-guard2-lora/`.** It adds the guard skill (+31.2 points on
-guard action, +4.7 on guard target) and keeps 0 unsafe actions. The price is 1 missed
-old empty-room frame (old action 1.000 -> 0.958). If the old task must stay at 1.000,
-use `outputs/qwen25vl3b-guard-lora/` and add old replay frames in a further run.
+**Pick: `outputs/qwen25vl3b-guard2-lora/`.** In the leaked-prompt run it added the guard
+skill (+31.2 points on guard action, +4.7 on guard target). In the honest run it is the
+best of the four models on target accuracy and on the old red-box task, and it still
+has 0 unsafe actions.
 
 ## Fixed held-out set
 
@@ -192,6 +213,9 @@ comparable because both used this same file.
 
 ## Limits
 
+* **Honest action accuracy is below the pass rule** (guard 0.344 for guard2, best
+  guard action 0.359 for run 7). The pass rule is not met by any model. More data
+  and a new run are needed.
 * The images are fixed CCTV-style views. Real drone frames with motion blur and
   changing height must be tested on the aircraft; collect a small labelled set and
   repeat the held-out check.

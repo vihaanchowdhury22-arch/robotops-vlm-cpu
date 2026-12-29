@@ -8,7 +8,17 @@ Last update: 29 Dec 2026.
 * **Bug:** `finetune/evaluate.py:build_messages()` appended the row's final assistant message (the gold answer), and `generate_one()` then added another assistant turn. The model read the true answer in its prompt. In `results/guard2_tuned_heldout.json`, 84 of 88 raw outputs equal the gold JSON string; in `results/guard_base_heldout.json`, 44 of 88 do. **Every evaluation score from earlier runs is inflated and kept as history only.**
 * **Training was not affected:** `finetune/train_qlora.py` builds the prompt from `msgs[:-1]` and masks the prompt tokens (`labels[:, :n_prompt] = -100`).
 * **Fix:** `build_messages()` stops at the first assistant message. `evaluate.py` asserts that no assistant message is in the prompt. `deploy/selftest.py` fails if the gold answer is in the prompt.
-* **Honest re-run:** `.github/workflows/guard-eval.yml` (manual dispatch) evaluates `guard2` (input `which=both` adds the base model) on the same fixed 88-frame set and on the 12-frame `drone-vlm-test` benchmark with the fixed prompt. Results: `results/guard_eval_tuned_fixed.json`, `results/guard_eval_base_fixed.json`, `results/guard2_benchmark_fixed.json`, logs `logs/*_fixed.txt`, `logs/guard2_benchmark_score.txt`. **If those files do not exist yet, the final model has no valid score.**
+* **Honest re-run:** `.github/workflows/guard-eval.yml` (manual dispatch; `which` = `tuned` | `base` | `guard1` | `run7` | `both` | `all`) evaluates the candidates on the same fixed 88-frame set with the fixed prompt. Results: `results/guard_eval_{base,tuned,guard1,run7}_fixed.json`, `results/guard2_benchmark_fixed.json`, logs `logs/guard_eval_*_fixed.txt`, `logs/guard2_benchmark_score.txt`.
+* **Honest results (29 Dec 2026, fixed prompt, 88-frame set):**
+
+| Model | Guard action | Guard target | Old action | Old target | All 88 action | All 88 target | Unsafe | Valid JSON |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| base Qwen2.5-VL-3B | 0.234 | 0.641 | 0.250 | 0.792 | 0.239 | 0.682 | 17 | 1.000 |
+| run 7 adapter (old red-box) | 0.359 | 0.656 | 0.750 | 1.000 | 0.466 | 0.750 | 0 | 1.000 |
+| guard run 1 adapter | 0.188 | 0.719 | 0.708 | 0.917 | 0.330 | 0.773 | 0 | 1.000 |
+| guard run 2 adapter (final) | 0.344 | 0.766 | 0.708 | 0.958 | 0.443 | 0.818 | 0 | 1.000 |
+
+  Obstacle accuracy is 1.000 for every adapter; the base model has obstacle 0.841 and 17 unsafe actions (mostly `LAND` on `chair_blocked`, `clear_forward` and `empty_room` frames). **No model passes the guard rule** (guard action >= 0.80, target >= 0.85). **The guard2 adapter FAILS the 12-frame benchmark**: action 0.667 (8/12), obstacle 1.000, target 0.917, unsafe 0 (needs action >= 0.80). Fine-tuning clearly helped (unsafe 17 -> 0, obstacle 0.841 -> 1.000, old red-box action 0.250 -> 0.708-0.750, all-88 action 0.239 -> 0.330-0.466), and guard2 is the best of the four on target accuracy and on the old task. But the steering direction is still unreliable, so none of the adapters is a working controller. The pipeline, data and evaluation are now honest and reproducible; a new training run with more data is the next step.
 * **Laptop kit:** `deploy/` runs the VLM as a ground observer on a laptop (see `deploy/README.md`). `deploy-check.yml` runs `deploy/selftest.py --tiny` on every push that touches the kit.
 
 ## Final state
@@ -33,10 +43,9 @@ Parse rate and format rate are 1.000. The guard pass rule passes
   https://github.com/vihaanchowdhury22-arch/robotops-vlm-cpu/actions/runs/52379627403
   (28 Dec 2026, 3 h 05 min in total). 112 train rows, 3 epochs, 84 steps,
   train loss 0.058 -> 0.032. CPU bfloat16 on an AVX512-BF16 runner.
-* Older old-task-only adapter (run 7): `outputs/qwen25vl3b-lora/` scored 1.000
-  on the 24 old frames. It has no guard skill. `guard2` is the pick.
+* Older old-task-only adapter (run 7): `outputs/qwen25vl3b-lora/`. It has no guard skill (`guard action 0.359`, honest).
 * Guard run 1 adapter: `outputs/qwen25vl3b-guard-lora/`. It scored guard action
-  0.641 (weak) because the slow runner saw only 25% of its train data. Keep as history.
+  0.641 (weak) in the leaked-prompt run because the slow runner saw only 25% of its train data; honest guard action 0.188. Keep as history.
 
 ## Read in this order
 
@@ -53,6 +62,7 @@ Parse rate and format rate are 1.000. The guard pass rule passes
    data -> train -> evaluate fixed held-out set -> split adapter parts and commit).
    `.github/workflows/guard-train.yml` is run 1.
    `.github/workflows/cpu-train.yml` is the old red-box run 7 pipeline.
+   `.github/workflows/guard-eval.yml` is the honest fixed-prompt evaluation.
    `glm-*.yml` and `finetune/glm/` are the dropped GLM trial.
 6. Data:
    * `dataset_guard_eval/` - fixed 88-frame held-out set (24 old + 64 guard)
@@ -65,12 +75,13 @@ Parse rate and format rate are 1.000. The guard pass rule passes
      train set and old 372-row set are rebuilt by the scripts; only stats are
      kept in `dataset/` and `dataset_guard/`.
 7. Results and logs:
-   * `results/guard2_tuned_heldout.json` - per-frame `true`, `pred`, `action_ok`,
-     `target_ok`, `unsafe` for all 88 frames.
-   * `results/guard_eval_tuned_fixed.json` - honest scores with the fixed prompt
-     (if absent, the workflow has not run yet).
+   * `results/guard_eval_{base,tuned,guard1,run7}_fixed.json` - honest per-frame
+     `true`, `pred`, `action_ok`, `target_ok`, `unsafe` for all 88 frames.
+   * `results/guard2_benchmark_fixed.json` - honest 12-frame benchmark result.
+   * `results/guard2_tuned_heldout.json` - the leaked-prompt run (history only).
    * `logs/guard2_train.txt`, `logs/guard2_eval_tuned.txt`,
      `logs/guard2_build.txt`, `logs/guard2_env.txt`.
+   * `logs/guard_eval_*_fixed.txt`, `logs/guard2_benchmark_score.txt`.
    * Earlier: `results/guard_base_heldout.json`, `results/guard_tuned_heldout.json`,
      `logs/guard_eval_base.txt`, `logs/guard_eval_tuned.txt`.
 8. `outputs/qwen25vl3b-guard2-lora/` - final adapter files. The model weights
@@ -87,15 +98,21 @@ Parse rate and format rate are 1.000. The guard pass rule passes
 
 * **Not tested on a real drone.** Guard data is fixed CCTV-style indoor views
   with a synthetic cyan zone, not live drone frames. No flight test yet.
+* **Action accuracy is below the pass rule.** Honest all-88 action accuracy:
+  base 0.239, guard run 1 0.330, guard2 0.443, run 7 0.466; guard action:
+  base 0.234, guard run 1 0.188, guard2 0.344, run 7 0.359. The pass rule needs
+  guard action >= 0.80 and guard target >= 0.85. The 12-frame benchmark result
+  for guard2 is FAIL (8/12 action). More labelled data and a new training run
+  are needed before this can drive anything.
 * **No identity tracker.** Guard mode is one decision per frame (steer toward a
   person in the zone). It does not keep a track ID across frames.
 * **Small held-out set.** 88 frames total: 64 guard and 24 old. Guard `close`
   has only 8 held-out frames (20 train frames).
-* **Remaining errors (4 of 88):** 2 `intruder_left` and 1 `intruder_right`
-  frames were answered `FORWARD`; 1 old `empty_room` frame was answered
-  `FORWARD` with `target_visible=true`. All are safe actions (no unsafe count).
-* **Old task cost.** Run 7 scored 1.000 on old frames; guard2 scored 0.958
-  because of the one empty-room false alarm. Run 7 has no guard skill.
+* **Honest error pattern (guard2):** 0/9 `intruder_centered`, 0/9 `intruder_right`,
+  3/9 `intruder_left`, 4/8 `intruder_far`, 9/13 `person_outside_zone` answered
+  `FORWARD`/`LEFT`, 5/8 `zone_empty`, 8/8 `intruder_close`; old red-box:
+  0/6 `chair_blocked` (answered `LEFT`/`RIGHT`), 5/6 `empty_room`, 6/6
+  `clear_forward`, 6/6 `target_close`. No unsafe actions.
 * **12-frame benchmark is a proxy.** `drone-vlm-test/` now holds 12 frames
   copied from `dataset_guard_eval/` (the 1st, 3rd and 6th frame of each old
   class). They are not new drone footage and not independent of the held-out
@@ -129,7 +146,8 @@ python finetune/train_qlora.py --data dataset_guard2/dataset_train.jsonl \
   --device cpu --cpu-dtype auto --grad-checkpoint on --threads 4 --time-budget-min 170 \
   --init-adapter outputs/qwen25vl3b-guard-lora
 
-# 4. Evaluate on the fixed held-out set (rejoin guard2 parts first)
+# 4. Evaluate with the FIXED evaluator (rejoin guard2 parts first)
+#    or dispatch .github/workflows/guard-eval.yml (which = tuned | base | guard1 | run7 | both | all)
 cat outputs/qwen25vl3b-guard2-lora/adapter_model.safetensors.part-* > outputs/qwen25vl3b-guard2-lora/adapter_model.safetensors
 python finetune/evaluate.py --data dataset_guard_eval/dataset_heldout.jsonl \
   --adapter outputs/qwen25vl3b-guard2-lora --device cpu --dtype auto --threads 4 \
