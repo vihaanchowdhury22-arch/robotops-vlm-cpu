@@ -1,0 +1,41 @@
+name: sim-check
+# Offline self-tests for the box-to-rule controller and the closed-loop 2D sim.
+# No model weights, no torch, no network: Pillow + numpy + pyarrow only
+# (pyarrow lets the selftest import finetune/build_guard_dataset.py).
+on:
+  push:
+    paths:
+      - "sim/**"
+      - "deploy/robotops_vlm.py"
+      - "deploy/roboflow_check.py"
+      - "dataset_guard_eval/dataset_heldout.jsonl"
+      - "results/guard_eval_tuned_fixed.json"
+      - "results/rule_heldout_*.json"
+      - "results/sim_results*.json"
+      - "results/roboflow_check.json"
+      - ".github/workflows/sim-check.yml"
+  pull_request:
+    paths:
+      - "sim/**"
+      - "deploy/robotops_vlm.py"
+      - ".github/workflows/sim-check.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install light packages (Pillow + numpy + pyarrow)
+        run: |
+          python -m pip install -q --upgrade pip
+          python -m pip install -q pillow numpy pyarrow
+      - name: Rule + sim self-tests
+        run: python sim/selftest.py
+      - name: Closed-loop sim smoke run (20 seeds)
+        run: python sim/run_sim.py --seeds 20 --out /tmp/sim_results.json --log /tmp/sim_report.txt
