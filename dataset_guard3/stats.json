@@ -1,0 +1,51 @@
+{
+ "total_pairs": 278,
+ "train": 190,
+ "heldout": 88,
+ "benchmark_frames": 0,
+ "train_by_task": {
+  "guard": 162,
+  "legacy": 28
+ },
+ "heldout_by_task": {
+  "legacy": 24,
+  "guard": 64
+ },
+ "train_by_task_class": {
+  "guard": {
+   "zone_empty": 12,
+   "person_outside_zone": 20,
+   "intruder_left": 36,
+   "intruder_right": 36,
+   "intruder_far": 28,
+   "intruder_close": 10,
+   "intruder_centered": 20
+  },
+  "legacy": {
+   "chair_blocked": 7,
+   "empty_room": 7,
+   "clear_forward": 7,
+   "target_close": 7
+  }
+ },
+ "heldout_by_task_class": {
+  "guard": {
+   "intruder_left": 9,
+   "zone_empty": 8,
+   "person_outside_zone": 13,
+   "intruder_close": 8,
+   "intruder_far": 8,
+   "intruder_centered": 9,
+   "intruder_right": 9
+  },
+  "legacy": {
+   "chair_blocked": 6,
+   "empty_room": 6,
+   "clear_forward": 6,
+   "target_close": 6
+  }
+ },
+ "guard_source": "abhinand4as/people-luggage-detection",
+ "guard_license": "CC BY 4.0",
+ "guard_note": "official train split for guard train; official validation+test for guard held-out"
+}
