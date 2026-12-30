@@ -18,10 +18,13 @@ Two box sources:
                                 guard as sim/eval_heldout.py. The detector is
                                 COCO-trained, so this arm is in-domain for the
                                 detector (optimistic for detector accuracy).
-  * --detector boxes --boxes FILE: precomputed person/chair boxes, JSON object
+  * --detector boxes --boxes FILE: precomputed person/chair boxes from
+                                sim/export_local_boxes.py: {"meta": {...}, "by_id":
                                 {row id: [{"label": "person"|"chair", "score": s,
-                                "box": [x1, y1, x2, y2]}]}. Use it for boxes from
-                                the local RF-DETR-Nano path on real clips.
+                                "box": [x1, y1, x2, y2]}]}}; a bare {row id: [...]}
+                                map is also accepted. Use it for boxes from the
+                                local RF-DETR-Nano path (external set or real
+                                clips).
 
 Metrics compare the rule output (after make_safe) with the hand labels:
 action, target_visible, chair flag vs hand chair, unsafe = FORWARD while a
@@ -36,6 +39,12 @@ Usage:
       --out results/rule_external_coco_gold.json --log logs/rule_external_coco_gold.txt
   python sim/eval_external.py --detector roboflow-hosted --hosted-model coco/40 \\
       --out results/rule_external_coco_hosted.json --log logs/rule_external_coco_hosted.txt
+  python sim/export_local_boxes.py --data dataset_external_eval/rows.jsonl \\
+      --out dataset_external_eval/boxes_local_rfdetr_nano.json
+  python sim/eval_external.py --detector boxes \\
+      --boxes dataset_external_eval/boxes_local_rfdetr_nano.json \\
+      --out results/rule_external_coco_local_rfdetr_nano.json \\
+      --log logs/rule_external_coco_local_rfdetr_nano.txt
 """
 from __future__ import annotations
 
@@ -581,6 +590,7 @@ def main() -> None:
     rows, labels, labels_doc = load_set(data_path, labels_path)
     frames_dir = data_path.parent
     timing = None
+    boxes_meta = None
     if args.detector == "gold":
         dets = gold_dets(rows)
         info = {"name": "coco-gold-boxes", "package": f"HF {rows[0]['source'].split(':')[1].split(':')[0]}",
@@ -593,7 +603,11 @@ def main() -> None:
         raw = json.loads(Path(args.boxes).read_text(encoding="utf-8"))
         by_id = raw.get("by_id", raw) if isinstance(raw, dict) else None
         if not isinstance(by_id, dict):
-            raise SystemExit("--boxes file must hold a JSON object {row id: [boxes]}")
+            raise SystemExit("--boxes file must hold a JSON object {row id: [boxes]} or {meta, by_id}")
+        if isinstance(raw, dict) and "meta" in raw:
+            boxes_meta = raw["meta"]
+            if not isinstance(boxes_meta, dict):
+                raise SystemExit("--boxes file 'meta' must be a JSON object")
         missing_ids = [r["id"] for r in rows if r["id"] not in by_id]
         if missing_ids:
             raise SystemExit(f"--boxes file is missing {len(missing_ids)} row id(s) from --data, e.g. "
@@ -616,6 +630,8 @@ def main() -> None:
                               "chair": [b for b in boxes if b["label"] == "chair"]}
         info = {"name": f"boxes-file:{Path(args.boxes).name}", "package": "user-supplied boxes JSON",
                 "threshold_floor": 0.0, "weights": None}
+        if boxes_meta:
+            info["meta"] = boxes_meta
         threshold = args.threshold
     else:
         dets, info, timing = hosted_dets(rows, frames_dir, args)
@@ -672,8 +688,6 @@ def main() -> None:
     if coco56:
         hosted_note = ("The hosted detector arm uses Roboflow coco/40 (RF-DETR Medium on COCO) on COCO val "
                        "images: the detector is in-domain, so its detection accuracy here is optimistic.")
-        if args.detector != "boxes":
-            hosted_note += " The local RF-DETR-Nano laptop path was not run on this set."
         notes = [
             "External set: 56 frames from LibreYOLO/coco-val2017-mini500 on Hugging Face (official COCO val2017 images and annotations, CC BY 4.0 annotations; each image keeps its COCO/Flickr licence in rows.jsonl). Not the guard source and not seen by the rule or the detectors' evaluation before.",
             "Sampling used the COCO boxes: 40 main frames (inside/outside/empty groups, 20 with chair boxes: 13 from the pool whose COCO chair box meets the default chair rule, 7 from the rest) plus 16 chair_miss_pool add-on frames from the remaining rule-miss pool (10 person+chair, 6 chair-only). Sensitivity and specificity are reported by pool because of this stratified selection.",
@@ -701,8 +715,26 @@ def main() -> None:
             "Legacy red-target thresholds in sim/rule_controller.py (RED_MIN_AREA, RED_CLOSE_H_FRAC) are not exercised in guard mode.",
         ]
     if args.detector == "boxes":
-        notes.append(f"Boxes come from the user-supplied file {_rel(args.boxes)}; the evaluator did not verify "
-                     f"them against a detector run or the image.")
+        if boxes_meta:
+            try:
+                total_s = float(boxes_meta.get("total_ms") or 0.0) / 1000.0
+            except (TypeError, ValueError):
+                total_s = 0.0
+            notes.append(
+                f"Boxes file {_rel(args.boxes)} was written by {boxes_meta.get('tool', 'sim/export_local_boxes.py')} "
+                f"with {boxes_meta.get('detector', 'unknown detector')} (weights {boxes_meta.get('weights', 'not recorded')}; "
+                f"score floor {boxes_meta.get('score_floor', 'not recorded')}; rfdetr {boxes_meta.get('rfdetr_version', 'not recorded')}, "
+                f"torch {boxes_meta.get('torch_version', 'not recorded')}): {boxes_meta.get('frames', len(rows))} frames, "
+                f"{total_s:.1f} s total, median {boxes_meta.get('median_ms', 'not recorded')} ms/frame (per-frame predict time "
+                f"incl. image load and preprocess, not model load). The evaluator did not re-run the detector or verify the "
+                f"boxes against the image.")
+            if coco56:
+                notes.append(
+                    f"Detector in-domain note: {boxes_meta.get('detector', 'the detector')} is COCO-trained and these are COCO "
+                    f"val images, so the local detector accuracy here is optimistic.")
+        else:
+            notes.append(f"Boxes come from the user-supplied file {_rel(args.boxes)}; the evaluator did not verify "
+                         f"them against a detector run or the image.")
     if args.detector == "roboflow-hosted":
         notes.append("Hosted cost and plan were checked by deploy/roboflow_check.py before the batch (Free Tier only, fail closed); "
                      "credits are an estimate from the published rate and usage was not read back.")

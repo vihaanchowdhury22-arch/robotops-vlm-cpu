@@ -12,6 +12,7 @@ still photos, not HS110D/phone/drone clips.
 | `rows.jsonl` | 56 rows: `id`, `image`, `group` (`inside` 24 / `outside` 8 / `empty` 8 / `chair_miss_pool` 16), `chair_pool` (`rule_hit` 13 / `rule_miss` 23 / `no_chair` 20), `zone` (normalized cyan rectangle), `persons` and `chairs` (COCO gold boxes mapped to the 320x240 frame), `has_chair_box`, `source`, `coco_image_id`, `coco_license`, `coco_flickr_url`, `note` |
 | `images/ext_001.jpg` ... `ext_056.jpg` | 320x240 RGB guard frames (cover-crop of the COCO image + 4 px cyan zone), JPEG quality 88, about 1.4 MB total |
 | `hand_labels.json` | visual labels for all 56 frames (`target`, `action`, `chair`, `note`) plus the rubric, set list and provenance notes |
+| `boxes_local_rfdetr_nano.json` | local RF-DETR-Nano boxes on all 56 frames: `{"meta": {...}, "by_id": {id: [{label, score, box}]}}`; meta records rfdetr-nano, weights, score floor 0.25, 192 person + 168 chair boxes, timing and rfdetr 1.14.3 / torch 2.16.0+cpu; boxes are 320x240 pixels, score >= 0.25; 43,776 bytes |
 
 ## Source
 
@@ -99,22 +100,27 @@ target 21/40, chair 11/40.)
 
 ## Results and commands
 
-Results: `results/rule_external_coco_gold.json` (COCO gold boxes) and
-`results/rule_external_coco_hosted.json` (hosted Roboflow `coco/40`), logs in
-`logs/rule_external_*.txt`; summary and limits in
+Results: `results/rule_external_coco_gold.json` (COCO gold boxes),
+`results/rule_external_coco_hosted.json` (hosted Roboflow `coco/40`) and
+`results/rule_external_coco_local_rfdetr_nano.json` (local RF-DETR-Nano on
+`boxes_local_rfdetr_nano.json`), logs in `logs/rule_external_*.txt` (export
+log: `logs/export_local_boxes_external.txt`); summary and limits in
 [`../docs/EXTERNAL_TEST.md`](../docs/EXTERNAL_TEST.md).
 
 | Arm (56 frames) | Action | Target | Chair TP/FP/FN/TN | Unsafe |
 |---|---:|---:|---|---:|
 | COCO gold boxes | 0.7679 (43/56) | 0.8929 (50/56) | 11/2/0/43 | 0 |
 | Hosted `coco/40` | 0.8036 (45/56) | 0.9286 (52/56) | 9/2/2/43 | 0 |
+| Local RF-DETR-Nano | 0.7500 (42/56) | 0.8929 (50/56) | 10/2/1/43 | 0 |
 
 Chair rule by pool: gold flags 13/13 `rule_hit` (11 hand-blocking, 2 false
 flags), 0/23 `rule_miss`, 0/20 `no_chair`; hosted flags 11/13 `rule_hit`
-(9 TP, 2 FP, 2 detector misses), 0/23 `rule_miss`, 0/20 `no_chair`.
-Specificity on the 25 frames that show a chair box but are hand non-blocking:
-23/25 = 0.92 in both arms. The 40-frame main-set scores were gold action
-0.750 / hosted 0.775.
+(9 TP, 2 FP, 2 detector misses), 0/23 `rule_miss`, 0/20 `no_chair`; local
+RF-DETR-Nano flags 11/13 `rule_hit` (10 TP, 1 FP, 1 miss: `ext_027`), 1/23
+`rule_miss` (`ext_033`, FP), 0/20 `no_chair`. Specificity on the 25 frames
+that show a chair box but are hand non-blocking: 23/25 = 0.92 in all three
+arms. The 40-frame main-set scores were gold action 0.750 / hosted 0.775 /
+local Nano 0.725.
 
 ```bash
 # rebuild the frames and boxes from Hugging Face (network, about 6.5 MB of images)
@@ -124,6 +130,15 @@ python sim/build_external_eval.py --cache hf_work/coco_mini500 \
 # score the rule with the COCO gold boxes (offline)
 python sim/eval_external.py --detector gold \
     --out results/rule_external_coco_gold.json --log logs/rule_external_coco_gold.txt
+
+# local RF-DETR-Nano arm: export boxes, then score (needs rfdetr + CPU torch; offline, $0)
+python sim/export_local_boxes.py --data dataset_external_eval/rows.jsonl \
+    --out dataset_external_eval/boxes_local_rfdetr_nano.json --variant nano \
+    --score-floor 0.25 --threads 4 --log logs/export_local_boxes_external.txt
+python sim/eval_external.py --detector boxes \
+    --boxes dataset_external_eval/boxes_local_rfdetr_nano.json \
+    --out results/rule_external_coco_local_rfdetr_nano.json \
+    --log logs/rule_external_coco_local_rfdetr_nano.txt
 
 # score the rule with hosted Roboflow coco/40 (ROBOFLOW_API_KEY, Free Tier only, $0)
 python sim/eval_external.py --detector roboflow-hosted --hosted-model coco/40 \

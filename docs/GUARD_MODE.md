@@ -229,13 +229,16 @@ comparable because both used this same file.
   clips; 40 main + 16 chair-miss add-on; reviewer is the rule's author). Rule +
   chair safety vs hand labels: gold boxes action 0.768 / target 0.893 (FAIL the
   0.80 action bar), hosted `coco/40` action 0.804 / target 0.929 (marginal
-  PASS), 0 unsafe. Chair rule: gold TP 11 FP 2 FN 0 TN 43, hosted TP 9 FP 2
-  FN 2 TN 43 (2 detector misses); chair-present specificity 23/25 = 0.92 in
-  both arms. All 11 hand-blocking chairs sit in the 13-frame rule-hit pool, so
-  gold recall 1.0 is partly by construction; the 23 rule-miss chair frames
-  hold 0 blocking chairs (0/23, 95% CI 0-0.143). Most action misses are the
-  0.38/0.62 centre band: people at cx 0.34-0.38 or 0.63-0.67 get LEFT/RIGHT
-  where the hand rubric (thirds) says centred. Full report:
+  PASS), local RF-DETR-Nano action 0.750 / target 0.893 (FAIL), 0 unsafe in
+  all three arms. Chair rule: gold TP 11 FP 2 FN 0 TN 43, hosted TP 9 FP 2
+  FN 2 TN 43 (2 detector misses: `ext_018`, `ext_027`), local Nano TP 10 FP 2
+  FN 1 TN 43 (misses `ext_027`, catches `ext_018`; FPs `ext_033`, `ext_034`);
+  chair-present specificity 23/25 = 0.92 in all three arms. All 11
+  hand-blocking chairs sit in the 13-frame rule-hit pool, so gold recall 1.0
+  is partly by construction; the 23 rule-miss chair frames hold 0 blocking
+  chairs (0/23, 95% CI 0-0.143). Most action misses are the 0.38/0.62 centre
+  band: people at cx 0.34-0.38 or 0.63-0.67 get LEFT/RIGHT where the hand
+  rubric (thirds) says centred. Full report:
   [`docs/EXTERNAL_TEST.md`](EXTERNAL_TEST.md).
 * **Honest action accuracy is below the pass rule** (guard 0.344 for guard2, best
   guard action 0.359 for run 7). The pass rule is not met by any model. More data

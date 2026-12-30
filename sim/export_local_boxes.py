@@ -5,7 +5,12 @@ Runs the local RF-DETR path (same as deploy/roboflow_check.py --local:
 RF-DETR-Nano by default, public weights from repo.roboflow.com, CPU) on every
 frame of a rows.jsonl dataset and writes one JSON object:
 
-  {row_id: [{"label": "person"|"chair", "score": s, "box": [x1, y1, x2, y2]}]}
+  {"meta": {tool, detector, weights, score_floor, threads, frames, person_boxes,
+            chair_boxes, total_ms, median_ms, max_ms, rfdetr_version, torch_version},
+   "by_id": {row_id: [{"label": "person"|"chair", "score": s, "box": [x1, y1, x2, y2]}]}}
+
+sim/eval_external.py --detector boxes accepts this wrapper (it records meta in
+the result) or a bare {row_id: [...]} map.
 
 Boxes are in 320x240 pixels. Scores are kept down to --score-floor (default
 0.25, the same floor as the hosted eval), and sim/eval_external.py then
@@ -45,6 +50,14 @@ def _rel(path) -> str:
         return str(Path(path).resolve().relative_to(ROOT))
     except ValueError:
         return str(path)
+
+
+def _pkg_version(name: str) -> str:
+    try:
+        from importlib.metadata import version
+        return version(name)
+    except Exception:
+        return "unknown"
 
 
 def load_rows(data_path: Path) -> list[dict]:
@@ -165,12 +178,28 @@ def main() -> None:
         sys.exit(2)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(by_id, indent=1) + "\n", encoding="utf-8")
+    meta = {
+        "tool": "sim/export_local_boxes.py",
+        "detector": f"rfdetr-{args.variant}",
+        "weights": Path(args.weights).name if args.weights else "default rfdetr weights (repo.roboflow.com)",
+        "score_floor": args.score_floor,
+        "threads": args.threads,
+        "frames": stats["frames"],
+        "person_boxes": stats["person_boxes"],
+        "chair_boxes": stats["chair_boxes"],
+        "total_ms": stats["total_ms"],
+        "median_ms": stats["median_ms"],
+        "max_ms": stats["max_ms"],
+        "rfdetr_version": _pkg_version("rfdetr"),
+        "torch_version": _pkg_version("torch"),
+    }
+    out.write_text(json.dumps({"meta": meta, "by_id": by_id}, indent=1) + "\n", encoding="utf-8")
     say(f"frames: {stats['frames']} | person boxes: {stats['person_boxes']} | chair boxes: {stats['chair_boxes']} | "
         f"total boxes: {stats['boxes']}")
+    say(f"packages: rfdetr {meta['rfdetr_version']} | torch {meta['torch_version']}")
     say(f"time: {stats['total_ms'] / 1000.0:.1f} s total, median {stats['median_ms']} ms/frame, "
-        f"max {stats['max_ms']} ms/frame (includes inference only, not model load)")
-    say(f"wrote {_rel(out)} ({out.stat().st_size} bytes)")
+        f"max {stats['max_ms']} ms/frame (per-frame predict time incl. image load and preprocess, not model load)")
+    say(f"wrote {_rel(out)} ({out.stat().st_size} bytes; meta + by_id)")
     if stats["frames"] < len(rows):
         say(f"NOTE: --limit kept {stats['frames']} of {len(rows)} rows; eval_external refuses a boxes file "
             f"that is missing row ids")
