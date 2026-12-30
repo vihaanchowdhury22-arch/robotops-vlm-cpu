@@ -1,0 +1,122 @@
+{
+ "date": "2026-12-30",
+ "cloud": {
+  "key_present": true,
+  "api_root": {
+   "http": 200,
+   "body_head": "{\"welcome\":\"Welcome to the Roboflow API.\",\"instructions\":\"Retrieve your API Key from your workspace settings and pass it as `api_key` in the request body or query parameters, or through an `Authorization: Bearer <api_key>` header.\",\"docs\":\"https://docs.roboflow.com\"}"
+  },
+  "detect_no_key": {
+   "http": 401,
+   "body_head": "{\"status\":401,\"message\":\"Unauthorized api_key\"}"
+  },
+  "serverless_no_key": {
+   "http": 401,
+   "body_head": "{\"status\":401,\"message\":\"Unauthorized api_key\"}"
+  },
+  "universe": {
+   "http": 403,
+   "body_head": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"content-security-policy\" content=\"default-src &#39;none&#39;; script-src &#39"
+  },
+  "hosted_needs_api_key": true
+ },
+ "plan": {
+  "http": 200,
+  "is_enterprise": false,
+  "is_pro": false,
+  "is_trial": false,
+  "over_quota": false,
+  "free_tier": true
+ },
+ "weights_probe": {
+  "url": "https://repo.roboflow.com/rfdetr/nano_coco/checkpoint_best_regular.pth",
+  "http": 200,
+  "content_length": "366287238"
+ },
+ "hosted": {
+  "ran": true,
+  "status": "ok",
+  "http": 200,
+  "model_id": "coco/40",
+  "api_url": "https://serverless.roboflow.com/coco/40",
+  "frame": "dataset_guard_eval/images/guard_heldout_051.jpg",
+  "threshold": 0.4,
+  "latency_ms": 542.8,
+  "n_predictions": 2,
+  "boxes": [
+   {
+    "label": "person",
+    "score": 0.496,
+    "box": [
+     150.0,
+     119.0,
+     166.0,
+     168.0
+    ]
+   },
+   {
+    "label": "person",
+    "score": 0.409,
+    "box": [
+     153.0,
+     119.0,
+     166.0,
+     149.0
+    ]
+   }
+  ],
+  "decision": {
+   "rule_class": "intruder_far",
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Person in the cyan zone is far; move FORWARD to track."
+   },
+   "raw": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Person in the cyan zone is far; move FORWARD to track."
+   },
+   "overridden": [],
+   "person_box": [
+    153.0,
+    119.0,
+    166.0,
+    149.0
+   ],
+   "chair_blocked": false
+  },
+  "plan": {
+   "http": 200,
+   "is_enterprise": false,
+   "is_pro": false,
+   "is_trial": false,
+   "over_quota": false,
+   "free_tier": true
+  },
+  "cost": {
+   "model_id": "coco/40",
+   "name": "RF-DETR Medium (COCO)",
+   "credits_per_image": 0.000188,
+   "credits": 0.000188,
+   "free_tier_credits_per_month": 10.0,
+   "images_per_month_at_free_tier": 53191,
+   "usd": 0.0,
+   "note": "Free Tier included credits ($0, no card, no flex credits)"
+  }
+ },
+ "local_rfdetr": {
+  "ran": false,
+  "status": "not_requested"
+ },
+ "frame": "dataset_guard_eval/images/guard_heldout_051.jpg",
+ "zone": [
+  0.2875,
+  0.3208,
+  0.675,
+  0.8208
+ ],
+ "zone_source": "dataset row"
+}

@@ -123,29 +123,41 @@ new action every step as a pessimistic bound (`results/sim_results_step.json`).
 
 ## 3. Roboflow check
 
-`deploy/roboflow_check.py` tests both things called Roboflow
-(`results/roboflow_check.json`, `logs/roboflow_check.txt`):
+`deploy/roboflow_check.py` tests both things called Roboflow. Local run
+(29 Dec 2026): `results/roboflow_check.json`, `logs/roboflow_check.txt`.
+Hosted run (30 Dec 2026): `results/roboflow_check_hosted.json`,
+`logs/roboflow_check_hosted.txt`.
 
-| Check | Result (29 Dec 2026) |
+| Check | Result |
 |---|---|
 | `api.roboflow.com` reachable | HTTP 200 (API welcome message) |
-| `detect.roboflow.com/coco/3` without a key | HTTP 401 - hosted inference needs an API key |
-| `ROBOFLOW_API_KEY` in workspace | not set, so hosted inference was not run |
+| `detect.roboflow.com/coco/3` and `serverless.roboflow.com/coco/40` without a key | HTTP 401 - hosted inference needs an API key |
 | `repo.roboflow.com/rfdetr/nano_coco/checkpoint_best_regular.pth` | HTTP 200, 366,287,238 bytes, no account |
-| Roboflow RF-DETR-Nano local on `guard_heldout_051.jpg` | works: person box 0.469 -> `intruder_far` / `FORWARD` |
+| Roboflow RF-DETR-Nano local on `guard_heldout_051.jpg` (29 Dec) | works: person box 0.469 -> `intruder_far` / `FORWARD` |
+| `GET api.roboflow.com/usage/plan` with the key (30 Dec) | HTTP 200: `free_tier=true`, `is_pro=false`, `is_enterprise=false`, `is_trial=false`, `over_quota=false` |
+| Serverless Cloud API `coco/40` (RF-DETR Medium on COCO) on the same frame (30 Dec) | works: HTTP 200 in 542.8 ms, 2 person boxes (0.496, 0.409) -> `intruder_far` / `FORWARD`, no safety overrides |
 
-To test the hosted cloud API: make a free Roboflow account, copy the API key,
-save it as project secret `ROBOFLOW_API_KEY` in Freebuff
-(Settings -> Project settings -> Secrets), then run:
+How the hosted run was made:
 
 ```bash
-pip install inference-sdk
-python deploy/roboflow_check.py --hosted --hosted-model coco/3 --probe-out results/roboflow_check.json
+python deploy/roboflow_check.py --hosted --hosted-model coco/40 \
+    --probe-out results/roboflow_check_hosted.json --log logs/roboflow_check_hosted.txt
 ```
 
-`inference-sdk` pins `supervision<0.31` while `rfdetr` needs
-`supervision>=0.34`, so install them in separate environments if you use both.
-The hosted call path is untested here because there is no key in the workspace.
+It needs only `ROBOFLOW_API_KEY` in the environment (Freebuff Settings ->
+Project settings -> Secrets). The call is plain HTTPS (`POST
+https://serverless.roboflow.com/coco/40` with the base64 image in the body);
+`inference-sdk` is not needed, so no `supervision` version conflict.
+
+Cost: the script asks `GET https://api.roboflow.com/usage/plan` first and runs
+`--hosted` only on the Free Tier (not pro, not enterprise, not trial) and under
+quota. The Free Tier costs $0, needs no credit card, has no flex (on-demand)
+credits and includes 10 credits a month (roboflow.com/pricing, 30 Dec 2026).
+Included credits are used first, and one RF-DETR image costs about 0.000188
+credits, so 10 credits cover about 53,000 images. A paid or over-quota
+workspace is refused (`cost_guard_refused`), so the check cannot charge money.
+The script sends at most one image per run; the single hosted call on 30 Dec
+2026 used about 0.000188 of the 10 free credits ($0).
 
 ## Run it
 
@@ -180,9 +192,12 @@ python deploy/roboflow_check.py --local --probe-out results/roboflow_check.json 
   rooms is untested (the sim uses the same geometry).
 * The 2D sim is a logic check, not a flight simulator. No latency, wind,
   camera blur, altitude change, or person identity tracking.
-* The rule controller is not yet in `deploy/copilot.py`; the live laptop window
-  still runs the 3B VLM. Wiring RF-DETR + rule into a `--controller rule` mode
-  is the next build step after real-frame checks.
-* Hosted Roboflow remains untested until `ROBOFLOW_API_KEY` is saved.
-* RF-DETR-Small / Base (bigger weights) were not run; they may raise the box
-  ceiling (0.859) but add CPU time.
+* `deploy/copilot.py --controller rule` runs RF-DETR + rule on the laptop; the
+  default copilot mode still runs the 3B VLM.
+* Hosted Roboflow was tested on one frame only (one hosted call, `coco/40`).
+  It is not an 88-frame accuracy benchmark of the hosted model; the 88-frame
+  numbers come from local RF-DETR.
+* RF-DETR-Small / Base were run: Small has the best accuracy (guard action
+  0.859) but is slowest (median 1815 ms/frame); Base is worse than Nano
+  (0.813) and slower (median 1477 ms/frame). Nano stays the practical CPU
+  pick.

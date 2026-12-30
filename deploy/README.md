@@ -80,14 +80,21 @@ of RAM. Details and limits: `sim/README.md`.
 ```
 
 RF-DETR downloads 366 MB of weights once from repo.roboflow.com; no account is
-needed. Roboflow's **cloud** (hosted) inference needs a free Roboflow account
-API key: save `ROBOFLOW_API_KEY` in Freebuff Settings -> Project settings ->
-Secrets, then run `deploy\roboflow_check.py --hosted` (install `inference-sdk`;
-it pins an older `supervision` than `rfdetr`, so keep them in separate
-environments if you use both). Without a key the hosted API returns HTTP 401
-(`results/roboflow_check.json`).
+needed. Roboflow's **cloud** (hosted) inference also works: one image on
+30 Dec 2026 through the Serverless Cloud API model `coco/40` (RF-DETR Medium on
+COCO) gave the same rule answer as local RF-DETR-Nano (`intruder_far` /
+FORWARD). Save `ROBOFLOW_API_KEY` in Freebuff Settings -> Project settings ->
+Secrets, then run `deploy\roboflow_check.py --hosted`. It needs no extra
+package (plain HTTPS, not `inference-sdk`) and runs only on the Roboflow Free
+Tier ($0, no card, no flex credits, 10 included credits a month, about
+0.000188 credits per RF-DETR image): the script checks
+`api.roboflow.com/usage/plan` and refuses a paid or over-quota workspace.
+Without a key the hosted API returns HTTP 401. Data:
+`results/roboflow_check.json` (local) and `results/roboflow_check_hosted.json`
+(hosted).
 
-This rule path is not yet in `copilot.py`; the live window still uses the VLM.
+The rule path is in `copilot.py` as `--controller rule`; the default window
+mode still uses the 3B VLM.
 
 ## What the kit does
 
@@ -98,9 +105,9 @@ This rule path is not yet in `copilot.py`; the live window still uses the VLM.
 | `selftest.py` | Offline tests: JSON rules, safety rules, prompts match the data, prompts do **not** contain the gold answer, 320x240 cyan zone matches training, 12-frame benchmark labels, plus `--tiny` end-to-end model test |
 | `local_infer.py` | One image or one webcam frame -> JSON decision + timing + RAM (also `--download-only`) |
 | `bench_local.py` | Load time, seconds per frame, peak RAM and a speed verdict on your machine |
-| `copilot.py` | Live suggestion window (webcam, video file or image folder), with fail-safe `HOVER` |
+| `copilot.py` | Live suggestion window (webcam, video file or image folder), with fail-safe `HOVER`; `--controller rule` runs RF-DETR + rule instead of the VLM |
 | `make_benchmark.py` | Rebuilds `drone-vlm-test/` (12 fixed frames) from the held-out set |
-| `roboflow_check.py` | Checks Roboflow: cloud API key gate (HTTP 401 without key) and local RF-DETR-Nano + guard rule on one frame (`--local`, needs `pip install rfdetr`) |
+| `roboflow_check.py` | Checks Roboflow: cloud API key gate (HTTP 401 without key), local RF-DETR-Nano + guard rule on one frame (`--local`, needs `pip install rfdetr`), and one hosted Serverless Cloud API call (`--hosted`, needs `ROBOFLOW_API_KEY`, Free Tier only) |
 | `robotops_vlm.py` | Shared code: prompts, 320x240 frame, cyan 4-pixel zone, JSON parsing, safety rules, model load, generation |
 
 The model: `Qwen/Qwen2.5-VL-3B-Instruct` + `outputs/qwen25vl3b-guard2-lora/`.

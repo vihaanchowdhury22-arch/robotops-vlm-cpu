@@ -32,6 +32,7 @@ SIM_RESULTS = ROOT / "results" / "sim_results.json"
 SIM_NOISY = ROOT / "results" / "sim_results_detmiss15.json"
 SIM_STEP = ROOT / "results" / "sim_results_step.json"
 ROBOFLOW_RESULTS = ROOT / "results" / "roboflow_check.json"
+ROBOFLOW_HOSTED_RESULTS = ROOT / "results" / "roboflow_check_hosted.json"
 
 
 class SkipTest(Exception):
@@ -384,9 +385,32 @@ def test_roboflow_stored():
     dec = loc["decision"]
     assert set(dec["pred"]) == {"obstacle_ahead", "target_visible", "action", "reason"}
     assert dec["pred"]["action"] in rv.ACTIONS
-    return (f"hosted API needs an API key (HTTP 401 without key); local Roboflow RF-DETR ran on "
-            f"{Path(loc['frame']).name} -> {dec['rule_class']} / {dec['pred']['action']} "
-            f"with {len(loc['boxes'])} person/chair box(es)")
+    detail = (f"hosted API needs an API key (HTTP 401 without key); local Roboflow RF-DETR ran on "
+              f"{Path(loc['frame']).name} -> {dec['rule_class']} / {dec['pred']['action']} "
+              f"with {len(loc['boxes'])} person/chair box(es)")
+    if ROBOFLOW_HOSTED_RESULTS.exists():
+        h = json.loads(ROBOFLOW_HOSTED_RESULTS.read_text(encoding="utf-8"))
+        assert h["cloud"]["hosted_needs_api_key"] is True
+        assert h["cloud"]["serverless_no_key"].get("http") == 401, "serverless endpoint should refuse no-key calls"
+        hst = h["hosted"]
+        assert hst.get("ran") is True and hst.get("status") == "ok", hst.get("error")
+        assert hst.get("http") == 200 and hst["model_id"] == "coco/40"
+        assert h["plan"].get("free_tier") is True and h["plan"].get("over_quota") is False
+        assert hst["plan"].get("free_tier") is True and hst["plan"].get("is_pro") is False
+        cost = hst["cost"]
+        assert cost.get("usd") == 0.0 and 0 < cost.get("credits_per_image", 0) < 0.01
+        assert isinstance(hst["boxes"], list) and len(hst["boxes"]) >= 1
+        for b in hst["boxes"]:
+            assert set(b) == {"label", "score", "box"} and b["label"] in ("person", "chair")
+            assert 0.0 < b["score"] <= 1.0 and len(b["box"]) == 4
+        persons = [b for b in hst["boxes"] if b["label"] == "person"]
+        chairs = [b for b in hst["boxes"] if b["label"] == "chair"]
+        redo = rc.guard_decision(persons, tuple(h["zone"]), chairs, min_score=0.0, use_chairs=True)
+        assert redo["pred"] == hst["decision"]["pred"], "hosted boxes do not reproduce the stored rule decision"
+        detail += (f"; hosted Serverless Cloud API {hst['model_id']} ran on {Path(hst['frame']).name} -> "
+                   f"{hst['decision']['rule_class']} / {hst['decision']['pred']['action']} with "
+                   f"{len(hst['boxes'])} box(es), Free Tier, {cost['credits_per_image']} credits ($0)")
+    return detail
 
 
 TESTS = [

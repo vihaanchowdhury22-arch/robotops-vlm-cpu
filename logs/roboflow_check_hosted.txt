@@ -1,0 +1,26 @@
+Roboflow check for RobotOps
+date: 2026-12-30
+
+1) Roboflow cloud (Serverless Cloud API)
+  api_root         https://api.roboflow.com/ -> HTTP 200
+  detect_no_key    https://detect.roboflow.com/coco/3 -> HTTP 401
+  serverless_no_key https://serverless.roboflow.com/coco/40 -> HTTP 401
+  universe         https://universe.roboflow.com/ -> HTTP 403
+  ROBOFLOW_API_KEY set: True
+  hosted inference without a key is refused (HTTP 401): True
+  weights host probe: https://repo.roboflow.com/rfdetr/nano_coco/checkpoint_best_regular.pth -> HTTP 200
+  plan check https://api.roboflow.com/usage/plan -> HTTP 200 | free_tier=True is_pro=False is_enterprise=False is_trial=False over_quota=False
+  verdict: ROBOFLOW_API_KEY is set; --hosted runs only on the Free Tier ($0, no card, no flex credits).
+  hosted inference: ok
+    frame: dataset_guard_eval/images/guard_heldout_051.jpg | model: coco/40 (RF-DETR Medium (COCO)) | HTTP 200 | 542.8 ms
+    person 0.496 box=[150.0, 119.0, 166.0, 168.0]
+    person 0.409 box=[153.0, 119.0, 166.0, 149.0]
+    rule class: intruder_far | chair_blocked: False
+    rule decision: {'obstacle_ahead': False, 'target_visible': True, 'action': 'FORWARD', 'reason': 'Person in the cyan zone is far; move FORWARD to track.'}
+    safety overrides: []
+    cost: 0.000188 credits for this image (Free Tier included credits ($0, no card, no flex credits); 10 credits/month ~ 53,191 images)
+
+2) Roboflow RF-DETR (open source, local CPU, public weights, no account)
+  (use --local to run it on one frame)
+
+Summary: Roboflow cloud API = works (coco/40 on the Free Tier, FORWARD); Roboflow RF-DETR local = not run.
