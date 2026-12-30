@@ -3,7 +3,9 @@
 Status: **first external proxy test done**. It uses real COCO val2017 photos
 from Hugging Face with hand labels, not HS110D/phone/drone clips. Recording the
 HS110D/phone clips was not possible in this environment (no camera or drone
-hardware); section 6 is the protocol for doing that next with the same tools.
+hardware); section 6 has the protocol and the helper scripts
+(`sim/extract_clip_frames.py`, `sim/export_local_boxes.py`) for doing that
+next with the same tools.
 
 ## 1. Why this test
 
@@ -246,7 +248,10 @@ Gold 0.893 (50/56), hosted 0.929 (52/56).
   88-frame run.
 - The detector is COCO-trained and these are COCO val images (not in its
   training split, but in-domain), so the hosted detector accuracy here is
-  optimistic. The local RF-DETR-Nano laptop path was not run on this set.
+  optimistic. The local RF-DETR-Nano laptop path was not run on this set:
+  `sim/export_local_boxes.py` (added 30 Dec 2026) is ready for it and is
+  tested offline with a stub detector, but `rfdetr`/`torch` are not installed
+  in this sandbox.
 
 ## 5. What this means
 
@@ -271,7 +276,8 @@ Gold 0.893 (50/56), hosted 0.929 (52/56).
 4. **Still not done:** real HS110D/phone clips. This test used still COCO
    photos from a general photo set, one reviewer who is also the rule's author,
    n=56 (40 main + 16 chair add-on). It is the first external proxy test, not a
-   flight result and not a set for tuning thresholds.
+   flight result and not a set for tuning thresholds. The frame-extraction and
+   local box-export helpers for the real-clip step are in section 6.
 
 ## 6. Recording and labelling real HS110D/phone clips (next step, not done here)
 
@@ -281,41 +287,81 @@ Gold 0.893 (50/56), hosted 0.929 (52/56).
    empty room, person left/centre/right, person far and close, person outside
    the zone, chair blocking the centre, chairs at the sides, chair at mid and
    near distance. Do not put the clips in training data.
-2. **Frames:** extract one sharp frame every 0.5-1 s; cover-crop to 320x240 and
-   draw the 4 px cyan zone (`deploy/robotops_vlm.fit_320x240`, `draw_zone`;
-   zone `DEFAULT_ZONE` or the live zone). Aim for at least 40-60 frames with
+2. **Frames:** extract one frame every 0.5-1 s with `sim/extract_clip_frames.py`.
+   It samples one frame every `--every` seconds (default 1.0), cover-crops to
+   320x240 and draws the 4 px cyan zone (`deploy/robotops_vlm.fit_320x240`,
+   `draw_zone`; zone `DEFAULT_ZONE` or `--zone`), writes `images/<id>.jpg`,
+   `rows.jsonl`, and optional 2x2 contact sheets (`--sheets`) for hand
+   labelling. It reads video with OpenCV (`cv2.VideoCapture`, installed by
+   `deploy/setup_*.sh`) or with the `ffmpeg` command line when OpenCV is
+   missing (`--backend auto|cv2|ffmpeg`). Aim for at least 40-60 frames with
    about half containing chairs, spread over both blocks and open space. Do
    not pre-select frames by the chair rule: a first review of 56 COCO frames
    showed that choosing chair frames by the rule makes recall look perfect by
    construction.
-3. **Rows:** copy the `dataset_external_eval/rows.jsonl` format: `id`,
-   `image`, `group` (`inside`/`outside`/`empty`), `zone` (normalized), `persons`
-   and `chairs` (leave empty if you have no gold boxes), `source`. Add
-   `chair_pool` if you want the per-pool breakdown (`rule_hit`/`rule_miss`/
-   `no_chair`); it is optional for a new set and the evaluator treats a
-   missing field as `no_chair`.
+   ```bash
+   python sim/extract_clip_frames.py --video clips/clip1.mp4 clips/clip2.mp4 \
+       --out dataset_hs110d --prefix hs110d --every 1.0 \
+       --zone 0.30,0.22,0.70,0.78 --sheets hf_work/hs110d_sheets
+   ```
+   `--video` also takes a folder of clips. The extractor refuses to replace an
+   existing `rows.jsonl` unless `--overwrite` is given.
+3. **Rows:** the extractor writes `dataset_hs110d/rows.jsonl` in the
+   `dataset_external_eval/rows.jsonl` format: `id`, `image`, `task`
+   (`guard_external`), `group` (default `clip`; edit per frame to
+   `inside`/`outside`/`empty` if you want the by-group table), `zone`
+   (normalized), `persons` and `chairs` (empty: no gold boxes on real clips),
+   `source` (`clip:<name>@t=<s>s`), `clip`, `time_s`. Add `chair_pool` if you
+   want the per-pool breakdown (`rule_hit`/`rule_miss`/`no_chair`); it is
+   optional for a new set and the evaluator treats a missing field as
+   `no_chair`.
 4. **Hand labels:** copy `dataset_external_eval/hand_labels.json` and use the
    same rubric. Label from the frame only, and let a reviewer who has not seen
    the rule or the boxes do it if possible; do not print box geometry before
    labelling. A second reviewer for a subset is better; report agreement
    between reviewers if possible.
-5. **Boxes for the live path:** boxes for `--detector boxes` must be one JSON
-   object `{frame_id: [{"label": "person"|"chair", "score": s, "box": [x1, y1,
-   x2, y2]}]}` in 320x240 pixels. There is no frame-extractor or local-detector
-   box-exporter script in this repo yet: collect the boxes with your own script
-   around the local path (`deploy/roboflow_check.local_rfdetr` or
-   `deploy/copilot.py --controller rule`), or use `--detector roboflow-hosted`
-   directly on the frames (it writes the boxes into its result JSON). This
-   boxes-export step was not run or tested here.
+5. **Boxes for the live path:** run the local RF-DETR box exporter:
+   ```bash
+   python sim/export_local_boxes.py --data dataset_hs110d/rows.jsonl \
+       --out dataset_hs110d/boxes_nano.json --variant nano --score-floor 0.25
+   ```
+   It uses the same local RF-DETR path as `deploy/roboflow_check.py --local`
+   (needs `pip install rfdetr` + CPU torch; public weights, no account) and
+   writes one JSON object `{frame_id: [{"label": "person"|"chair", "score": s,
+   "box": [x1, y1, x2, y2]}]}` in 320x240 pixels. Boxes stay in the file down
+   to `--score-floor` 0.25 and the evaluator applies its own `--threshold`
+   (default 0.4); other classes are dropped. Alternatively use
+   `--detector roboflow-hosted` directly on the frames (no boxes file needed;
+   it writes the boxes into its result JSON).
 6. **Score:**
    ```bash
    python sim/eval_external.py --data path/to/rows.jsonl --labels path/to/hand_labels.json \
        --detector boxes --boxes path/to/boxes.json \
        --out results/rule_external_hs110d.json --log logs/rule_external_hs110d.txt
    ```
-   With manually drawn boxes, use `--detector boxes` with your boxes file; with
+   With boxes from `sim/export_local_boxes.py`, use `--detector boxes`; with
+   manually drawn boxes, use `--detector boxes` with your boxes file; with
    COCO-style gold boxes, put them in `persons`/`chairs` and use
-   `--detector gold`.
+   `--detector gold`. `--detector boxes` refuses a boxes file that lacks any
+   id from `rows.jsonl` (run the exporter on the full set; `--limit` is for
+   smoke tests only). For a non-COCO set the report title, dataset note and
+   notes switch to the custom-set text (no COCO sampling claims), and the
+   chair-pool table is reported as n/a when rows have no `chair_pool` field.
+   A subset of COCO rows reports itself as a mini500 subset, not as the
+   56-frame set.
+
+**Status of the helpers (30 Dec 2026):** `sim/extract_clip_frames.py` and
+`sim/export_local_boxes.py` were added and are tested offline in
+`sim/selftest.py`: a synthetic 3.2 s test clip (ffmpeg backend, 4 frames,
+320x240 + cyan zone, `rows.jsonl` + contact sheet), a fake OpenCV reader for
+the cv2 frame selection, a stub detector whose boxes are exported and scored
+through `sim/eval_external.py --detector boxes` on a custom 2-frame set (custom
+report text with no COCO claims, refusal of a boxes file with a missing id),
+and a 2-row COCO subset report check. No real HS110D/phone clip was recorded
+here, and local RF-DETR was not run on the 56 COCO frames (`rfdetr`/`torch`
+are not installed in the sandbox); real clips and a real local-detector run
+are still open. The OpenCV decode path was tested with a stub reader only, not
+with a real phone clip.
 
 ## 7. Reproduce this test
 

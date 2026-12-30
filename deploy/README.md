@@ -116,6 +116,11 @@ Without a key the hosted API returns HTTP 401. Data:
 The rule path is in `copilot.py` as `--controller rule`; the default window
 mode still uses the 3B VLM.
 
+To score recorded phone/HS110D clips with the rule (not live), the path is:
+`sim/extract_clip_frames.py` (clips -> 320x240 cyan-zone frames + `rows.jsonl`)
+-> hand labels -> `sim/export_local_boxes.py` (local RF-DETR -> boxes JSON) ->
+`sim/eval_external.py --detector boxes`; see `docs/EXTERNAL_TEST.md` section 6.
+
 ## What the kit does
 
 | Script | Job |

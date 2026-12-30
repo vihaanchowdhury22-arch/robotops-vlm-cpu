@@ -229,30 +229,42 @@ def zone_for_frame(frame_path, zone_arg):
     return rv.DEFAULT_ZONE, "default zone"
 
 
+def load_local_rfdetr(variant="nano", weights=None, threads=0):
+    """Load a local RF-DETR model (needs torch + rfdetr). Returns the model."""
+    import torch
+    from rfdetr import RFDETRBase, RFDETRNano, RFDETRSmall
+
+    if threads:
+        torch.set_num_threads(int(threads))
+    cls = {"nano": RFDETRNano, "small": RFDETRSmall, "base": RFDETRBase}[variant]
+    kwargs = {"pretrain_weights": weights} if weights else {}
+    return cls(**kwargs)
+
+
+def local_rfdetr_boxes(model, frame_path, threshold):
+    """Loaded local RF-DETR model + one frame -> person/chair boxes."""
+    from PIL import Image
+
+    im = Image.open(frame_path).convert("RGB")
+    det = model.predict(im, threshold=threshold)
+    names = det.data.get("class_name")
+    names = names.tolist() if names is not None else [""] * len(det)
+    boxes = []
+    for box, name, score in zip(det.xyxy.tolist(), names, det.confidence.tolist()):
+        if name in ("person", "chair") and score >= threshold:
+            boxes.append({"label": name, "score": round(float(score), 3),
+                          "box": [round(float(v), 1) for v in box]})
+    return boxes
+
+
 def local_rfdetr(frame_path, zone, args):
     try:
-        import torch
-        from rfdetr import RFDETRBase, RFDETRNano, RFDETRSmall
+        model = load_local_rfdetr(args.variant, args.weights, args.threads)
     except Exception as exc:
         return {"ran": False, "error": f"{type(exc).__name__}: {exc}",
                 "hint": "pip install rfdetr  (public weights, no Roboflow account)"}
-    from PIL import Image
-
-    if args.threads:
-        torch.set_num_threads(args.threads)
-    cls = {"nano": RFDETRNano, "small": RFDETRSmall, "base": RFDETRBase}[args.variant]
-    kwargs = {"pretrain_weights": args.weights} if args.weights else {}
     try:
-        model = cls(**kwargs)
-        im = Image.open(frame_path).convert("RGB")
-        det = model.predict(im, threshold=args.threshold)
-        names = det.data.get("class_name")
-        names = names.tolist() if names is not None else [""] * len(det)
-        boxes = []
-        for box, name, score in zip(det.xyxy.tolist(), names, det.confidence.tolist()):
-            if name in ("person", "chair") and score >= args.threshold:
-                boxes.append({"label": name, "score": round(float(score), 3),
-                              "box": [round(float(v), 1) for v in box]})
+        boxes = local_rfdetr_boxes(model, frame_path, args.threshold)
         persons = [b for b in boxes if b["label"] == "person"]
         chairs = [b for b in boxes if b["label"] == "chair"]
         dec = rc.guard_decision(persons, zone, chairs, min_score=0.0, use_chairs=True)

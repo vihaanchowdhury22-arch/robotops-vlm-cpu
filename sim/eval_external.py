@@ -61,6 +61,10 @@ GUARD_RULE_NEEDS = (
 )
 DEFAULT_DATA = ROOT / "dataset_external_eval" / "rows.jsonl"
 DEFAULT_LABELS = ROOT / "dataset_external_eval" / "hand_labels.json"
+COCO_SOURCE_PREFIX = "hf:LibreYOLO/coco-val2017-mini500"
+COCO_REPORT_TITLE = ("RobotOps rule + chair safety on the external hand-labelled set "
+                     "(COCO val2017 via Hugging Face)")
+CUSTOM_REPORT_TITLE = "RobotOps rule + chair safety on a custom hand-labelled set"
 
 # Person-threshold grid: left/right x cut points, far/close height cut points.
 PERSON_X_LEFT = (0.33, 0.38, 0.42)
@@ -109,6 +113,11 @@ def load_set(data_path: Path, labels_path: Path):
         assert isinstance(h["target"], bool) and isinstance(h["chair"], bool), r["id"]
         assert (r["image"] and (data_path.parent / r["image"]).exists()), r["image"]
     return rows, labels, labels_doc
+
+
+def is_coco_external(rows) -> bool:
+    """True when every row comes from the Hugging Face COCO val2017 mini set."""
+    return bool(rows) and all(str(r.get("source", "")).startswith(COCO_SOURCE_PREFIX) for r in rows)
 
 
 def gold_dets(rows) -> dict:
@@ -439,17 +448,16 @@ def chair_grid(rows, labels, dets, threshold):
 def format_report(summary):
     s = summary
     lines = []
-    lines.append("RobotOps rule + chair safety on the external hand-labelled set (COCO val2017 via Hugging Face)")
+    lines.append(s.get("report_title") or CUSTOM_REPORT_TITLE)
     lines.append(f"detector: {s['detector']['name']} | person/chair threshold: {s['threshold']} | pick: {s['pick']}")
     if s["detector"].get("model_name"):
         lines.append(f"hosted model: {s['detector']['model_id']} = {s['detector']['model_name']} on {s['detector']['api_url']}")
     lines.append(f"data: {s['data']} ({s['n']} frames) + {s['hand_labels']}")
-    lines.append(f"NOT HS110D/phone/drone clips: COCO val2017 still photos, one reviewer (also the rule's "
-                 f"author), n={s['n']}: 40 main frames + 16 chair_miss_pool frames (COCO chair box does not "
-                 f"meet the default chair rule).")
+    if s.get("dataset_note"):
+        lines.append(s["dataset_note"])
     lines.append("")
     comp = s["hand_composition"]
-    lines.append("HAND LABELS (rubric in dataset_external_eval/hand_labels.json)")
+    lines.append(f"HAND LABELS (rubric in {s['hand_labels']})")
     lines.append(f"  target_visible=true: {comp['target_true']}/{s['n']} | chair_ahead=true: {comp['chair_true']}/{s['n']}")
     lines.append("  hand actions: " + ", ".join(f"{k}={v}" for k, v in comp["actions"].items()))
     lines.append("")
@@ -463,10 +471,11 @@ def format_report(summary):
                  f"(on the {s['hand_target_n']} hand-target frames: {s['raw_person_action_accuracy_hand_target']:.4f})")
     lines.append(f"  chair rule flagged {s['chair_flagged']} frames and changed FORWARD->HOVER on {s['chair_override_hover']}; "
                  f"unsafe FORWARD-with-chair: {s['unsafe_without_chair_rule']} without chair rule -> {s['unsafe_actions']} with it")
-    lines.append("  By group:")
-    for g, c in s["by_group"].items():
-        lines.append(f"    {g:8s} n={c['n']:2d} action={c['action_accuracy']:.2f} target={c['target_accuracy']:.2f} "
-                     f"chair_flag={c['obstacle_accuracy']:.2f} unsafe={c['unsafe_actions']}")
+    if s["by_group"]:
+        lines.append("  By group:")
+        for g, c in s["by_group"].items():
+            lines.append(f"    {g:8s} n={c['n']:2d} action={c['action_accuracy']:.2f} target={c['target_accuracy']:.2f} "
+                         f"chair_flag={c['obstacle_accuracy']:.2f} unsafe={c['unsafe_actions']}")
     lines.append("  By hand action:")
     for a, c in s["by_hand_action"].items():
         lines.append(f"    {a:9s} n={c['n']:2d} final_rule_agrees={c['rule_agrees']} raw_person_agrees={c['raw_person_agrees']} "
@@ -482,16 +491,26 @@ def format_report(summary):
                  f"specificity={cc['specificity']} (95% Wilson {cc['specificity_ci95']}) "
                  f"precision={cc['precision']} balanced_accuracy={cc['balanced_accuracy']}")
     cp = s["chair_by_pool"]
-    lines.append("  Chair rule by sampling pool (selection used the COCO chair box rule):")
-    for pool in ("rule_hit", "rule_miss", "no_chair"):
-        c = cp["by_pool"].get(pool)
-        if not c:
-            continue
-        lines.append(f"    {pool:9s} n={c['n']:2d} hand_chair={c['hand_chair_true']:2d} flagged={c['flagged']:2d} "
-                     f"TP={c['tp']} FP={c['fp']} FN={c['fn']} TN={c['tn']} sens={c['sensitivity']} spec={c['specificity']}")
-    lines.append(f"    specificity on frames with a chair box (hand non-blocking): "
-                 f"{cp['chair_present_negatives'] - cp['chair_present_fp']}/{cp['chair_present_negatives']} = "
-                 f"{cp['specificity_chair_present']} (95% Wilson {cp['specificity_chair_present_ci95']})")
+    if s.get("chair_pool_tagged", True):
+        if s.get("dataset_kind") == "coco_external":
+            lines.append("  Chair rule by sampling pool (selection used the COCO chair box rule):")
+        else:
+            lines.append("  Chair rule by sampling pool (chair_pool tags in rows):")
+        for pool in ("rule_hit", "rule_miss", "no_chair"):
+            c = cp["by_pool"].get(pool)
+            if not c:
+                continue
+            lines.append(f"    {pool:9s} n={c['n']:2d} hand_chair={c['hand_chair_true']:2d} flagged={c['flagged']:2d} "
+                         f"TP={c['tp']} FP={c['fp']} FN={c['fn']} TN={c['tn']} sens={c['sensitivity']} spec={c['specificity']}")
+        if cp["chair_present_negatives"]:
+            lines.append(f"    specificity on frames with a chair box (hand non-blocking): "
+                         f"{cp['chair_present_negatives'] - cp['chair_present_fp']}/{cp['chair_present_negatives']} = "
+                         f"{cp['specificity_chair_present']} (95% Wilson {cp['specificity_chair_present_ci95']})")
+        else:
+            lines.append("    specificity on frames with a chair box (hand non-blocking): n/a "
+                         "(no rule_hit/rule_miss chair_pool rows)")
+    else:
+        lines.append("  Chair rule by sampling pool: n/a (rows have no chair_pool field)")
     pg, cg = s["person_grid"], s["chair_grid"]
     d = pg["default"]
     lines.append(f"  Person-threshold grid ({pg['combos']} combos): default (x<{d['x_left']}/x>{d['x_right']}, "
@@ -560,9 +579,16 @@ def main() -> None:
         by_id = raw.get("by_id", raw) if isinstance(raw, dict) else None
         if not isinstance(by_id, dict):
             raise SystemExit("--boxes file must hold a JSON object {row id: [boxes]}")
+        missing_ids = [r["id"] for r in rows if r["id"] not in by_id]
+        if missing_ids:
+            raise SystemExit(f"--boxes file is missing {len(missing_ids)} row id(s) from --data, e.g. "
+                             f"{missing_ids[:5]}; export boxes for every frame (export_local_boxes --limit "
+                             f"is for smoke tests only)")
         dets = {}
         for r in rows:
-            lst = by_id.get(r["id"], [])
+            lst = by_id[r["id"]]
+            if not isinstance(lst, list):
+                raise SystemExit(f"--boxes file: row {r['id']} must map to a list of boxes")
             boxes = []
             for b in lst:
                 label = b.get("label")
@@ -589,9 +615,29 @@ def main() -> None:
     for r in rows:
         a = labels[r["id"]]["action"]
         actions[a] = actions.get(a, 0) + 1
+    coco = is_coco_external(rows)
+    coco56 = coco and [r["id"] for r in rows] == [f"ext_{i:03d}" for i in range(1, 57)]
+    if coco56:
+        report_title = COCO_REPORT_TITLE
+        dataset_note = (f"NOT HS110D/phone/drone clips: COCO val2017 still photos, one reviewer (also the rule's "
+                        f"author), n=56: 40 main frames + 16 chair_miss_pool frames (COCO chair box does "
+                        f"not meet the default chair rule).")
+    elif coco:
+        report_title = ("RobotOps rule + chair safety on a COCO val2017 mini500 subset "
+                        "(hand-labelled)")
+        dataset_note = (f"COCO val2017 mini500 frame subset ({len(rows)} frames) with hand labels; not "
+                        f"HS110D/phone/drone clips. The 56-frame set's sampling notes do not apply.")
+    else:
+        report_title = CUSTOM_REPORT_TITLE
+        dataset_note = (f"Custom hand-labelled set: {len(rows)} frames from {_rel(data_path)}; not the guard "
+                        f"source. Hand-label provenance is in the labels file.")
     summary.update({
         "data": _rel(data_path),
         "hand_labels": _rel(labels_path),
+        "report_title": report_title,
+        "dataset_note": dataset_note,
+        "dataset_kind": "coco_external" if coco56 else ("coco_subset" if coco else "custom"),
+        "chair_pool_tagged": any(bool(r.get("chair_pool")) for r in rows),
         "detector": info,
         "threshold": threshold,
         "pick": args.pick,
@@ -608,17 +654,40 @@ def main() -> None:
         "person_grid": person_grid(rows, labels, dets, threshold),
         "chair_grid": chair_grid(rows, labels, dets, threshold),
     })
-    notes = [
-        "External set: 56 frames from LibreYOLO/coco-val2017-mini500 on Hugging Face (official COCO val2017 images and annotations, CC BY 4.0 annotations; each image keeps its COCO/Flickr licence in rows.jsonl). Not the guard source and not seen by the rule or the detectors' evaluation before.",
-        "Sampling used the COCO boxes: 40 main frames (inside/outside/empty groups, 20 with chair boxes: 13 from the pool whose COCO chair box meets the default chair rule, 7 from the rest) plus 16 chair_miss_pool add-on frames from the remaining rule-miss pool (10 person+chair, 6 chair-only). Sensitivity and specificity are reported by pool because of this stratified selection.",
-        "Because all 11 hand-labelled blocking chairs in the main 40 are in the rule_hit pool, gold sensitivity there is 1.0 by construction. The 16 chair_miss_pool frames are the first test of blocking chairs that the default chair geometry could miss; with gold boxes the rule cannot flag a rule_miss frame by construction, so any hand-blocking chair there is a false negative.",
-        "These are COCO still photos, not HS110D or phone/drone clips. Many frames are outdoor or non-warehouse scenes; real clips from the aircraft are still the test that counts.",
-        "One reviewer (Freebuff, also the author of the rule) wrote the hand labels. The reviewer is not independent of the rule. The person action follows a thirds/quarters rubric; for 13 borderline/multi-person main frames the labels were settled after the session printed the mapped COCO focus-box geometry (cx, height, bottom) and the zone-centre pick, so action labels are not blind to COCO box geometry. Chair labels are visual only and were not copied from COCO chair boxes, though the frame pool was chosen with the COCO chair-box rule. n=56, so the 95% Wilson intervals are wide.",
-        "Legacy red-target thresholds in sim/rule_controller.py (RED_MIN_AREA, RED_CLOSE_H_FRAC) are not exercised: COCO has no red target class.",
-        "COCO gold boxes are human annotations of visible objects, but they include tiny, partial, reflected and on-screen people (ext_003, ext_015, ext_038, ext_040) and can miss people whose centre is outside a zone while their head is inside (ext_019). Those show up as target/action disagreements in the gold arm.",
-        "The hosted detector arm uses Roboflow coco/40 (RF-DETR Medium on COCO) on COCO val images: the detector is in-domain, so its detection accuracy here is optimistic. The local RF-DETR-Nano laptop path was not run on this set.",
-        "Threshold grids are small-sample views of one external set; they show where the default cut points sit, not new tuned values. Do not fit new thresholds on these 56 frames and call them validated.",
-    ]
+    if coco56:
+        hosted_note = ("The hosted detector arm uses Roboflow coco/40 (RF-DETR Medium on COCO) on COCO val "
+                       "images: the detector is in-domain, so its detection accuracy here is optimistic.")
+        if args.detector != "boxes":
+            hosted_note += " The local RF-DETR-Nano laptop path was not run on this set."
+        notes = [
+            "External set: 56 frames from LibreYOLO/coco-val2017-mini500 on Hugging Face (official COCO val2017 images and annotations, CC BY 4.0 annotations; each image keeps its COCO/Flickr licence in rows.jsonl). Not the guard source and not seen by the rule or the detectors' evaluation before.",
+            "Sampling used the COCO boxes: 40 main frames (inside/outside/empty groups, 20 with chair boxes: 13 from the pool whose COCO chair box meets the default chair rule, 7 from the rest) plus 16 chair_miss_pool add-on frames from the remaining rule-miss pool (10 person+chair, 6 chair-only). Sensitivity and specificity are reported by pool because of this stratified selection.",
+            "Because all 11 hand-labelled blocking chairs in the main 40 are in the rule_hit pool, gold sensitivity there is 1.0 by construction. The 16 chair_miss_pool frames are the first test of blocking chairs that the default chair geometry could miss; with gold boxes the rule cannot flag a rule_miss frame by construction, so any hand-blocking chair there is a false negative.",
+            "These are COCO still photos, not HS110D or phone/drone clips. Many frames are outdoor or non-warehouse scenes; real clips from the aircraft are still the test that counts.",
+            "One reviewer (Freebuff, also the author of the rule) wrote the hand labels. The reviewer is not independent of the rule. The person action follows a thirds/quarters rubric; for 13 borderline/multi-person main frames the labels were settled after the session printed the mapped COCO focus-box geometry (cx, height, bottom) and the zone-centre pick, so action labels are not blind to COCO box geometry. Chair labels are visual only and were not copied from COCO chair boxes, though the frame pool was chosen with the COCO chair-box rule. n=56, so the 95% Wilson intervals are wide.",
+            "Legacy red-target thresholds in sim/rule_controller.py (RED_MIN_AREA, RED_CLOSE_H_FRAC) are not exercised: COCO has no red target class.",
+            "COCO gold boxes are human annotations of visible objects, but they include tiny, partial, reflected and on-screen people (ext_003, ext_015, ext_038, ext_040) and can miss people whose centre is outside a zone while their head is inside (ext_019). Those show up as target/action disagreements in the gold arm.",
+            hosted_note,
+            "Threshold grids are small-sample views of one external set; they show where the default cut points sit, not new tuned values. Do not fit new thresholds on these 56 frames and call them validated.",
+        ]
+    elif coco:
+        notes = [
+            f"COCO val2017 mini500 subset: {len(rows)} frames from {_rel(data_path)}; hand labels from {_rel(labels_path)}. Rows carry COCO gold boxes mapped to 320x240 in persons/chairs. Not the guard source.",
+            "These rows are not the full 56-frame external set: the sampling, chair-pool and provenance notes for that set (docs/EXTERNAL_TEST.md) do not apply.",
+            "Threshold grids are small-sample views of this subset; they show where the default cut points sit, not new tuned values. Do not fit new thresholds on it and call them validated.",
+            "Legacy red-target thresholds in sim/rule_controller.py (RED_MIN_AREA, RED_CLOSE_H_FRAC) are not exercised: COCO has no red target class.",
+        ]
+    else:
+        notes = [
+            f"Custom external set: {len(rows)} frames from {_rel(data_path)}; hand labels from {_rel(labels_path)}. The source field of each row records where the frame came from.",
+            "The evaluator does not know how the frames or zones were chosen. Do not pick frames with the chair rule or the thresholds; report how the clips, frames and zones were selected.",
+            "One or more reviewers wrote the hand labels; the rubric and provenance notes belong in the labels file. n is small, so the 95% Wilson intervals are wide.",
+            "Threshold grids are small-sample views of this set; they show where the default cut points sit, not new tuned values. Do not fit new thresholds on this set and call them validated.",
+            "Legacy red-target thresholds in sim/rule_controller.py (RED_MIN_AREA, RED_CLOSE_H_FRAC) are not exercised in guard mode.",
+        ]
+    if args.detector == "boxes":
+        notes.append(f"Boxes come from the user-supplied file {_rel(args.boxes)}; the evaluator did not verify "
+                     f"them against a detector run or the image.")
     if args.detector == "roboflow-hosted":
         notes.append("Hosted cost and plan were checked by deploy/roboflow_check.py before the batch (Free Tier only, fail closed); "
                      "credits are an estimate from the published rate and usage was not read back.")

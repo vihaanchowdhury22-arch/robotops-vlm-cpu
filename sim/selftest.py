@@ -792,6 +792,7 @@ def test_external_eval():
         raise SkipTest("dataset_external_eval or results/rule_external_coco_gold.json not present")
     rows, labels, doc = ee.load_set(EXTERNAL_ROWS, EXTERNAL_LABELS)
     assert len(rows) == 56 and len(labels) == 56 and doc["labels"] == labels
+    assert ee.is_coco_external(rows) is True and ee.is_coco_external(rows[:1]) is True
     assert "rubric" in doc and "target" in doc["rubric"] and "chair" in doc["rubric"]
     groups = {g: sum(1 for r in rows if r["group"] == g) for g in ("inside", "outside", "empty", "chair_miss_pool")}
     assert groups == {"inside": 24, "outside": 8, "empty": 8, "chair_miss_pool": 16}, groups
@@ -949,6 +950,236 @@ def test_external_eval():
     return detail
 
 
+def test_clip_frames_helper():
+    """sim/extract_clip_frames.py: sampling, cyan-zone frame, ffmpeg clip and fake cv2."""
+    import subprocess
+    import tempfile
+
+    import extract_clip_frames as ecf
+
+    assert ecf.sample_times(3.2, 1.0) == [0.0, 1.0, 2.0, 3.0], ecf.sample_times(3.2, 1.0)
+    assert ecf.sample_times(3.2, 0.5, 0.25) == [0.25, 0.75, 1.25, 1.75, 2.25, 2.75]
+    assert ecf.sample_times(0.0, 1.0) == []
+    try:
+        import numpy as np
+        from PIL import Image, ImageDraw
+    except Exception as exc:
+        raise SkipTest(f"Pillow/numpy not installed ({type(exc).__name__})")
+
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        (d / "clips").mkdir()
+        for name in ("b.MOV", "a.mp4", "notes.txt"):
+            (d / "clips" / name).write_bytes(b"x")
+        got = [p.name for p in ecf.expand_clips([d / "clips", d / "clips" / "a.mp4"])]
+        assert got == ["a.mp4", "b.MOV"], got
+
+        im = Image.new("RGB", (640, 400), (90, 90, 90))
+        ImageDraw.Draw(im).rectangle([0, 0, 319, 199], fill=(200, 30, 30))
+        zone = (0.25, 0.25, 0.75, 0.75)
+        fr = ecf.make_frame(im, zone)
+        assert fr.size == (W, H), fr.size
+        zx1, zy1, _, _ = rv.zone_rect(zone)
+        assert fr.getpixel((zx1, zy1)) == rv.ZONE_COLOR, fr.getpixel((zx1, zy1))
+        assert fr.getpixel((zx1 + 8, zy1 + 8)) != rv.ZONE_COLOR
+
+        class FakeCap:
+            def __init__(self, path):
+                self.i = -1
+
+            def isOpened(self):
+                return True
+
+            def get(self, prop):
+                return 10.0 if prop == FakeCv2.CAP_PROP_FPS else 0.0
+
+            def read(self):
+                self.i += 1
+                if self.i >= 32:
+                    return False, None
+                return True, np.full((40, 60, 3), self.i, dtype=np.uint8)
+
+            def release(self):
+                pass
+
+        class FakeCv2:
+            CAP_PROP_FPS = 1
+            COLOR_BGR2RGB = 2
+            VideoCapture = FakeCap
+
+            @staticmethod
+            def cvtColor(bgr, code):
+                return np.ascontiguousarray(bgr[:, :, ::-1])
+
+        cv_frames = list(ecf.collect_clip_frames("ignored.mp4", 1.0, 0.0, backend="cv2", cv2_mod=FakeCv2))
+        assert [t for t, _ in cv_frames] == [0.0, 1.0, 2.0, 3.0], [t for t, _ in cv_frames]
+        assert [fim.getpixel((5, 5))[0] for _, fim in cv_frames] == [0, 10, 20, 30]
+
+        ffmpeg = ecf.find_ffmpeg()
+        ffmpeg_note = "ffmpeg not found: video decode part skipped"
+        if ffmpeg:
+            clip = d / "clip.mp4"
+            subprocess.run([ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi",
+                            "-i", "testsrc=size=640x360:rate=10", "-t", "3.2", "-pix_fmt", "yuv420p",
+                            str(clip)], check=True, timeout=60)
+            out_dir = d / "dataset"
+            rows, sheet_files = ecf.extract_clips([clip], out_dir, prefix="t", zone=zone, every=1.0,
+                                                 backend="ffmpeg", sheets=d / "sheets", say=lambda *a: None)
+            assert len(rows) == 4, [r["time_s"] for r in rows]
+            assert [r["id"] for r in rows] == ["t_001", "t_002", "t_003", "t_004"]
+            assert [r["time_s"] for r in rows] == [0.0, 1.0, 2.0, 3.0]
+            assert rows[0]["source"] == "clip:clip.mp4@t=0.00s" and rows[0]["group"] == "clip"
+            assert rows[0]["zone"] == [0.25, 0.25, 0.75, 0.75]
+            assert rows[0]["persons"] == [] and rows[0]["chairs"] == [] and rows[0]["task"] == "guard_external"
+            for r in rows:
+                img = Image.open(out_dir / r["image"])
+                assert img.size == (W, H), r["image"]
+                # JPEG chroma subsampling softens the exact corner; sample the 4 px band inside it
+                pr, pg, pb = img.getpixel((zx1 + 20, zy1 + 2))
+                assert pg > 200 and pb > 200 and pr < 80, (r["image"], (pr, pg, pb))
+            assert rv.load_jsonl(out_dir / "rows.jsonl") == rows
+            assert len(sheet_files) == 1 and sheet_files[0].exists()
+            try:
+                ecf.extract_clips([clip], out_dir, prefix="t", zone=zone, every=1.0,
+                                  backend="ffmpeg", say=lambda *a: None)
+                raise AssertionError("existing rows.jsonl must need --overwrite")
+            except SystemExit as exc:
+                assert "--overwrite" in str(exc), str(exc)
+            ffmpeg_note = ("ffmpeg decode: 4 frames from a 3.2 s synthetic clip (320x240 + cyan zone), "
+                           "rows.jsonl + contact sheet ok, refuses to overwrite rows.jsonl")
+    return ("sample_times + expand_clips + cover-crop/cyan zone ok; fake cv2 picks frames 0/10/20/30; "
+            + ffmpeg_note)
+
+
+def test_boxes_export_helper():
+    """sim/export_local_boxes.py -> sim/eval_external.py --detector boxes on a custom set."""
+    import shutil
+    import subprocess
+    import tempfile
+
+    import export_local_boxes as elb
+
+    try:
+        from PIL import Image  # noqa: F401
+    except Exception as exc:
+        raise SkipTest(f"Pillow not installed ({type(exc).__name__})")
+    src_images = ROOT / "dataset_external_eval" / "images"
+    if not (src_images / "ext_001.jpg").exists() or not (src_images / "ext_002.jpg").exists():
+        raise SkipTest("dataset_external_eval images not present")
+
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        (d / "images").mkdir()
+        shutil.copyfile(src_images / "ext_001.jpg", d / "images" / "hs_001.jpg")
+        shutil.copyfile(src_images / "ext_002.jpg", d / "images" / "hs_002.jpg")
+        rows = [
+            {"id": "hs_001", "image": "images/hs_001.jpg", "task": "guard_external", "group": "clip",
+             "zone": [0.0, 0.0, 1.0, 1.0], "persons": [], "chairs": [], "source": "clip:test.mp4@t=0.00s"},
+            {"id": "hs_002", "image": "images/hs_002.jpg", "task": "guard_external", "group": "clip",
+             "zone": [0.0, 0.0, 1.0, 1.0], "persons": [], "chairs": [], "source": "clip:test.mp4@t=1.00s"},
+        ]
+        data = d / "rows.jsonl"
+        data.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+        assert elb.load_rows(data) == rows
+
+        def fake_predict(frame):
+            if frame.name == "hs_001.jpg":
+                return [
+                    {"label": "person", "score": 0.9, "box": [20, 80, 60, 200]},
+                    {"label": "chair", "score": 0.31, "box": [130, 100, 190, 220]},
+                    {"label": "dog", "score": 0.99, "box": [1, 1, 10, 10]},
+                    {"label": "person", "score": 0.2, "box": [200, 80, 240, 200]},
+                ]
+            return [{"label": "chair", "score": 0.24, "box": [130, 100, 190, 220]}]
+
+        by_id, stats = elb.export_boxes(rows, d, fake_predict, score_floor=0.25)
+        assert stats["frames"] == 2 and stats["person_boxes"] == 1 and stats["chair_boxes"] == 1, stats
+        assert [b["label"] for b in by_id["hs_001"]] == ["person", "chair"], by_id["hs_001"]
+        assert by_id["hs_001"][0] == {"label": "person", "score": 0.9, "box": [20.0, 80.0, 60.0, 200.0]}
+        assert by_id["hs_002"] == [], by_id["hs_002"]
+
+        boxes_path = d / "boxes.json"
+        boxes_path.write_text(json.dumps(by_id, indent=1) + "\n", encoding="utf-8")
+        labels = {
+            "how": "unit-test labels",
+            "rubric": {"target": "person in zone", "action": "thirds", "chair": "chair ahead"},
+            "labels": {
+                "hs_001": {"target": True, "action": "LEFT", "chair": False, "note": "left person"},
+                "hs_002": {"target": False, "action": "HOVER", "chair": False, "note": "empty"},
+            },
+        }
+        labels_path = d / "hand_labels.json"
+        labels_path.write_text(json.dumps(labels, indent=1), encoding="utf-8")
+        out_json, out_log = d / "out.json", d / "out.txt"
+        r = subprocess.run([sys.executable, str(HERE / "eval_external.py"), "--data", str(data),
+                            "--labels", str(labels_path), "--detector", "boxes", "--boxes", str(boxes_path),
+                            "--out", str(out_json), "--log", str(out_log)],
+                           capture_output=True, text=True, timeout=120)
+        assert r.returncode == 0, r.stderr[-800:]
+        res = json.loads(out_json.read_text(encoding="utf-8"))
+        s = res["summary"]
+        assert s["n"] == 2 and s["dataset_kind"] == "custom"
+        assert s["action_accuracy"] == 1.0 and s["target_accuracy"] == 1.0 and s["unsafe_actions"] == 0
+        assert s["chair_confusion"]["tn"] == 2 and s["chair_flagged"] == 0
+        assert s["detector"]["name"] == "boxes-file:boxes.json"
+        assert res["items"][0]["pred"]["action"] == "LEFT" and res["items"][1]["pred"]["action"] == "HOVER"
+        assert any("user-supplied file" in n for n in s["notes"])
+        report = out_log.read_text(encoding="utf-8")
+        assert "custom hand-labelled set" in report and "COCO" not in report, report[:600]
+        assert f"rubric in {s['hand_labels']}" in report
+        assert "rows have no chair_pool field" in report
+        assert "sampling pool (selection used" not in report
+        assert len(s["person_grid"]["grid"]) == 81 and len(s["chair_grid"]["grid"]) == 64
+
+        # a boxes file missing a row id must be refused, not scored as no detections
+        bad_boxes = {k: v for k, v in by_id.items() if k != "hs_002"}
+        bad_path = d / "boxes_missing.json"
+        bad_path.write_text(json.dumps(bad_boxes), encoding="utf-8")
+        r2 = subprocess.run([sys.executable, str(HERE / "eval_external.py"), "--data", str(data),
+                             "--labels", str(labels_path), "--detector", "boxes", "--boxes", str(bad_path),
+                             "--out", str(d / "bad.json")], capture_output=True, text=True, timeout=120)
+        assert r2.returncode != 0 and "missing" in r2.stderr and "hs_002" in r2.stderr, (r2.returncode, r2.stderr[-400:])
+        assert not (d / "bad.json").exists()
+    return ("export_boxes drops non-person/chair and low-score boxes; boxes JSON -> eval_external "
+            "--detector boxes on a custom 2-frame set gives action 1.0, custom report text with no COCO "
+            "claims, n/a chair-pool specificity, intact grids, and refuses a boxes file with a missing id")
+
+
+def test_coco_subset_report():
+    """A COCO subset run must say subset, not print the 56-frame sampling claims."""
+    import subprocess
+    import tempfile
+
+    if not (EXTERNAL_ROWS.exists() and EXTERNAL_LABELS.exists()):
+        raise SkipTest("dataset_external_eval not present")
+    rows = rv.load_jsonl(EXTERNAL_ROWS)[:2]
+    lab_doc = json.loads(EXTERNAL_LABELS.read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        sub = []
+        for r in rows:
+            r2 = dict(r)
+            r2["image"] = str((ROOT / "dataset_external_eval" / r["image"]).resolve())
+            sub.append(r2)
+        data = d / "rows.jsonl"
+        data.write_text("\n".join(json.dumps(x) for x in sub) + "\n", encoding="utf-8")
+        labels = {"rubric": lab_doc.get("rubric", {}),
+                  "labels": {r["id"]: lab_doc["labels"][r["id"]] for r in rows}}
+        lp = d / "hand_labels.json"
+        lp.write_text(json.dumps(labels), encoding="utf-8")
+        r = subprocess.run([sys.executable, str(HERE / "eval_external.py"), "--data", str(data),
+                            "--labels", str(lp), "--detector", "gold", "--out", str(d / "o.json"),
+                            "--log", str(d / "o.txt")], capture_output=True, text=True, timeout=120)
+        assert r.returncode == 0, r.stderr[-600:]
+        res = json.loads((d / "o.json").read_text(encoding="utf-8"))
+        assert res["summary"]["dataset_kind"] == "coco_subset" and res["summary"]["n"] == 2
+        rep = (d / "o.txt").read_text(encoding="utf-8")
+        assert "COCO val2017 mini500 subset" in rep, rep[:300]
+        assert "40 main frames" not in rep and "NOT HS110D" not in rep and "all 11" not in rep, rep[:600]
+        assert "n=56" not in rep, rep[:400]
+    return "2-row COCO subset report says subset (no 56-frame sampling claims/notes); n=2 dataset_kind=coco_subset"
+
+
 TESTS = [
     test_guard_rule_matches_builder,
     test_guard_decisions,
@@ -962,6 +1193,9 @@ TESTS = [
     test_roboflow_hosted_eval_loop,
     test_roboflow_hosted_eval,
     test_external_eval,
+    test_coco_subset_report,
+    test_clip_frames_helper,
+    test_boxes_export_helper,
 ]
 
 

@@ -12,6 +12,8 @@ the control loop in a small 2D simulation.
 | `eval_heldout.py` | Runs a COCO detector on the 88 held-out frames and scores the rule on the same frames and scoring rules as `finetune/evaluate.py` (also prints the guard2 VLM baseline). `--detector roboflow-hosted` uses the Roboflow Serverless Cloud API on the Free Tier. |
 | `build_external_eval.py` | Builds the 56-frame external set from HF `LibreYOLO/coco-val2017-mini500`: downloads the annotations and selected images, builds 320x240 cyan-zone frames, maps COCO gold person/chair boxes, records the chair sampling pool, makes contact sheets for hand labelling. |
 | `eval_external.py` | Scores the rule + chair safety on the external hand-labelled set (COCO gold boxes, hosted `coco/40`, or a boxes JSON) and prints person/chair threshold grids. |
+| `extract_clip_frames.py` | Real-clip step 1: extracts 320x240 cyan-zone frames every N seconds from phone/HS110D video clips (OpenCV or ffmpeg), writes `rows.jsonl` in the external-eval format and optional 2x2 contact sheets for hand labelling. |
+| `export_local_boxes.py` | Real-clip step 3: runs local RF-DETR (Nano/Small/Base, same loader as `deploy/roboflow_check.py --local`) over a `rows.jsonl` frame set and writes the boxes JSON for `eval_external.py --detector boxes`. |
 | `run_sim.py` | Closed-loop 2D sim: drone, moving person, chairs; compares guard2 VLM + safety, rule without chairs, rule with chairs. |
 | `selftest.py` | Offline tests: rule equals the dataset builder, sim determinism/safety, stored results match a rerun. |
 
@@ -284,12 +286,19 @@ Main 40 alone: gold action 0.750 / hosted 0.775 (both FAIL).
   (mean 101.2 ms, p95 326.8 ms, max 410 ms), Free Tier before and after, est.
   0.010528 credits of 10 ($0). The detector is COCO-trained and these are COCO
   images, so detector accuracy is optimistic; local RF-DETR-Nano was not run
-  on this set.
+  on this set (`sim/export_local_boxes.py` is ready for it and tested with a
+  stub detector).
 * **Not exercised:** legacy red-target thresholds (`RED_MIN_AREA`,
   `RED_CLOSE_H_FRAC`); COCO has no red target class.
 * **Still needed:** real HS110D/phone clips labelled with the same rubric, not
-  pre-selected by the rule; recording protocol and `--detector boxes` commands
-  are in `docs/EXTERNAL_TEST.md` section 6.
+  pre-selected by the rule. The helpers are in place:
+  `sim/extract_clip_frames.py` (clips -> 320x240 cyan-zone frames + `rows.jsonl`
+  + contact sheets), hand labels with the `dataset_external_eval/hand_labels.json`
+  rubric, `sim/export_local_boxes.py` (local RF-DETR -> boxes JSON), then
+  `sim/eval_external.py --detector boxes --boxes ...`. Protocol:
+  `docs/EXTERNAL_TEST.md` section 6. A synthetic test clip and a stub detector
+  test this path offline; no real clip was recorded here, and local RF-DETR
+  was not run on the 56 COCO frames.
 
 ## Run it
 
@@ -324,6 +333,15 @@ python sim/eval_external.py --detector gold \
     --out results/rule_external_coco_gold.json --log logs/rule_external_coco_gold.txt
 python sim/eval_external.py --detector roboflow-hosted --hosted-model coco/40 \
     --out results/rule_external_coco_hosted.json --log logs/rule_external_coco_hosted.txt
+
+# real clips: frames + rows.jsonl (+ contact sheets), hand labels, local RF-DETR boxes, score
+python sim/extract_clip_frames.py --video clips/ --out dataset_hs110d --prefix hs110d \
+    --every 1.0 --sheets hf_work/hs110d_sheets
+python sim/export_local_boxes.py --data dataset_hs110d/rows.jsonl \
+    --out dataset_hs110d/boxes_nano.json
+python sim/eval_external.py --data dataset_hs110d/rows.jsonl \
+    --labels dataset_hs110d/hand_labels.json --detector boxes \
+    --boxes dataset_hs110d/boxes_nano.json
 ```
 
 ## Limits and next steps
