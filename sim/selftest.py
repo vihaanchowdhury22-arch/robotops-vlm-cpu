@@ -1023,8 +1023,10 @@ def test_clip_frames_helper():
                             "-i", "testsrc=size=640x360:rate=10", "-t", "3.2", "-pix_fmt", "yuv420p",
                             str(clip)], check=True, timeout=60)
             out_dir = d / "dataset"
-            rows, sheet_files = ecf.extract_clips([clip], out_dir, prefix="t", zone=zone, every=1.0,
-                                                 backend="ffmpeg", sheets=d / "sheets", say=lambda *a: None)
+            rows, sheet_files, labels_path0, labels_created = ecf.extract_clips(
+                [clip], out_dir, prefix="t", zone=zone, every=1.0,
+                backend="ffmpeg", sheets=d / "sheets", say=lambda *a: None)
+            assert labels_path0 == out_dir / "hand_labels.json" and labels_created is True
             assert len(rows) == 4, [r["time_s"] for r in rows]
             assert [r["id"] for r in rows] == ["t_001", "t_002", "t_003", "t_004"]
             assert [r["time_s"] for r in rows] == [0.0, 1.0, 2.0, 3.0]
@@ -1039,14 +1041,74 @@ def test_clip_frames_helper():
                 assert pg > 200 and pb > 200 and pr < 80, (r["image"], (pr, pg, pb))
             assert rv.load_jsonl(out_dir / "rows.jsonl") == rows
             assert len(sheet_files) == 1 and sheet_files[0].exists()
+
+            # hand_labels.json template: rubric + one blank entry per frame id
+            labels_path = out_dir / "hand_labels.json"
+            assert labels_path.exists(), "missing hand_labels.json template"
+            ldoc = json.loads(labels_path.read_text(encoding="utf-8"))
+            assert ldoc["rubric"] == ecf.RUBRIC, "template rubric differs from ecf.RUBRIC"
+            if EXTERNAL_LABELS.exists():
+                ref = json.loads(EXTERNAL_LABELS.read_text(encoding="utf-8"))["rubric"]
+                assert ldoc["rubric"] == ref, "template rubric differs from dataset_external_eval/hand_labels.json"
+            assert list(ldoc["labels"]) == [r["id"] for r in rows]
+            for fid, entry in ldoc["labels"].items():
+                assert entry == {"target": None, "action": None, "chair": None, "note": ""}, (fid, entry)
+            assert "replace this text" in ldoc["how"] and ldoc["labeller"] == "" and ldoc["date"] == ""
+            assert ldoc["source_frames"].endswith("rows.jsonl")
+            try:
+                ee.load_set(out_dir / "rows.jsonl", labels_path)
+                raise AssertionError("a blank labels template must not load for scoring")
+            except SystemExit as exc:
+                assert "blank" in str(exc) and "t_001" in str(exc), str(exc)
+            # hand-editing typos get a clear message, not a bare assert
+            bad_doc = json.loads(json.dumps(ldoc))
+            bad_doc["labels"] = {r["id"]: {"target": False, "action": "HOVER", "chair": False, "note": ""}
+                                 for r in rows}
+            bad_doc["labels"]["t_002"] = {"target": "yes", "action": "left", "chair": False, "note": ""}
+            bad_path = d / "bad_labels.json"
+            bad_path.write_text(json.dumps(bad_doc), encoding="utf-8")
+            try:
+                ee.load_set(out_dir / "rows.jsonl", bad_path)
+                raise AssertionError("invalid labels must not load for scoring")
+            except SystemExit as exc:
+                assert "invalid" in str(exc) and "t_002" in str(exc) and "FORWARD/BACKWARD" in str(exc), str(exc)
+
             try:
                 ecf.extract_clips([clip], out_dir, prefix="t", zone=zone, every=1.0,
                                   backend="ffmpeg", say=lambda *a: None)
                 raise AssertionError("existing rows.jsonl must need --overwrite")
             except SystemExit as exc:
                 assert "--overwrite" in str(exc), str(exc)
+            # --overwrite rewrites rows.jsonl but never wipes an existing hand_labels.json,
+            # and kept filled labels still score.
+            filled = json.loads(json.dumps(ldoc))
+            filled["how"] = "unit-test labels"
+            filled["labels"] = {r["id"]: {"target": False, "action": "HOVER", "chair": False, "note": "test"}
+                                for r in rows}
+            filled_text = json.dumps(filled, indent=1) + "\n"
+            labels_path.write_text(filled_text, encoding="utf-8")
+            msgs = []
+            _, _, kept_path, kept_created = ecf.extract_clips(
+                [clip], out_dir, prefix="t", zone=zone, every=1.0,
+                backend="ffmpeg", overwrite=True, say=msgs.append)
+            assert kept_path == labels_path and kept_created is False
+            assert labels_path.read_text(encoding="utf-8") == filled_text, "overwrite wiped hand_labels.json"
+            assert any("kept existing hand_labels.json" in m for m in msgs), msgs
+            assert rv.load_jsonl(out_dir / "rows.jsonl") == rows
+            k_rows, k_labels, _ = ee.load_set(out_dir / "rows.jsonl", labels_path)
+            assert len(k_rows) == 4 and k_labels["t_001"]["action"] == "HOVER"
+            # existing labels with other ids are kept too, with a warning
+            labels_path.write_text(json.dumps({"labels": {"zzz_999": {"target": False}}}), encoding="utf-8")
+            msgs = []
+            ecf.extract_clips([clip], out_dir, prefix="t", zone=zone, every=1.0,
+                              backend="ffmpeg", overwrite=True, say=msgs.append)
+            assert any("WARNING" in m and "reconcile" in m for m in msgs), msgs
+            assert "zzz_999" in labels_path.read_text(encoding="utf-8")
             ffmpeg_note = ("ffmpeg decode: 4 frames from a 3.2 s synthetic clip (320x240 + cyan zone), "
-                           "rows.jsonl + contact sheet ok, refuses to overwrite rows.jsonl")
+                           "rows.jsonl + contact sheet ok, hand_labels.json template (rubric + 4 blank "
+                           "ids, refused by load_set with clear blank/invalid messages), filled labels "
+                           "kept and loadable after --overwrite, mismatched labels kept with a warning, "
+                           "refuses to overwrite rows.jsonl without --overwrite")
     return ("sample_times + expand_clips + cover-crop/cyan zone ok; fake cv2 picks frames 0/10/20/30; "
             + ffmpeg_note)
 

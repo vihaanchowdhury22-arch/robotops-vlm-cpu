@@ -3,8 +3,9 @@
 
 First step of the real-clip path (docs/EXTERNAL_TEST.md section 6):
 
-  1. sim/extract_clip_frames.py  clips -> images/*.jpg + rows.jsonl (+ contact sheets)
-  2. hand labels                  copy the rubric in dataset_external_eval/hand_labels.json
+  1. sim/extract_clip_frames.py  clips -> images/*.jpg + rows.jsonl + hand_labels.json
+                                 template (+ contact sheets)
+  2. hand labels                  fill the blank entries in hand_labels.json
   3. sim/export_local_boxes.py   local RF-DETR boxes -> boxes.json
   4. sim/eval_external.py --detector boxes --boxes boxes.json ...
 
@@ -17,6 +18,12 @@ persons and chairs stay empty (no gold boxes on real clips; use a boxes JSON).
 group defaults to "clip"; edit it per frame (inside/outside/empty) if you
 want the by-group table. Do not pick frames by the chair rule or the
 thresholds.
+
+hand_labels.json is a template: the same rubric as
+dataset_external_eval/hand_labels.json plus blank entries (target, action
+and chair are null) for every frame id. Fill every entry before scoring;
+sim/eval_external.py refuses blank entries. An existing hand_labels.json is
+never overwritten (so a rerun with --overwrite cannot wipe hand labels).
 
 Video decode: OpenCV (cv2.VideoCapture, installed by deploy/setup_*.sh) when
 it is available, else the ffmpeg command line (--backend cv2|ffmpeg|auto).
@@ -214,11 +221,68 @@ def make_frame(im, zone):
     return rv.draw_zone(rv.fit_320x240(im), zone)
 
 
+# Same rubric text as dataset_external_eval/hand_labels.json (selftest checks it).
+RUBRIC = {
+    "target": "true when a real person (not a photo on a screen, not a reflection) is clearly visible inside the cyan rectangle, even partly; false otherwise.",
+    "action": "If target is false: HOVER. If target is true, for the person in the zone: LEFT when the person's centre is in the left third of the frame; RIGHT when in the right third; otherwise centred: FORWARD when the person looks far (visible body height under about 1/4 of the frame), BACKWARD when close (over about 2/3), HOVER otherwise. The rubric uses thirds and quarters, not the rule's 0.38/0.62 and 0.22/0.62 cut points.",
+    "chair": "true when a chair is clearly visible ahead in the central band of the frame and looks close (its base reaches the lower third of the frame, or it stands right behind the foreground table/counter), so a straight FORWARD move could hit it. false when there is no chair ahead, only side or far background chairs, or only a chair arm at the frame edge. Chairs hidden behind a table count as close when the back of the chair is right behind the table edge in the centre of the frame.",
+}
+TEMPLATE_HOW = (
+    "Fill target (true/false), action (FORWARD/BACKWARD/LEFT/RIGHT/HOVER) and chair (true/false) "
+    "for every id, add a short note, fill labeller and date, then replace this text with how the "
+    "labels were made (sheets or crops viewed, any box geometry printed, second reviewer). Label "
+    "each frame from the frame only (contact sheets; no boxes, no rule output); a reviewer who "
+    "has not seen the rule is better. sim/eval_external.py refuses blank entries."
+)
+BLANK_LABEL = {"target": None, "action": None, "chair": None, "note": ""}
+
+
+def labels_template(rows, out_dir) -> dict:
+    """hand_labels.json document: rubric + one blank entry per row id."""
+    return {
+        "labeller": "",
+        "date": "",
+        "source_frames": str(Path(out_dir) / "rows.jsonl"),
+        "how": TEMPLATE_HOW,
+        "rubric": dict(RUBRIC),
+        "labels": {r["id"]: dict(BLANK_LABEL) for r in rows},
+    }
+
+
+def ensure_labels_file(rows, out_dir, say=print):
+    """Write hand_labels.json template when missing; never overwrite existing labels.
+
+    Returns (path, created). An existing file is kept even when its ids do not
+    match the new rows; a warning is printed so the user can reconcile it.
+    """
+    out = Path(out_dir)
+    path = out / "hand_labels.json"
+    want = {r["id"] for r in rows}
+    if path.exists():
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            have = set(doc.get("labels", {})) if isinstance(doc, dict) else set()
+        except Exception:
+            have = set()
+        if have != want:
+            say(f"  WARNING: existing {path.name} has {len(have)} id(s), new rows have {len(want)}; "
+                f"reconcile or delete it before scoring")
+        else:
+            say(f"  kept existing {path.name} (hand labels were not changed)")
+        return path, False
+    path.write_text(json.dumps(labels_template(rows, out), indent=1) + "\n", encoding="utf-8")
+    say(f"  wrote {path.name} template: {len(rows)} blank entries")
+    return path, True
+
+
 def extract_clips(clips, out_dir, *, prefix=DEFAULT_PREFIX, group=DEFAULT_GROUP,
                   zone=rv.DEFAULT_ZONE, every=DEFAULT_EVERY, start=0.0, backend="auto",
                   cv2_mod=None, sheets=None, overwrite=False, quality=JPEG_QUALITY,
                   say=print):
-    """Write images/<id>.jpg + rows.jsonl for all clips. Returns (rows, sheet_files)."""
+    """Write images/<id>.jpg + rows.jsonl for all clips.
+
+    Returns (rows, sheet_files, labels_path, labels_created).
+    """
     out = Path(out_dir)
     rows_path = out / "rows.jsonl"
     if rows_path.exists() and not overwrite:
@@ -255,11 +319,12 @@ def extract_clips(clips, out_dir, *, prefix=DEFAULT_PREFIX, group=DEFAULT_GROUP,
     with open(rows_path, "w", encoding="utf-8") as fh:
         for r in rows:
             fh.write(json.dumps(r) + "\n")
+    labels_path, labels_created = ensure_labels_file(rows, out, say=say)
     sheet_files = []
     if sheets:
         import build_external_eval as bee  # lazy: Pillow only when sheets are requested
         sheet_files = bee.make_sheets(rows, out, Path(sheets))
-    return rows, sheet_files
+    return rows, sheet_files, labels_path, labels_created
 
 
 def main() -> None:
@@ -290,13 +355,17 @@ def main() -> None:
         ap.error(str(exc))
     clips = expand_clips(args.video)
     print(f"Extracting from {len(clips)} clip(s): every {args.every} s from {args.start} s, zone {zone}")
-    rows, sheet_files = extract_clips(clips, args.out, prefix=args.prefix, group=args.group, zone=zone,
-                                      every=args.every, start=args.start, backend=args.backend,
-                                      sheets=args.sheets, overwrite=args.overwrite)
+    rows, sheet_files, labels_path, labels_created = extract_clips(
+        clips, args.out, prefix=args.prefix, group=args.group, zone=zone,
+        every=args.every, start=args.start, backend=args.backend,
+        sheets=args.sheets, overwrite=args.overwrite)
     print(f"Wrote {len(rows)} frames and {Path(args.out) / 'rows.jsonl'}")
     if sheet_files:
         print(f"Wrote {len(sheet_files)} contact sheet(s) to {sheet_files[0].parent}")
-    print("Next: hand-label the frames (copy the rubric in dataset_external_eval/hand_labels.json).")
+    if labels_created:
+        print(f"Hand labels: fill every blank entry in {labels_path} (target, action, chair, note) before scoring.")
+    else:
+        print(f"Hand labels: {labels_path} was kept as is (not changed).")
     print("Then:  python sim/export_local_boxes.py --data <rows.jsonl> --out <boxes.json>")
     print("Then:  python sim/eval_external.py --data <rows.jsonl> --labels <hand_labels.json> "
           "--detector boxes --boxes <boxes.json>")

@@ -291,8 +291,10 @@ Gold 0.893 (50/56), hosted 0.929 (52/56).
    It samples one frame every `--every` seconds (default 1.0), cover-crops to
    320x240 and draws the 4 px cyan zone (`deploy/robotops_vlm.fit_320x240`,
    `draw_zone`; zone `DEFAULT_ZONE` or `--zone`), writes `images/<id>.jpg`,
-   `rows.jsonl`, and optional 2x2 contact sheets (`--sheets`) for hand
-   labelling. It reads video with OpenCV (`cv2.VideoCapture`, installed by
+   `rows.jsonl`, a `hand_labels.json` template (rubric + one blank entry per
+   frame id; an existing file is never overwritten), and optional 2x2 contact
+   sheets (`--sheets`) for hand labelling. It reads video with OpenCV
+   (`cv2.VideoCapture`, installed by
    `deploy/setup_*.sh`) or with the `ffmpeg` command line when OpenCV is
    missing (`--backend auto|cv2|ffmpeg`). Aim for at least 40-60 frames with
    about half containing chairs, spread over both blocks and open space. Do
@@ -305,7 +307,8 @@ Gold 0.893 (50/56), hosted 0.929 (52/56).
        --zone 0.30,0.22,0.70,0.78 --sheets hf_work/hs110d_sheets
    ```
    `--video` also takes a folder of clips. The extractor refuses to replace an
-   existing `rows.jsonl` unless `--overwrite` is given.
+   existing `rows.jsonl` unless `--overwrite` is given; `--overwrite` never
+   replaces an existing `hand_labels.json`.
 3. **Rows:** the extractor writes `dataset_hs110d/rows.jsonl` in the
    `dataset_external_eval/rows.jsonl` format: `id`, `image`, `task`
    (`guard_external`), `group` (default `clip`; edit per frame to
@@ -315,11 +318,17 @@ Gold 0.893 (50/56), hosted 0.929 (52/56).
    want the per-pool breakdown (`rule_hit`/`rule_miss`/`no_chair`); it is
    optional for a new set and the evaluator treats a missing field as
    `no_chair`.
-4. **Hand labels:** copy `dataset_external_eval/hand_labels.json` and use the
-   same rubric. Label from the frame only, and let a reviewer who has not seen
-   the rule or the boxes do it if possible; do not print box geometry before
-   labelling. A second reviewer for a subset is better; report agreement
-   between reviewers if possible.
+4. **Hand labels:** fill every entry in the `hand_labels.json` template that
+   the extractor wrote (rubric plus one blank entry per frame id with
+   `target`, `action`, `chair` = `null`). Set `target` and `chair` to
+   `true`/`false`, `action` to one of `FORWARD`/`BACKWARD`/`LEFT`/`RIGHT`/
+   `HOVER`, add a short `note`, fill `labeller` and `date`, and replace the
+   `how` text with how you labelled (sheets or crops viewed, any box geometry
+   printed, second reviewer). The evaluator refuses blank entries and gives a
+   clear message for invalid values. Label from the frame only, and let a reviewer who
+   has not seen the rule or the boxes do it if possible; do not print box
+   geometry before labelling. A second reviewer for a subset is better;
+   report agreement between reviewers if possible.
 5. **Boxes for the live path:** run the local RF-DETR box exporter:
    ```bash
    python sim/export_local_boxes.py --data dataset_hs110d/rows.jsonl \
@@ -357,7 +366,12 @@ Gold 0.893 (50/56), hosted 0.929 (52/56).
 the cv2 frame selection, a stub detector whose boxes are exported and scored
 through `sim/eval_external.py --detector boxes` on a custom 2-frame set (custom
 report text with no COCO claims, refusal of a boxes file with a missing id),
-and a 2-row COCO subset report check. No real HS110D/phone clip was recorded
+a 2-row COCO subset report check, and the `hand_labels.json` template (rubric
+matches `dataset_external_eval/hand_labels.json`, blank entry per frame id,
+refused by `load_set` with clear blank/invalid messages, filled labels kept
+and loadable when the extractor runs again with `--overwrite`, mismatched
+labels kept with a warning).
+No real HS110D/phone clip was recorded
 here, and local RF-DETR was not run on the 56 COCO frames (`rfdetr`/`torch`
 are not installed in the sandbox); real clips and a real local-detector run
 are still open. The OpenCV decode path was tested with a stub reader only, not

@@ -107,10 +107,25 @@ def load_set(data_path: Path, labels_path: Path):
     extra = [k for k in labels if k not in {r["id"] for r in rows}]
     assert not missing, f"rows without hand labels: {missing}"
     assert not extra, f"hand labels without rows: {extra}"
+    actions = ("FORWARD", "BACKWARD", "LEFT", "RIGHT", "HOVER")
+    blank, bad = [], []
     for r in rows:
         h = labels[r["id"]]
-        assert h["action"] in rv.ACTIONS, (r["id"], h["action"])
-        assert isinstance(h["target"], bool) and isinstance(h["chair"], bool), r["id"]
+        if not isinstance(h, dict):
+            bad.append(f"{r['id']} (not an object)")
+        elif h.get("target") is None or h.get("action") in (None, "") or h.get("chair") is None:
+            blank.append(r["id"])
+        elif (not isinstance(h.get("target"), bool) or not isinstance(h.get("chair"), bool)
+              or h.get("action") not in actions):
+            bad.append(f"{r['id']} (target={h.get('target')!r}, action={h.get('action')!r}, "
+                       f"chair={h.get('chair')!r})")
+    if blank:
+        raise SystemExit(f"hand_labels has {len(blank)} blank entr(ies), e.g. {blank[:6]}; fill target "
+                         f"(true/false), action ({'/'.join(actions)}), chair (true/false) and note before scoring")
+    if bad:
+        raise SystemExit(f"hand_labels has {len(bad)} invalid entr(ies), e.g. {bad[:6]}; target and chair must "
+                         f"be JSON true/false (not strings or numbers), action must be one of {'/'.join(actions)}")
+    for r in rows:
         assert (r["image"] and (data_path.parent / r["image"]).exists()), r["image"]
     return rows, labels, labels_doc
 
