@@ -10,6 +10,8 @@ the control loop in a small 2D simulation.
 |---|---|
 | `rule_controller.py` | Guard rule (exact copy of the label geometry), chair safety rule, inspect red-box rule. Guard path needs only the standard library. |
 | `eval_heldout.py` | Runs a COCO detector on the 88 held-out frames and scores the rule on the same frames and scoring rules as `finetune/evaluate.py` (also prints the guard2 VLM baseline). `--detector roboflow-hosted` uses the Roboflow Serverless Cloud API on the Free Tier. |
+| `build_external_eval.py` | Builds the 56-frame external set from HF `LibreYOLO/coco-val2017-mini500`: downloads the annotations and selected images, builds 320x240 cyan-zone frames, maps COCO gold person/chair boxes, records the chair sampling pool, makes contact sheets for hand labelling. |
+| `eval_external.py` | Scores the rule + chair safety on the external hand-labelled set (COCO gold boxes, hosted `coco/40`, or a boxes JSON) and prints person/chair threshold grids. |
 | `run_sim.py` | Closed-loop 2D sim: drone, moving person, chairs; compares guard2 VLM + safety, rule without chairs, rule with chairs. |
 | `selftest.py` | Offline tests: rule equals the dataset builder, sim determinism/safety, stored results match a rerun. |
 
@@ -17,9 +19,11 @@ Results: `results/rule_heldout_rfdetr_nano.json` (also `..._small.json`, `..._ba
 `results/rule_heldout_roboflow_hosted_coco40.json` (hosted `coco/40`, 30 Dec),
 `results/rule_heldout_torchvision_mobilenet.json`, `results/sim_results.json`,
 `results/sim_results_detmiss15.json`, `results/sim_results_step.json`,
-`results/roboflow_check.json`, `results/roboflow_check_hosted.json`.
+`results/roboflow_check.json`, `results/roboflow_check_hosted.json`,
+`results/rule_external_coco_gold.json`, `results/rule_external_coco_hosted.json`.
 Logs: `logs/rule_heldout_*.txt`, `logs/sim_report*.txt`,
-`logs/roboflow_check.txt`, `logs/roboflow_check_hosted.txt`.
+`logs/roboflow_check.txt`, `logs/roboflow_check_hosted.txt`,
+`logs/rule_external_coco_gold.txt`, `logs/rule_external_coco_hosted.txt`.
 
 ## 1. Held-out frames: detector + rule vs the VLM
 
@@ -221,6 +225,72 @@ free monthly credits from the published rate (Roboflow usage was not read
 back), $0. The plan check after the 88-frame batch still showed Free Tier and
 not over quota.
 
+## 4. External hand-labelled test (COCO val2017 via Hugging Face, 30 Dec 2026)
+
+First external proxy test of the rule and the chair rule on new real frames with
+hand labels, including chairs. Full report: [`../docs/EXTERNAL_TEST.md`](../docs/EXTERNAL_TEST.md);
+data: `dataset_external_eval/`; results: `results/rule_external_coco_gold.json`,
+`results/rule_external_coco_hosted.json`.
+
+Data: 56 frames from HF `LibreYOLO/coco-val2017-mini500` (official COCO
+val2017 images + boxes; `person` id 1, `chair` id 62). 40 main frames: 24
+inside-zone, 8 outside-zone, 8 empty-zone; 20 with chair boxes, 32 with person
+boxes. 16 add-on `chair_miss_pool` frames (`ext_041`..`ext_056`) drawn from
+the rule-miss chair pool so blocking chairs that the geometry could miss are
+tested. Chair pools: `rule_hit` 13, `rule_miss` 23, `no_chair` 20; 36 frames
+have chair boxes, 42 have person boxes. Frames are 320x240 cover-crops with
+the cyan zone. Hand labels are in `dataset_external_eval/hand_labels.json`:
+visual, but the reviewer is the rule's author, and 13 borderline main action
+labels were settled after the COCO focus-box geometry was printed (not blind).
+Still COCO photos, not HS110D/phone/drone clips; n=56.
+
+| Arm vs hand labels | Action | Target | Chair flag agrees | Unsafe | Guard pass bar |
+|---|---:|---:|---:|---:|---|
+| COCO gold boxes + rule + chair safety | 0.768 | 0.893 | 0.964 | 0 | FAIL |
+| Hosted `coco/40` + rule + chair safety | 0.804 | 0.929 | 0.929 | 0 | PASS (marginal) |
+
+Main 40 alone: gold action 0.750 / hosted 0.775 (both FAIL).
+
+* **Chair rule:** gold: TP 11, FP 2, FN 0, TN 43 (sens 1.00, spec 0.956,
+  balanced 0.978); hosted: TP 9, FP 2, FN 2, TN 43 (sens 0.818, spec 0.956,
+  balanced 0.887). On the 25 frames with a chair box that are hand
+  non-blocking, both arms score 23/25 = 0.92. **Sampling caveat:** all 11
+  hand-labelled blocking chairs are in the 13-frame `rule_hit` pool, so gold
+  sensitivity 1.0 is partly by construction; the 23 `rule_miss` chair frames
+  (7 main + 16 add-on) contain 0 hand-blocking chairs (0/23, 95% CI 0-0.143)
+  and neither arm flags any of them. FPs in both arms: `ext_025` (mid-distance
+  armchair, bottom ~0.59) and `ext_034` (chair arm at bottom-left corner, cx
+  0.22). Hosted misses `ext_018`, `ext_027` (detector misses). No unsafe
+  FORWARD with a chair ahead. Chair grid: `(+-0.28, bottom 0.60)` removes only
+  `ext_025` (1 FP, gold 0.989 / hosted 0.898); `(+-0.25, bottom 0.55)` removes
+  only `ext_034` (gold 0.989, hosted 0.852); `(+-0.25, 0.14, 0.60)` clears both
+  on gold (1.000, unique best) but hosted drops to 0.852. Do not retune on 56
+  frames.
+* **Person action:** the 0.80 bar is missed by gold (0.768, CI 0.642-0.859);
+  hosted is just above it (0.804, CI 0.682-0.887). Seven mismatches in both
+  arms are the x deadband: the rule turns outside 0.38-0.62, the hand rubric
+  only outside the centre third (0.33-0.67), so people at cx 0.34-0.38 or
+  0.63-0.67 get LEFT/RIGHT where the hand label says centred. The person grid
+  (81 combos) gives default 0.768 gold / 0.804 hosted, best 0.875 in both at
+  x_left 0.33 (x_right 0.67 gold; 0.62 or 0.67 hosted), all 9 height combos;
+  height cuts made no difference. 0.38/0.62 are the guard label-builder cut
+  points, so changing them would also mean new guard labels and VLM training.
+* **Target visible:** gold 0.893, hosted 0.929. Gold misses 6: urinal
+  reflection, bus cab, dark background, TV-screen face, a hand in the zone,
+  and a real head whose COCO box centre is outside the zone (`ext_019`).
+  Hosted misses 4: a small edge pedestrian (`ext_004`), `ext_015`, `ext_038`,
+  `ext_040`.
+* **Hosted arm:** 56/56 HTTP 200, 0 retries, 5.67 s, median 90.8 ms/frame
+  (mean 101.2 ms, p95 326.8 ms, max 410 ms), Free Tier before and after, est.
+  0.010528 credits of 10 ($0). The detector is COCO-trained and these are COCO
+  images, so detector accuracy is optimistic; local RF-DETR-Nano was not run
+  on this set.
+* **Not exercised:** legacy red-target thresholds (`RED_MIN_AREA`,
+  `RED_CLOSE_H_FRAC`); COCO has no red target class.
+* **Still needed:** real HS110D/phone clips labelled with the same rubric, not
+  pre-selected by the rule; recording protocol and `--detector boxes` commands
+  are in `docs/EXTERNAL_TEST.md` section 6.
+
 ## Run it
 
 ```bash
@@ -246,16 +316,31 @@ python sim/eval_heldout.py --detector roboflow-hosted --hosted-model coco/40 \
 
 # Roboflow check
 python deploy/roboflow_check.py --local --probe-out results/roboflow_check.json --log logs/roboflow_check.txt
+
+# external hand-labelled test (COCO val2017 via HF; see docs/EXTERNAL_TEST.md)
+python sim/build_external_eval.py --cache hf_work/coco_mini500 \
+    --out dataset_external_eval --sheets hf_work/sheets
+python sim/eval_external.py --detector gold \
+    --out results/rule_external_coco_gold.json --log logs/rule_external_coco_gold.txt
+python sim/eval_external.py --detector roboflow-hosted --hosted-model coco/40 \
+    --out results/rule_external_coco_hosted.json --log logs/rule_external_coco_hosted.txt
 ```
 
 ## Limits and next steps
 
-* Not an independent test: the default threshold/pick and the legacy red
-  thresholds were selected on the same held-out frames. A real test needs new
-  frames (recorded phone/HS110D clips, hand-labelled).
+* The 88-frame held-out scores are not an independent test: the default
+  threshold/pick and the legacy red thresholds were selected on those frames.
+  The first external proxy test is the 56-frame hand-labelled COCO val2017 set
+  in section 4 (gold action 0.768 FAIL, hosted 0.804 marginal PASS; chair TP 11
+  / FP 2 gold, TP 9 / FP 2 / FN 2 hosted; chair recall sampling caveat in
+  section 4). Real HS110D/phone clips are still needed.
 * Guard gold labels have no obstacle flag; chair safety is an extra rule.
-  Whether "chair in the central corridor" is the right obstacle rule for real
-  rooms is untested (the sim uses the same geometry).
+  First external evidence is in section 4 (36 chair-box frames: gold flags
+  13/13 rule-hit frames = 11 hand-confirmed blocking + 2 false flags, and 0/23
+  rule-miss frames, which hold 0 hand-blocking chairs; hosted finds 9 TP, 2 FP,
+  2 detector misses, 0/23 rule-miss; chair-present specificity 23/25 = 0.92).
+  The 2D sim still uses the same geometry, and real-room chair semantics remain
+  untested.
 * The 2D sim is a logic check, not a flight simulator. No latency, wind,
   camera blur, altitude change, or person identity tracking.
 * `deploy/copilot.py --controller rule` runs RF-DETR + rule on the laptop; the

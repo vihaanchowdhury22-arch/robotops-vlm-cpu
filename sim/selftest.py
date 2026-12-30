@@ -25,6 +25,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
+import eval_external as ee  # noqa: E402
 import eval_heldout as eh  # noqa: E402
 import rule_controller as rc  # noqa: E402
 import run_sim as sim  # noqa: E402
@@ -42,6 +43,11 @@ ROBOFLOW_RESULTS = ROOT / "results" / "roboflow_check.json"
 ROBOFLOW_HOSTED_RESULTS = ROOT / "results" / "roboflow_check_hosted.json"
 ROBOFLOW_HELDOUT_RESULTS = ROOT / "results" / "rule_heldout_roboflow_hosted_coco40.json"
 ROBOFLOW_HELDOUT_LOG = ROOT / "logs" / "rule_heldout_roboflow_hosted_coco40.txt"
+EXTERNAL_ROWS = ROOT / "dataset_external_eval" / "rows.jsonl"
+EXTERNAL_LABELS = ROOT / "dataset_external_eval" / "hand_labels.json"
+EXTERNAL_GOLD = ROOT / "results" / "rule_external_coco_gold.json"
+EXTERNAL_HOSTED = ROOT / "results" / "rule_external_coco_hosted.json"
+EXTERNAL_HOSTED_LOG = ROOT / "logs" / "rule_external_coco_hosted.txt"
 
 
 class SkipTest(Exception):
@@ -780,6 +786,169 @@ def test_roboflow_hosted_eval():
             f"Free Tier before+after, {cost['total_credits']} credits ($0); boxes reproduce guard preds; {legacy_note}")
 
 
+def test_external_eval():
+    """56-frame hand-labelled COCO val2017 external set: gold and hosted results."""
+    if not (EXTERNAL_ROWS.exists() and EXTERNAL_LABELS.exists() and EXTERNAL_GOLD.exists()):
+        raise SkipTest("dataset_external_eval or results/rule_external_coco_gold.json not present")
+    rows, labels, doc = ee.load_set(EXTERNAL_ROWS, EXTERNAL_LABELS)
+    assert len(rows) == 56 and len(labels) == 56 and doc["labels"] == labels
+    assert "rubric" in doc and "target" in doc["rubric"] and "chair" in doc["rubric"]
+    groups = {g: sum(1 for r in rows if r["group"] == g) for g in ("inside", "outside", "empty", "chair_miss_pool")}
+    assert groups == {"inside": 24, "outside": 8, "empty": 8, "chair_miss_pool": 16}, groups
+    assert sum(1 for r in rows if r["chairs"]) == 36 and sum(1 for r in rows if r["persons"]) == 42
+    ids = [r["id"] for r in rows]
+    assert ids == [f"ext_{i:03d}" for i in range(1, 57)]
+    for r in rows:
+        assert r["source"].startswith("hf:LibreYOLO/coco-val2017-mini500@main:images/val2017/"), r["source"]
+        assert r["coco_image_id"] and r["coco_license"]
+        img = ROOT / "dataset_external_eval" / r["image"]
+        assert img.exists()
+        try:
+            from PIL import Image
+            assert Image.open(img).size == (W, H), r["image"]
+        except ImportError:
+            pass
+        # chair_pool is exactly the COCO-box rule outcome on this frame
+        pool = (("rule_hit" if any(ee.blocking_chair_params([{"box": c, "score": 1.0}], *ee.CHAIR_DEFAULT)
+                                  for c in r["chairs"]) else "rule_miss") if r["chairs"] else "no_chair")
+        assert r["chair_pool"] == pool, (r["id"], r["chair_pool"], pool)
+    pools = {p: sum(1 for r in rows if r["chair_pool"] == p) for p in ("rule_hit", "rule_miss", "no_chair")}
+    assert pools == {"rule_hit": 13, "rule_miss": 23, "no_chair": 20}, pools
+    # default grid points equal the live rule controller
+    assert ee.PERSON_DEFAULT == (rc.PERSON_X_LEFT, rc.PERSON_X_RIGHT, rc.PERSON_FAR_H, rc.PERSON_CLOSE_H)
+    assert ee.CHAIR_DEFAULT == (0.28, 0.14, 0.55)
+    for r in rows:
+        for c in r["chairs"]:
+            assert ee.blocking_chair_params([{"box": c, "score": 1.0}], *ee.CHAIR_DEFAULT) == (
+                rc.blocking_chair([{"box": c, "score": 1.0}], min_score=0.0) is not None), r["id"]
+        for p in r["persons"]:
+            assert ee.classify_person_params(p, *ee.PERSON_DEFAULT) == rc.classify_person(p), r["id"]
+
+    # person_grid must drop person boxes below the run threshold
+    fz = [0, 0, W, H]
+    f_rows, f_lab = [{"id": "x", "zone": fz}], {"x": {"action": "HOVER"}}
+    f_dets = {"x": {"person": [{"label": "person", "score": 0.30, "box": [80, 20, 160, 220]}]}}
+    assert ee.person_grid(f_rows, f_lab, f_dets, 0.4)["default"]["action_agreement"] == 1.0
+    assert ee.person_grid(f_rows, f_lab, f_dets, 0.25)["default"]["action_agreement"] == 0.0
+
+    # gold arm: stored items/summary equal a fresh run from rows + hand labels
+    gold = json.loads(EXTERNAL_GOLD.read_text(encoding="utf-8"))
+    gs, gitems = gold["summary"], gold["items"]
+    assert [it["id"] for it in gitems] == ids
+    dets = ee.gold_dets(rows)
+    rec = ee.eval_items(rows, labels, dets, 0.0, rc.DEFAULT_PICK)
+    sm = ee.summarize(rec)
+    for key in ("action_accuracy", "target_accuracy", "obstacle_accuracy", "unsafe_actions",
+                "raw_action_accuracy", "raw_person_action_accuracy",
+                "raw_person_action_accuracy_hand_target", "unsafe_without_chair_rule"):
+        assert gs[key] == sm[key], f"gold {key}: {gs[key]} != {sm[key]}"
+    assert gs["guard_rule"] == sm["guard_rule"] and gs["by_group"] == sm["by_group"]
+    assert gs["by_hand_action"] == sm["by_hand_action"]
+    assert gs["chair_confusion"] == sm["chair_confusion"] and gs["chair_by_pool"] == sm["chair_by_pool"]
+    for it, ri in zip(gitems, rec):
+        assert it["pred"] == ri["pred"] and it["rule_class"] == ri["rule_class"], it["id"]
+        assert it["chair_blocked"] == ri["chair_blocked"] and it["hand"] == ri["hand"]
+        assert it["chair_pool"] == ri["chair_pool"], it["id"]
+        for key in ("action_ok", "target_ok", "obstacle_ok", "unsafe"):
+            assert bool(it[key]) == bool(ri[key]), (it["id"], key)
+    gcc = gs["chair_confusion"]
+    assert (gcc["tp"], gcc["fp"], gcc["fn"], gcc["tn"]) == (11, 2, 0, 43)
+    gp = gs["chair_by_pool"]
+    assert gp["by_pool"]["rule_hit"]["hand_chair_true"] == 11 and gp["by_pool"]["rule_miss"]["hand_chair_true"] == 0
+    assert gp["by_pool"]["rule_miss"]["flagged"] == 0 and gp["by_pool"]["no_chair"]["flagged"] == 0
+    assert gp["specificity_chair_present"] == 0.92 and gp["chair_present_negatives"] == 25
+    assert gs["guard_rule"]["passed"] is False and gs["unsafe_actions"] == 0
+    assert gs["hand_composition"]["target_true"] == 30 and gs["hand_composition"]["chair_true"] == 11
+    pg = ee.person_grid(rows, labels, dets, 0.0)
+    cg = ee.chair_grid(rows, labels, dets, 0.0)
+    for key in ("combos", "default", "best_agreement", "worst_agreement", "n_best_combos"):
+        assert gs["person_grid"][key] == pg[key], f"person_grid.{key}"
+    for key in ("combos", "default", "best_balanced_accuracy", "worst_balanced_accuracy", "n_best_combos"):
+        assert gs["chair_grid"][key] == cg[key], f"chair_grid.{key}"
+    assert pg["combos"] == 81 and cg["combos"] == 64
+    assert gs["action_accuracy"] == 0.7679 and gs["person_grid"]["default"]["action_agreement"] == 0.7679
+    assert gs["person_grid"]["best_agreement"] == 0.875 and gs["person_grid"]["n_best_combos"] == 9
+    assert cg["default"]["balanced_accuracy"] == 0.9778
+    assert cg["best_balanced_accuracy"] == 1.0 and cg["n_best_combos"] == 1
+    best_cg = next(g for g in cg["grid"] if g["balanced_accuracy"] == 1.0)
+    assert (best_cg["cx_half"], best_cg["min_h_frac"], best_cg["min_bottom_frac"]) == (0.25, 0.14, 0.6)
+    detail = (f"56 frames (24 inside / 8 outside / 8 empty / 16 chair_miss_pool; 36 with chair boxes, 42 with person boxes; "
+              f"pools rule_hit 13 / rule_miss 23 / no_chair 20); gold boxes: "
+              f"action {gs['action_accuracy']:.4f}, target {gs['target_accuracy']:.4f}, chair TP/FP/FN/TN "
+              f"{gcc['tp']}/{gcc['fp']}/{gcc['fn']}/{gcc['tn']}, chair-present spec "
+              f"{gp['specificity_chair_present']}, unsafe {gs['unsafe_actions']}; stored gold decisions/grids reproduce")
+
+    if not EXTERNAL_HOSTED.exists():
+        raise SkipTest("results/rule_external_coco_hosted.json not present (gold arm checked)")
+    raw = EXTERNAL_HOSTED.read_text(encoding="utf-8")
+    token_like = re.compile(r"Bearer\s+[A-Za-z0-9]{16,}|api_key=[A-Za-z0-9]{16,}")
+    assert not token_like.search(raw), "no key material in the hosted external result"
+    if EXTERNAL_HOSTED_LOG.exists():
+        assert not token_like.search(EXTERNAL_HOSTED_LOG.read_text(encoding="utf-8")), "no key material in the log"
+    hd = json.loads(raw)
+    hs, hitems = hd["summary"], hd["items"]
+    assert [it["id"] for it in hitems] == ids
+    det = hs["detector"]
+    assert det["name"] == "roboflow-hosted-coco/40" and det["model_id"] == "coco/40"
+    assert det["api_url"].endswith("/coco/40") and det["threshold_floor"] == ee.DET_FLOOR == 0.25
+    for plan in (det["plan"], hs["timing"]["hosted"]["plan_after"]):
+        assert plan.get("http") == 200 and plan.get("free_tier") is True, plan
+        assert plan.get("is_pro") is False and plan.get("over_quota") is False, plan
+    assert hs["threshold"] == rc.DEFAULT_THRESHOLD and hs["pick"] == rc.DEFAULT_PICK
+    hdets = {}
+    for it in hitems:
+        d = it["detections"]
+        assert set(d) == {"person", "chair"}, it["id"]
+        assert isinstance(it["latency_ms"], (int, float)) and it["latency_ms"] > 0, it["id"]
+        hdets[it["id"]] = d
+        persons = [p for p in d["person"] if p["score"] >= hs["threshold"]]
+        chairs = [c for c in d["chair"] if c["score"] >= hs["threshold"]]
+        dec = rc.guard_decision(persons, it["zone"], chairs, pick=hs["pick"], min_score=0.0,
+                                use_chairs=True, chair_min_score=0.0)
+        assert dec["pred"] == it["pred"] and dec["rule_class"] == it["rule_class"], it["id"]
+        assert dec["chair_blocked"] == it["chair_blocked"], it["id"]
+        sc = rv.score_against_label({"action": it["hand"]["action"], "target_visible": it["hand"]["target"],
+                                     "obstacle_ahead": it["hand"]["chair"]}, it["pred"])
+        for key in ("format_ok", "action_ok", "obstacle_ok", "target_ok", "unsafe"):
+            assert bool(sc[key]) == bool(it[key]), (it["id"], key)
+    rec_h = ee.eval_items(rows, labels, hdets, hs["threshold"], hs["pick"])
+    smh = ee.summarize(rec_h)
+    for key in ("action_accuracy", "target_accuracy", "obstacle_accuracy", "unsafe_actions",
+                "raw_action_accuracy", "raw_person_action_accuracy", "unsafe_without_chair_rule"):
+        assert hs[key] == smh[key], f"hosted {key}: {hs[key]} != {smh[key]}"
+    assert hs["guard_rule"] == smh["guard_rule"] and hs["chair_confusion"] == smh["chair_confusion"]
+    assert hs["by_group"] == smh["by_group"] and hs["by_hand_action"] == smh["by_hand_action"]
+    assert hs["chair_by_pool"] == smh["chair_by_pool"]
+    cc = hs["chair_confusion"]
+    assert (cc["tp"], cc["fp"], cc["fn"], cc["tn"]) == (9, 2, 2, 43)
+    assert hs["chair_by_pool"]["by_pool"]["rule_miss"]["flagged"] == 0
+    assert hs["guard_rule"]["passed"] is True and hs["unsafe_actions"] == 0
+    t = hs["timing"]
+    lat = [it["latency_ms"] for it in hitems]
+    assert t["frames"] == 56 and abs(t["median_ms"] - statistics.median(lat)) <= 0.15
+    assert abs(t["mean_ms"] - statistics.mean(lat)) <= 0.15
+    assert t["p95_ms"] is not None and t["p95_ms"] >= t["median_ms"]
+    assert t["hosted"]["frames_ok"] == 56 and t["hosted"]["http_200"] == 56 and t["hosted"]["retries"] == 0
+    cost = t["hosted"]["cost"]
+    assert cost["frames"] == 56 and cost["credits_per_image"] == 0.000188
+    assert cost["total_credits"] == 0.010528 == round(56 * 0.000188, 6)
+    assert cost["usd"] == 0.0 and cost["total_credits"] < 10.0
+    pg_h = ee.person_grid(rows, labels, hdets, hs["threshold"])
+    cg_h = ee.chair_grid(rows, labels, hdets, hs["threshold"])
+    for key in ("combos", "default", "best_agreement", "worst_agreement", "n_best_combos"):
+        assert hs["person_grid"][key] == pg_h[key], f"hosted person_grid.{key}"
+    for key in ("combos", "default", "best_balanced_accuracy", "worst_balanced_accuracy", "n_best_combos"):
+        assert hs["chair_grid"][key] == cg_h[key], f"hosted chair_grid.{key}"
+    assert pg_h["default"]["action_agreement"] == 0.8036 and pg_h["best_agreement"] == 0.875
+    assert cg_h["default"]["balanced_accuracy"] == 0.8869 and cg_h["best_balanced_accuracy"] == 0.898
+    assert hs["action_accuracy"] == 0.8036
+    detail += (f"; hosted coco/40: action {hs['action_accuracy']:.4f}, target {hs['target_accuracy']:.4f}, "
+               f"chair TP/FP/FN/TN {cc['tp']}/{cc['fp']}/{cc['fn']}/{cc['tn']}, unsafe {hs['unsafe_actions']}, "
+               f"median {t['median_ms']:.1f} ms / mean {t['mean_ms']:.1f} ms per frame, 56/56 HTTP 200, 0 retries, "
+               f"Free Tier before+after, {cost['total_credits']} credits ($0); hosted decisions/grids reproduce")
+    return detail
+
+
 TESTS = [
     test_guard_rule_matches_builder,
     test_guard_decisions,
@@ -792,6 +961,7 @@ TESTS = [
     test_roboflow_cost_guard,
     test_roboflow_hosted_eval_loop,
     test_roboflow_hosted_eval,
+    test_external_eval,
 ]
 
 

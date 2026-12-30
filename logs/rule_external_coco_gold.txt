@@ -1,0 +1,60 @@
+RobotOps rule + chair safety on the external hand-labelled set (COCO val2017 via Hugging Face)
+detector: coco-gold-boxes | person/chair threshold: 0.0 | pick: zone_center
+data: dataset_external_eval/rows.jsonl (56 frames) + dataset_external_eval/hand_labels.json
+NOT HS110D/phone/drone clips: COCO val2017 still photos, one reviewer (also the rule's author), n=56: 40 main frames + 16 chair_miss_pool frames (COCO chair box does not meet the default chair rule).
+
+HAND LABELS (rubric in dataset_external_eval/hand_labels.json)
+  target_visible=true: 30/56 | chair_ahead=true: 11/56
+  hand actions: BACKWARD=8, FORWARD=3, HOVER=31, LEFT=7, RIGHT=7
+
+RULE (coco-gold-boxes boxes -> guard rule -> make_safe) vs hand labels:
+  final action=0.7679 (95% Wilson [0.6423, 0.859]) target=0.8929 (95% Wilson [0.7853, 0.95]) chair_flag=0.9643 unsafe=0 format=1.0000
+  guard pass bar n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0 (applied to hand labels as gold) -> FAIL
+  raw person geometry before chair block: action=0.7679; no-chair-rule person action=0.7679 (on the 30 hand-target frames: 0.7000)
+  chair rule flagged 13 frames and changed FORWARD->HOVER on 0; unsafe FORWARD-with-chair: 0 without chair rule -> 0 with it
+  By group:
+    inside   n=24 action=0.62 target=0.83 chair_flag=1.00 unsafe=0
+    outside  n= 8 action=0.88 target=0.88 chair_flag=0.88 unsafe=0
+    empty    n= 8 action=1.00 target=1.00 chair_flag=0.88 unsafe=0
+    chair_miss_pool n=16 action=0.81 target=0.94 chair_flag=1.00 unsafe=0
+  By hand action:
+    BACKWARD  n= 8 final_rule_agrees=4 raw_person_agrees=4 rule_actions=BACKWARD,HOVER,LEFT,RIGHT
+    FORWARD   n= 3 final_rule_agrees=1 raw_person_agrees=1 rule_actions=FORWARD,LEFT,RIGHT
+    HOVER     n=31 final_rule_agrees=25 raw_person_agrees=25 rule_actions=FORWARD,HOVER,LEFT,RIGHT
+    LEFT      n= 7 final_rule_agrees=6 raw_person_agrees=6 rule_actions=HOVER,LEFT
+    RIGHT     n= 7 final_rule_agrees=7 raw_person_agrees=7 rule_actions=RIGHT
+  Disagreements (final action or target differs from the hand label):
+    ext_003 [inside] rule=FORWARD/target=True/chair=False hand=HOVER/target=False/chair=False | Urinal close-up; no person visible in the zone (the COCO person box sits on the chrome reflection).
+    ext_012 [inside] rule=LEFT/target=True/chair=False hand=BACKWARD/target=True/chair=False | Blue player centred, fills the frame.
+    ext_015 [inside] rule=LEFT/target=True/chair=False hand=HOVER/target=False/chair=False | Red bus; no person clearly visible behind the windscreen (COCO box sits inside the cab).
+    ext_018 [inside] rule=LEFT/target=True/chair=True hand=BACKWARD/target=True/chair=True | Woman centred, close. Wooden chair right behind the table, centre, base at the bottom.
+    ext_019 [outside] rule=HOVER/target=False/chair=False hand=LEFT/target=True/chair=False | Foreground man's head fills the zone at the top left (the COCO person box centre is below the zone).
+    ext_021 [inside] rule=LEFT/target=True/chair=True hand=FORWARD/target=True/chair=True | Swimmer small, centred in the zone. Folding beach chairs centre-right, close (bases 9/10 down).
+    ext_023 [inside] rule=LEFT/target=True/chair=False hand=HOVER/target=True/chair=False | Carriage riders, just right of the left-third line (cx 0.34), medium size.
+    ext_032 [inside] rule=RIGHT/target=True/chair=True hand=FORWARD/target=True/chair=True | Crowded restaurant; seated man in dark shirt at the zone centre, small (height about 15%). Chairs around the tables, close, centre and right.
+    ext_037 [inside] rule=RIGHT/target=True/chair=False hand=BACKWARD/target=True/chair=False | Girl in the zone, centred, close (top of head cut by the frame).
+    ext_038 [inside] rule=LEFT/target=True/chair=False hand=HOVER/target=False/chair=False | Milkshake glass; dark background behind it, no clear person in the zone (COCO person box there). Chairs only far back at right.
+    ext_040 [inside] rule=HOVER/target=True/chair=False hand=HOVER/target=False/chair=False | Cat on a TV stand; the zone holds a man on the TV screen, not a real person.
+    ext_044 [chair_miss_pool] rule=RIGHT/target=True/chair=False hand=HOVER/target=True/chair=False | Add-on (chair_miss_pool). Man with glasses at centre-right, medium height (about 0.6); banquet chairs only far behind.
+    ext_048 [chair_miss_pool] rule=RIGHT/target=True/chair=False hand=HOVER/target=False/chair=False | Add-on (chair_miss_pool). Pizza and beer; only a hand holding a plate in the zone; chairs far left and behind.
+    ext_055 [chair_miss_pool] rule=HOVER/target=True/chair=False hand=BACKWARD/target=True/chair=False | Add-on (chair_miss_pool). Blurred man in plaid shirt with donut, centred, close; cafe chairs in the background only.
+  Chair rule vs hand chair labels: TP=11 FP=2 FN=0 TN=43
+    sensitivity=1.0 (95% Wilson [0.7412, 1.0]) specificity=0.9556 (95% Wilson [0.8517, 0.9877]) precision=0.8462 balanced_accuracy=0.9778
+  Chair rule by sampling pool (selection used the COCO chair box rule):
+    rule_hit  n=13 hand_chair=11 flagged=13 TP=11 FP=2 FN=0 TN=0 sens=1.0 spec=0.0
+    rule_miss n=23 hand_chair= 0 flagged= 0 TP=0 FP=0 FN=0 TN=23 sens=None spec=1.0
+    no_chair  n=20 hand_chair= 0 flagged= 0 TP=0 FP=0 FN=0 TN=20 sens=None spec=1.0
+    specificity on frames with a chair box (hand non-blocking): 23/25 = 0.92 (95% Wilson [0.7503, 0.9778])
+  Person-threshold grid (81 combos): default (x<0.38/x>0.62, far h<0.22/close h>0.62) agreement=0.7679; range 0.7143-0.8750; best combos=9 e.g. [(0.33, 0.67, 0.18, 0.56), (0.33, 0.67, 0.18, 0.62), (0.33, 0.67, 0.18, 0.68), (0.33, 0.67, 0.22, 0.56)]
+  Chair-threshold grid (64 combos): default (corridor +-0.28, h>=0.14, bottom>=0.55) sens=1.00 spec=0.96 balanced=0.9778; range 0.864-1.000; best combos=1 e.g. [(0.25, 0.14, 0.6)]
+
+Notes and limits:
+  * External set: 56 frames from LibreYOLO/coco-val2017-mini500 on Hugging Face (official COCO val2017 images and annotations, CC BY 4.0 annotations; each image keeps its COCO/Flickr licence in rows.jsonl). Not the guard source and not seen by the rule or the detectors' evaluation before.
+  * Sampling used the COCO boxes: 40 main frames (inside/outside/empty groups, 20 with chair boxes: 13 from the pool whose COCO chair box meets the default chair rule, 7 from the rest) plus 16 chair_miss_pool add-on frames from the remaining rule-miss pool (10 person+chair, 6 chair-only). Sensitivity and specificity are reported by pool because of this stratified selection.
+  * Because all 11 hand-labelled blocking chairs in the main 40 are in the rule_hit pool, gold sensitivity there is 1.0 by construction. The 16 chair_miss_pool frames are the first test of blocking chairs that the default chair geometry could miss; with gold boxes the rule cannot flag a rule_miss frame by construction, so any hand-blocking chair there is a false negative.
+  * These are COCO still photos, not HS110D or phone/drone clips. Many frames are outdoor or non-warehouse scenes; real clips from the aircraft are still the test that counts.
+  * One reviewer (Freebuff, also the author of the rule) wrote the hand labels. The reviewer is not independent of the rule. The person action follows a thirds/quarters rubric; for 13 borderline/multi-person main frames the labels were settled after the session printed the mapped COCO focus-box geometry (cx, height, bottom) and the zone-centre pick, so action labels are not blind to COCO box geometry. Chair labels are visual only and were not copied from COCO chair boxes, though the frame pool was chosen with the COCO chair-box rule. n=56, so the 95% Wilson intervals are wide.
+  * Legacy red-target thresholds in sim/rule_controller.py (RED_MIN_AREA, RED_CLOSE_H_FRAC) are not exercised: COCO has no red target class.
+  * COCO gold boxes are human annotations of visible objects, but they include tiny, partial, reflected and on-screen people (ext_003, ext_015, ext_038, ext_040) and can miss people whose centre is outside a zone while their head is inside (ext_019). Those show up as target/action disagreements in the gold arm.
+  * The hosted detector arm uses Roboflow coco/40 (RF-DETR Medium on COCO) on COCO val images: the detector is in-domain, so its detection accuracy here is optimistic. The local RF-DETR-Nano laptop path was not run on this set.
+  * Threshold grids are small-sample views of one external set; they show where the default cut points sit, not new tuned values. Do not fit new thresholds on these 56 frames and call them validated.

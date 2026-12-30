@@ -101,18 +101,25 @@ def box_center(box):
     return (x1 + x2) / 2.0, (y1 + y2) / 2.0
 
 
+# Guard label geometry cut points (same as finetune/build_guard_dataset.py).
+PERSON_X_LEFT = 0.38
+PERSON_X_RIGHT = 0.62
+PERSON_FAR_H = 0.22
+PERSON_CLOSE_H = 0.62
+
+
 def classify_person(box, w=W, h=H):
     """Same rule as finetune/build_guard_dataset.py:classify_person."""
     x1, y1, x2, y2 = box
     cx = (x1 + x2) / 2.0
     hf = (y2 - y1) / float(h)
-    if cx < 0.38 * w:
+    if cx < PERSON_X_LEFT * w:
         return "intruder_left"
-    if cx > 0.62 * w:
+    if cx > PERSON_X_RIGHT * w:
         return "intruder_right"
-    if hf < 0.22:
+    if hf < PERSON_FAR_H:
         return "intruder_far"
-    if hf > 0.62:
+    if hf > PERSON_CLOSE_H:
         return "intruder_close"
     return "intruder_centered"
 
