@@ -11,8 +11,11 @@ Usage:
 """
 from __future__ import annotations
 
+import base64
 import json
+import os
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -388,29 +391,136 @@ def test_roboflow_stored():
     detail = (f"hosted API needs an API key (HTTP 401 without key); local Roboflow RF-DETR ran on "
               f"{Path(loc['frame']).name} -> {dec['rule_class']} / {dec['pred']['action']} "
               f"with {len(loc['boxes'])} person/chair box(es)")
-    if ROBOFLOW_HOSTED_RESULTS.exists():
-        h = json.loads(ROBOFLOW_HOSTED_RESULTS.read_text(encoding="utf-8"))
-        assert h["cloud"]["hosted_needs_api_key"] is True
-        assert h["cloud"]["serverless_no_key"].get("http") == 401, "serverless endpoint should refuse no-key calls"
-        hst = h["hosted"]
-        assert hst.get("ran") is True and hst.get("status") == "ok", hst.get("error")
-        assert hst.get("http") == 200 and hst["model_id"] == "coco/40"
-        assert h["plan"].get("free_tier") is True and h["plan"].get("over_quota") is False
-        assert hst["plan"].get("free_tier") is True and hst["plan"].get("is_pro") is False
-        cost = hst["cost"]
-        assert cost.get("usd") == 0.0 and 0 < cost.get("credits_per_image", 0) < 0.01
-        assert isinstance(hst["boxes"], list) and len(hst["boxes"]) >= 1
-        for b in hst["boxes"]:
-            assert set(b) == {"label", "score", "box"} and b["label"] in ("person", "chair")
-            assert 0.0 < b["score"] <= 1.0 and len(b["box"]) == 4
-        persons = [b for b in hst["boxes"] if b["label"] == "person"]
-        chairs = [b for b in hst["boxes"] if b["label"] == "chair"]
-        redo = rc.guard_decision(persons, tuple(h["zone"]), chairs, min_score=0.0, use_chairs=True)
-        assert redo["pred"] == hst["decision"]["pred"], "hosted boxes do not reproduce the stored rule decision"
-        detail += (f"; hosted Serverless Cloud API {hst['model_id']} ran on {Path(hst['frame']).name} -> "
-                   f"{hst['decision']['rule_class']} / {hst['decision']['pred']['action']} with "
-                   f"{len(hst['boxes'])} box(es), Free Tier, {cost['credits_per_image']} credits ($0)")
+    assert ROBOFLOW_HOSTED_RESULTS.exists(), "results/roboflow_check_hosted.json missing"
+    raw_h = ROBOFLOW_HOSTED_RESULTS.read_text(encoding="utf-8")
+    token_like = re.compile(r"Bearer\s+[A-Za-z0-9]{16,}|api_key=[A-Za-z0-9]{16,}")
+    assert not token_like.search(raw_h), "no key material in the stored hosted result"
+    h = json.loads(raw_h)
+    assert h["cloud"]["hosted_needs_api_key"] is True
+    assert h["cloud"]["serverless_no_key"].get("http") == 401, "serverless endpoint should refuse no-key calls"
+    hst = h["hosted"]
+    assert hst.get("ran") is True and hst.get("status") == "ok", hst.get("error")
+    assert hst.get("http") == 200 and hst["model_id"] == "coco/40"
+    assert h["plan"].get("free_tier") is True and h["plan"].get("over_quota") is False
+    assert hst["plan"].get("free_tier") is True and hst["plan"].get("is_pro") is False
+    cost = hst["cost"]
+    assert cost.get("usd") == 0.0 and 0 < cost.get("credits_per_image", 0) < 0.01
+    assert isinstance(hst["boxes"], list) and len(hst["boxes"]) >= 1
+    for b in hst["boxes"]:
+        assert set(b) == {"label", "score", "box"} and b["label"] in ("person", "chair")
+        assert 0.0 < b["score"] <= 1.0 and len(b["box"]) == 4
+    persons = [b for b in hst["boxes"] if b["label"] == "person"]
+    chairs = [b for b in hst["boxes"] if b["label"] == "chair"]
+    redo = rc.guard_decision(persons, tuple(h["zone"]), chairs, min_score=0.0, use_chairs=True)
+    assert redo["pred"] == hst["decision"]["pred"], "hosted boxes do not reproduce the stored rule decision"
+    assert h["frame"] == loc["frame"] == hst["frame"], "hosted and local runs should use the same frame"
+    assert hst["decision"]["rule_class"] == dec["rule_class"], "hosted and local rule classes differ on the same frame"
+    log_h = ROOT / "logs" / "roboflow_check_hosted.txt"
+    if log_h.exists():
+        assert not token_like.search(log_h.read_text(encoding="utf-8")), "no key material in the hosted log"
+    detail += (f"; hosted Serverless Cloud API {hst['model_id']} ran on {Path(hst['frame']).name} -> "
+               f"{hst['decision']['rule_class']} / {hst['decision']['pred']['action']} with "
+               f"{len(hst['boxes'])} box(es), Free Tier, {cost['credits_per_image']} credits ($0)")
     return detail
+
+
+def test_roboflow_cost_guard():
+    """Offline guard test with a stub HTTP layer: a refused plan sends no request."""
+    sys.path.insert(0, str(ROOT / "deploy"))
+    import roboflow_check as rf
+
+    free_flags = {"is_enterprise": False, "is_pro": False, "is_trial": False, "over_quota": False}
+    plan = rf.parse_plan(200, free_flags)
+    assert plan == {"http": 200, **free_flags, "free_tier": True}
+    assert rf.plan_decision(plan) == (True, "ok", "")
+    for key in free_flags:
+        bad = dict(free_flags)
+        bad[key] = True
+        ok, status, _ = rf.plan_decision(rf.parse_plan(200, bad))
+        assert (ok, status) == (False, "cost_guard_refused"), key
+    # Fail closed: missing flags, non-bool flags, non-object JSON, errors, bad key.
+    for body in ({}, {"is_pro": False}, {"hello": 1}, [], None,
+                 {"is_enterprise": False, "is_pro": 0, "is_trial": False, "over_quota": False}):
+        p = rf.parse_plan(200, body)
+        assert p["free_tier"] is False and rf.plan_decision(p)[0] is False, repr(body)
+    assert rf.plan_decision(rf.parse_plan(401, {}))[1] == "bad_api_key"
+    assert rf.plan_decision({"http": None, "error": "URLError: boom", "free_tier": True})[0] is False
+    assert rf.plan_decision({"http": 200, "free_tier": True})[0] is False, "missing flags must fail closed"
+
+    calls = []
+
+    class _Resp:
+        def __init__(self, body):
+            self.status = 200
+            self._body = body.encode("utf-8")
+
+        def read(self, n=-1):
+            return self._body if n is None or n < 0 else self._body[:n]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def fake_urlopen(req, timeout=None):
+        calls.append({"url": req.full_url, "headers": dict(req.header_items()), "data": req.data})
+        preds = {"predictions": [
+            {"class": "person", "confidence": 0.9, "x": 100, "y": 100, "width": 30, "height": 60},
+            {"class": "person", "confidence": 0.2, "x": 50, "y": 50, "width": 20, "height": 20},
+            {"class": "dog", "confidence": 0.99, "x": 5, "y": 5, "width": 5, "height": 5},
+            {"class": "chair", "confidence": 0.7, "x": W // 2, "y": 170, "width": 40, "height": 100},
+        ]}
+        return _Resp(json.dumps(preds))
+
+    args = _Args(hosted_model="coco/40", api_url="https://serverless.roboflow.com", hosted_timeout=5,
+                 threshold=0.4)
+    old_key = os.environ.get("ROBOFLOW_API_KEY")
+    old_open = rf.urllib.request.urlopen
+    frame = ROOT / "dataset_guard_eval" / "images" / "guard_heldout_051.jpg"
+    zone = tuple(rv.DEFAULT_ZONE)
+    try:
+        os.environ["ROBOFLOW_API_KEY"] = "unit-test-key-not-real"
+        rf.urllib.request.urlopen = fake_urlopen
+        # Refused plans never touch the network.
+        refused = [
+            rf.parse_plan(200, dict(free_flags, is_pro=True)),
+            rf.parse_plan(200, dict(free_flags, is_enterprise=True)),
+            rf.parse_plan(200, dict(free_flags, is_trial=True)),
+            rf.parse_plan(200, dict(free_flags, over_quota=True)),
+            rf.parse_plan(200, {"hello": 1}),
+            rf.parse_plan(200, []),
+            rf.parse_plan(401, {}),
+        ]
+        for bad_plan in refused:
+            res = rf.hosted_infer(frame, zone, args, bad_plan)
+            assert res["ran"] is False and res["status"] in ("cost_guard_refused", "bad_api_key"), res
+        res_err = rf.hosted_infer(frame, zone, args, {"http": None, "error": "URLError: boom", "free_tier": True})
+        assert res_err["status"] == "cost_guard_refused", res_err
+        assert calls == [], "a refused plan must not send a hosted request"
+        os.environ.pop("ROBOFLOW_API_KEY", None)
+        assert rf.hosted_infer(frame, zone, args, plan)["status"] == "needs_api_key"
+        assert calls == []
+        os.environ["ROBOFLOW_API_KEY"] = "unit-test-key-not-real"
+        res = rf.hosted_infer(frame, zone, args, plan)
+        assert res["ran"] is True and res["status"] == "ok", res
+        assert len(calls) == 1 and calls[0]["url"] == "https://serverless.roboflow.com/coco/40"
+        assert calls[0]["headers"].get("Authorization") == "Bearer unit-test-key-not-real"
+        assert base64.b64decode(calls[0]["data"]) == frame.read_bytes(), "body must be the base64 image"
+        assert [b["label"] for b in res["boxes"]] == ["person", "chair"], res["boxes"]
+        assert res["n_predictions"] == 4
+        assert res["decision"]["chair_blocked"] is True, "stub chair should block the corridor"
+        assert res["decision"]["pred"]["action"] in rv.ACTIONS
+        assert "unit-test-key-not-real" not in json.dumps(res), "the key must never be written to the result"
+    finally:
+        rf.urllib.request.urlopen = old_open
+        if old_key is None:
+            os.environ.pop("ROBOFLOW_API_KEY", None)
+        else:
+            os.environ["ROBOFLOW_API_KEY"] = old_key
+    return ("plan guard fails closed: Free Tier allowed; pro/enterprise/trial/over-quota/missing flags/plan "
+            "errors refused with no hosted request; stub call hits /coco/40 with a Bearer header and base64 "
+            "body, drops dog and low-score boxes, keeps person+chair, and never writes the key")
 
 
 TESTS = [
@@ -422,6 +532,7 @@ TESTS = [
     test_stored_sim_results,
     test_stored_eval_results,
     test_roboflow_stored,
+    test_roboflow_cost_guard,
 ]
 
 

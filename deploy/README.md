@@ -88,7 +88,8 @@ Secrets, then run `deploy\roboflow_check.py --hosted`. It needs no extra
 package (plain HTTPS, not `inference-sdk`) and runs only on the Roboflow Free
 Tier ($0, no card, no flex credits, 10 included credits a month, about
 0.000188 credits per RF-DETR image): the script checks
-`api.roboflow.com/usage/plan` and refuses a paid or over-quota workspace.
+`api.roboflow.com/usage/plan` and refuses a paid or over-quota workspace or
+an unclear plan response (fail closed).
 Without a key the hosted API returns HTTP 401. Data:
 `results/roboflow_check.json` (local) and `results/roboflow_check_hosted.json`
 (hosted).

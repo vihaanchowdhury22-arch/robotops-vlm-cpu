@@ -10,23 +10,26 @@ Two different things are called "Roboflow":
    one hosted COCO model over plain HTTPS (no extra package).
 
    Cost guard: --hosted runs only when GET https://api.roboflow.com/usage/plan
-   says the workspace is on the Free Tier (not pro, not enterprise, not
-   trial) and is not over quota. The Free Tier costs $0, needs no credit
-   card, has no flex (on-demand) credits and includes 10 credits a month
-   (roboflow.com/pricing and docs.roboflow.com/platform/billing-and-plans,
-   read 30 Dec 2026). One RF-DETR image costs about 0.000188 credits (about
-   53,000 images per 10 credits), and included credits are used first. A
-   paid or over-quota workspace is refused, so this script cannot charge
-   money.
+   returns a JSON object with explicit boolean flags is_enterprise, is_pro,
+   is_trial and over_quota, all false (Free Tier, under quota). Any missing
+   flag, non-bool flag, non-object JSON or request error is refused (fail
+   closed). The Free Tier costs $0, needs no credit card, has no flex
+   (on-demand) credits and includes 10 credits a month (roboflow.com/pricing
+   and docs.roboflow.com/platform/billing-and-plans, read 30 Dec 2026). One
+   RF-DETR image is listed at about 0.000188 credits (about 53,000 images per
+   10 credits), and included credits are used first. A paid or over-quota
+   workspace is refused, so this script cannot charge money. The key goes
+   only in the Authorization header and is never written to output files.
 2. Roboflow RF-DETR, their open-source COCO detector. With --local it runs
    RF-DETR-Nano on CPU with the public weights from repo.roboflow.com (no
    account or key) and prints the boxes plus the guard rule decision.
 
 Examples:
   python deploy/roboflow_check.py
-  python deploy/roboflow_check.py --probe-out results/roboflow_check.json --log logs/roboflow_check.txt
+  python deploy/roboflow_check.py --local --probe-out results/roboflow_check.json --log logs/roboflow_check.txt
   python deploy/roboflow_check.py --local --frame dataset_guard_eval/images/guard_heldout_051.jpg
-  python deploy/roboflow_check.py --hosted --hosted-model coco/40
+  python deploy/roboflow_check.py --hosted --hosted-model coco/40 \
+      --probe-out results/roboflow_check_hosted.json --log logs/roboflow_check_hosted.txt
 
 Exit code: 0 = all requested checks ran; 2 = a requested check could not run
 (no ROBOFLOW_API_KEY, cost guard refused, bad key, hosted error, rfdetr
@@ -61,6 +64,10 @@ API_PROBES = {
 }
 API_USAGE_PLAN = "https://api.roboflow.com/usage/plan"
 WEIGHTS_URL = "https://repo.roboflow.com/rfdetr/nano_coco/checkpoint_best_regular.pth"
+# Flags that GET /usage/plan must return as real booleans before --hosted runs.
+PLAN_FLAGS = ("is_enterprise", "is_pro", "is_trial", "over_quota")
+COST_GUARD_HINT = ("This check runs only on the Roboflow Free Tier ($0, no card, no flex credits) and under "
+                   "quota, so it cannot cost money. Use --local for the free local RF-DETR path.")
 # Hosted model id -> (name, credits per image). Rate sources:
 # roboflow.com/pricing ("RF-DETR Medium ~ 0.000188 credits / ~5,330 images
 # per credit") and docs.roboflow.com/deployment/roboflow-cloud/serverless-api/model-pricing,
@@ -115,6 +122,23 @@ def cloud_probe():
     return out
 
 
+def parse_plan(http_status, data):
+    """Turn a GET /usage/plan response into the plan dict. Fail closed.
+
+    Every flag must be present and a real bool. Anything else (missing flag,
+    non-bool, non-object JSON) is marked not allowed, so the cost guard cannot
+    open by accident if the API response changes."""
+    if not isinstance(data, dict) or not all(isinstance(data.get(k), bool) for k in PLAN_FLAGS):
+        return {"http": http_status, "error": "unexpected plan response (flags missing or not booleans)",
+                "free_tier": False}
+    flags = {k: data[k] for k in PLAN_FLAGS}
+    return {
+        "http": http_status,
+        **flags,
+        "free_tier": not (flags["is_enterprise"] or flags["is_pro"] or flags["is_trial"]),
+    }
+
+
 def hosted_plan(key, timeout=20):
     """Read the workspace plan flags. Read-only and free."""
     req = urllib.request.Request(
@@ -128,17 +152,31 @@ def hosted_plan(key, timeout=20):
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             status = resp.status
-            data = json.loads(resp.read().decode("utf-8", "replace"))
+            body = resp.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
         return {"http": exc.code, "error": f"HTTP {exc.code}", "free_tier": False}
     except Exception as exc:
         return {"http": None, "error": f"{type(exc).__name__}: {exc}", "free_tier": False}
-    flags = {k: bool(data.get(k)) for k in ("is_enterprise", "is_pro", "is_trial", "over_quota")}
-    return {
-        "http": status,
-        **flags,
-        "free_tier": not (flags["is_enterprise"] or flags["is_pro"] or flags["is_trial"]),
-    }
+    try:
+        data = json.loads(body)
+    except Exception as exc:
+        return {"http": status, "error": f"bad plan JSON: {type(exc).__name__}", "free_tier": False}
+    return parse_plan(status, data)
+
+
+def plan_decision(plan):
+    """Return (allowed, status, reason) for a plan dict. Fail closed."""
+    if not isinstance(plan, dict):
+        return False, "cost_guard_refused", "no plan data"
+    if plan.get("http") == 401:
+        return False, "bad_api_key", "Roboflow rejected ROBOFLOW_API_KEY on the plan check (HTTP 401)."
+    if plan.get("error") or not all(isinstance(plan.get(k), bool) for k in PLAN_FLAGS):
+        return False, "cost_guard_refused", str(plan.get("error") or "plan check gave no flags")
+    if plan["is_enterprise"] or plan["is_pro"] or plan["is_trial"]:
+        return False, "cost_guard_refused", "workspace is not on the Free Tier"
+    if plan["over_quota"]:
+        return False, "cost_guard_refused", "workspace is over quota"
+    return True, "ok", ""
 
 
 def hosted_cost(model_id):
@@ -227,6 +265,32 @@ def local_rfdetr(frame_path, zone, args):
         return {"ran": False, "error": f"{type(exc).__name__}: {exc}"}
 
 
+def boxes_from_predictions(preds, threshold):
+    """Hosted predictions -> person/chair boxes (same shape as local_rfdetr)."""
+    boxes = []
+    for p in preds:
+        name = str(p.get("class", p.get("class_name", ""))).lower()
+        if name not in ("person", "chair"):
+            continue
+        score = float(p.get("confidence", 0.0))
+        if score < threshold:
+            continue
+        x, y, w, h = float(p["x"]), float(p["y"]), float(p["width"]), float(p["height"])
+        boxes.append({"label": name, "score": round(score, 3),
+                      "box": [round(x - w / 2, 1), round(y - h / 2, 1), round(x + w / 2, 1), round(y + h / 2, 1)]})
+    return boxes
+
+
+def _fail(status, plan, cost=None, error=None, **extra):
+    out = {"ran": False, "status": status, "plan": plan}
+    if cost is not None:
+        out["cost"] = cost
+    if error:
+        out["error"] = error
+    out.update(extra)
+    return out
+
+
 def hosted_infer(frame_path, zone, args, plan):
     key = os.environ.get("ROBOFLOW_API_KEY")
     if not key:
@@ -234,25 +298,18 @@ def hosted_infer(frame_path, zone, args, plan):
                 "hint": "Make a free Roboflow account, copy the API key, save it as project secret "
                         "ROBOFLOW_API_KEY, then run this again."}
     cost = hosted_cost(args.hosted_model)
-    if plan.get("http") == 401:
-        return {"ran": False, "status": "bad_api_key", "http": 401, "plan": plan, "cost": cost,
-                "error": "Roboflow rejected ROBOFLOW_API_KEY on the plan check (HTTP 401)."}
-    if not plan.get("free_tier") or plan.get("over_quota"):
-        return {
-            "ran": False,
-            "status": "cost_guard_refused",
-            "plan": plan,
-            "cost": cost,
-            "error": plan.get("error") or ("workspace is over quota" if plan.get("over_quota")
-                                           else "workspace is not on the Free Tier"),
-            "hint": "This check runs only on the Roboflow Free Tier ($0, no card, no flex credits) and under "
-                    "quota, so it cannot cost money. Use --local for the free local RF-DETR path.",
-        }
+    allowed, status, reason = plan_decision(plan)
+    if not allowed:
+        out = _fail(status, plan, cost=cost, error=reason)
+        if status == "bad_api_key":
+            out["http"] = 401
+        else:
+            out["hint"] = COST_GUARD_HINT
+        return out
     try:
         raw = Path(frame_path).read_bytes()
     except Exception as exc:
-        return {"ran": False, "status": "bad_frame", "error": f"{type(exc).__name__}: {exc}",
-                "plan": plan, "cost": cost}
+        return _fail("bad_frame", plan, cost=cost, error=f"{type(exc).__name__}: {exc}")
     url = args.api_url.rstrip("/") + "/" + args.hosted_model.strip("/")
     req = urllib.request.Request(
         url,
@@ -272,34 +329,23 @@ def hosted_infer(frame_path, zone, args, plan):
             body = resp.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
         detail = exc.read(500).decode("utf-8", "replace")
-        return {"ran": False, "status": "http_error", "http": exc.code, "model_id": args.hosted_model,
-                "api_url": url, "error": detail[:400].strip() or f"HTTP {exc.code}", "plan": plan, "cost": cost}
+        return _fail("http_error", plan, cost=cost, error=detail[:400].strip() or f"HTTP {exc.code}",
+                     http=exc.code, model_id=args.hosted_model, api_url=url)
     except Exception as exc:
-        return {"ran": False, "status": "error", "error": f"{type(exc).__name__}: {exc}",
-                "model_id": args.hosted_model, "api_url": url, "plan": plan, "cost": cost}
+        return _fail("error", plan, cost=cost, error=f"{type(exc).__name__}: {exc}",
+                     model_id=args.hosted_model, api_url=url)
     latency_ms = round((time.monotonic() - t0) * 1000.0, 1)
     try:
         payload = json.loads(body)
     except Exception as exc:
-        return {"ran": False, "status": "bad_response", "http": http_status, "model_id": args.hosted_model,
-                "api_url": url, "error": f"{type(exc).__name__}: {exc}", "body_head": body[:200],
-                "plan": plan, "cost": cost}
+        return _fail("bad_response", plan, cost=cost, error=f"{type(exc).__name__}: {exc}", http=http_status,
+                     model_id=args.hosted_model, api_url=url, body_head=body[:200])
     preds = payload.get("predictions") if isinstance(payload, dict) else None
     if not isinstance(preds, list):
-        return {"ran": False, "status": "bad_response", "http": http_status, "model_id": args.hosted_model,
-                "api_url": url, "error": "no predictions list in the response",
-                "keys": sorted(payload)[:20] if isinstance(payload, dict) else None, "plan": plan, "cost": cost}
-    boxes = []
-    for p in preds:
-        name = str(p.get("class", p.get("class_name", ""))).lower()
-        if name not in ("person", "chair"):
-            continue
-        score = float(p.get("confidence", 0.0))
-        if score < args.threshold:
-            continue
-        x, y, w, h = float(p["x"]), float(p["y"]), float(p["width"]), float(p["height"])
-        boxes.append({"label": name, "score": round(score, 3),
-                      "box": [round(x - w / 2, 1), round(y - h / 2, 1), round(x + w / 2, 1), round(y + h / 2, 1)]})
+        return _fail("bad_response", plan, cost=cost, error="no predictions list in the response", http=http_status,
+                     model_id=args.hosted_model, api_url=url,
+                     keys=sorted(payload)[:20] if isinstance(payload, dict) else None)
+    boxes = boxes_from_predictions(preds, args.threshold)
     persons = [b for b in boxes if b["label"] == "person"]
     chairs = [b for b in boxes if b["label"] == "chair"]
     dec = rc.guard_decision(persons, zone, chairs, min_score=0.0, use_chairs=True)
@@ -318,6 +364,16 @@ def hosted_infer(frame_path, zone, args, plan):
         "plan": plan,
         "cost": cost,
     }
+
+
+def say_detection(say, boxes, dec, box_indent="    ", rule_indent="  "):
+    for b in boxes:
+        say(f"{box_indent}{b['label']:6s} {b['score']:.3f} box={b['box']}")
+    if not boxes:
+        say(f"{box_indent}(no person/chair box above the threshold)")
+    say(f"{rule_indent}rule class: {dec['rule_class']} | chair_blocked: {dec['chair_blocked']}")
+    say(f"{rule_indent}rule decision: {dec['pred']}")
+    say(f"{rule_indent}safety overrides: {dec['overridden']}")
 
 
 def main() -> None:
@@ -379,13 +435,7 @@ def main() -> None:
             c = hosted["cost"]
             say(f"    frame: {_rel(frame_path)} | model: {hosted['model_id']} ({c.get('name')}) | "
                 f"HTTP {hosted['http']} | {hosted['latency_ms']} ms")
-            for b in hosted["boxes"]:
-                say(f"    {b['label']:6s} {b['score']:.3f} box={b['box']}")
-            if not hosted["boxes"]:
-                say("    (no person/chair box above the threshold)")
-            say(f"    rule class: {hosted['decision']['rule_class']} | chair_blocked: {hosted['decision']['chair_blocked']}")
-            say(f"    rule decision: {hosted['decision']['pred']}")
-            say(f"    safety overrides: {hosted['decision']['overridden']}")
+            say_detection(say, hosted["boxes"], hosted["decision"], box_indent="    ", rule_indent="    ")
             if c.get("credits_per_image") is not None:
                 say(f"    cost: {c['credits_per_image']} credits for this image ({c['note']}; "
                     f"10 credits/month ~ {c['images_per_month_at_free_tier']:,} images)")
@@ -402,13 +452,7 @@ def main() -> None:
         local = local_rfdetr(frame_path, zone, args)
         if local.get("ran"):
             say(f"  detector: {local['detector']} | weights: {local['weights']} | threshold: {local['threshold']}")
-            for b in local["boxes"]:
-                say(f"    {b['label']:6s} {b['score']:.3f} box={b['box']}")
-            if not local["boxes"]:
-                say("    (no person/chair box above the threshold)")
-            say(f"  rule class: {local['decision']['rule_class']} | chair_blocked: {local['decision']['chair_blocked']}")
-            say(f"  rule decision: {local['decision']['pred']}")
-            say(f"  safety overrides: {local['decision']['overridden']}")
+            say_detection(say, local["boxes"], local["decision"], box_indent="    ", rule_indent="  ")
         else:
             say(f"  local RF-DETR did not run: {local.get('error')}")
             if local.get("hint"):

@@ -155,9 +155,14 @@ quota. The Free Tier costs $0, needs no credit card, has no flex (on-demand)
 credits and includes 10 credits a month (roboflow.com/pricing, 30 Dec 2026).
 Included credits are used first, and one RF-DETR image costs about 0.000188
 credits, so 10 credits cover about 53,000 images. A paid or over-quota
-workspace is refused (`cost_guard_refused`), so the check cannot charge money.
-The script sends at most one image per run; the single hosted call on 30 Dec
-2026 used about 0.000188 of the 10 free credits ($0).
+workspace is refused (`cost_guard_refused`), and so is any unclear plan
+response (missing flags, non-object JSON or a plan-check error: fail closed),
+so the check cannot charge money. `sim/selftest.py` tests this offline with a
+stub HTTP layer: refused plans send no request; a Free Tier plan hits
+`/coco/40` with a Bearer header and a base64 body; the key never appears in
+the result. The script sends at most one image per run; the single hosted
+call on 30 Dec 2026 is estimated at about 0.000188 of the 10 free credits from
+the published rate (Roboflow usage was not read back), $0.
 
 ## Run it
 
