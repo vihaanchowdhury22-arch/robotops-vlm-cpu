@@ -12,16 +12,20 @@ Usage:
 from __future__ import annotations
 
 import base64
+import io
 import json
 import os
 import random
 import re
+import statistics
 import sys
+import urllib.error
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
+import eval_heldout as eh  # noqa: E402
 import rule_controller as rc  # noqa: E402
 import run_sim as sim  # noqa: E402
 
@@ -36,6 +40,8 @@ SIM_NOISY = ROOT / "results" / "sim_results_detmiss15.json"
 SIM_STEP = ROOT / "results" / "sim_results_step.json"
 ROBOFLOW_RESULTS = ROOT / "results" / "roboflow_check.json"
 ROBOFLOW_HOSTED_RESULTS = ROOT / "results" / "roboflow_check_hosted.json"
+ROBOFLOW_HELDOUT_RESULTS = ROOT / "results" / "rule_heldout_roboflow_hosted_coco40.json"
+ROBOFLOW_HELDOUT_LOG = ROOT / "logs" / "rule_heldout_roboflow_hosted_coco40.txt"
 
 
 class SkipTest(Exception):
@@ -447,6 +453,39 @@ def test_roboflow_cost_guard():
     assert rf.plan_decision({"http": None, "error": "URLError: boom", "free_tier": True})[0] is False
     assert rf.plan_decision({"http": 200, "free_tier": True})[0] is False, "missing flags must fail closed"
 
+    # Batch guard: 88 frames on coco/40 is allowed on the Free Tier; paid,
+    # unclear, unknown-rate and over-allowance batches are refused.
+    ok, status, _, bcost = rf.batch_cost(plan, 88, "coco/40")
+    assert (ok, status) == (True, "ok"), (ok, status)
+    assert bcost["frames"] == 88 and bcost["credits_per_image"] == 0.000188
+    assert bcost["total_credits"] == 0.016544 and bcost["usd"] == 0.0
+    assert bcost["free_tier_credits_per_month"] == 10.0
+    assert bcost["retries_per_frame"] == 0 and bcost["max_calls"] == 88
+    assert bcost["max_credits_with_retries"] == 0.016544
+    ok, status, _, br = rf.batch_cost(plan, 88, "coco/40", retries=1)
+    assert (ok, status) == (True, "ok"), (ok, status)
+    assert br["total_credits"] == 0.016544 and br["max_calls"] == 176
+    assert br["max_credits_with_retries"] == 0.033088 < 10.0
+    for bad_plan in (rf.parse_plan(200, dict(free_flags, is_pro=True)),
+                     rf.parse_plan(200, dict(free_flags, is_enterprise=True)),
+                     rf.parse_plan(200, dict(free_flags, is_trial=True)),
+                     rf.parse_plan(200, dict(free_flags, over_quota=True)),
+                     rf.parse_plan(200, {"hello": 1}),
+                     rf.parse_plan(401, {}),
+                     {"http": None, "error": "URLError: boom", "free_tier": True}):
+        ok, status, _, _ = rf.batch_cost(bad_plan, 88, "coco/40")
+        assert ok is False and status in ("cost_guard_refused", "bad_api_key"), (ok, status)
+    ok, status, reason, _ = rf.batch_cost(plan, 88, "unknown/1")
+    assert (ok, status) == (False, "cost_guard_refused") and "rate" in reason, "unknown model rate must fail closed"
+    ok, status, reason, _ = rf.batch_cost(plan, 60000, "coco/40")
+    assert (ok, status) == (False, "cost_guard_refused") and "credits" in reason, \
+        "a batch over the free monthly credits must be refused"
+    ok, status, _, _ = rf.batch_cost(plan, 30000, "coco/40")
+    assert (ok, status) == (True, "ok"), "30000 frames without retries is 5.64 credits"
+    ok, status, reason, _ = rf.batch_cost(plan, 30000, "coco/40", retries=1)
+    assert (ok, status) == (False, "cost_guard_refused") and "credits" in reason, \
+        "the worst case with retries must be counted in the batch guard"
+
     calls = []
 
     class _Resp:
@@ -519,8 +558,226 @@ def test_roboflow_cost_guard():
         else:
             os.environ["ROBOFLOW_API_KEY"] = old_key
     return ("plan guard fails closed: Free Tier allowed; pro/enterprise/trial/over-quota/missing flags/plan "
-            "errors refused with no hosted request; stub call hits /coco/40 with a Bearer header and base64 "
-            "body, drops dog and low-score boxes, keeps person+chair, and never writes the key")
+            "errors refused with no hosted request; batch guard allows 88 frames (0.016544 credits; worst case "
+            "with 1 retry/frame 0.033088) and refuses paid/unclear/unknown-rate/over-allowance batches; stub "
+            "call hits /coco/40 with a Bearer header and base64 body, drops dog and low-score boxes, keeps "
+            "person+chair, and never writes the key")
+
+
+def test_roboflow_hosted_eval_loop():
+    """Offline test of eval_heldout's hosted loop: guard first, retry, plan after."""
+    sys.path.insert(0, str(ROOT / "deploy"))
+    import roboflow_check as rf
+
+    key_env = "ROBOFLOW_API_KEY"
+    old_key = os.environ.get(key_env)
+    old_open = rf.urllib.request.urlopen
+    free_flags = {"is_enterprise": False, "is_pro": False, "is_trial": False, "over_quota": False}
+    state = {"posts": 0, "plan_gets": 0, "plan": "free", "fail_first_post": True, "urls": []}
+
+    class _Resp:
+        def __init__(self, body):
+            self.status = 200
+            self._body = body.encode("utf-8")
+
+        def read(self, n=-1):
+            return self._body if n is None or n < 0 else self._body[:n]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def fake_urlopen(req, timeout=None):
+        url = req.full_url
+        state["urls"].append(url)
+        if url.endswith("/usage/plan"):
+            state["plan_gets"] += 1
+            body = dict(free_flags)
+            if state["plan"] == "pro":
+                body["is_pro"] = True
+            return _Resp(json.dumps(body))
+        if url.endswith("/coco/40"):
+            state["posts"] += 1
+            if state["fail_first_post"]:
+                state["fail_first_post"] = False
+                raise urllib.error.HTTPError(url, 503, "stub failure once", {},
+                                             io.BytesIO(b"stub failure once"))
+            preds = {"predictions": [
+                {"class": "person", "confidence": 0.8, "x": 160, "y": 150, "width": 30, "height": 100},
+                {"class": "chair", "confidence": 0.7, "x": 120, "y": 170, "width": 40, "height": 100},
+                {"class": "dog", "confidence": 0.99, "x": 10, "y": 10, "width": 5, "height": 5},
+            ]}
+            return _Resp(json.dumps(preds))
+        raise AssertionError(f"unexpected URL {url}")
+
+    rows = rv.load_jsonl(eh.DEFAULT_DATA)[:2]
+    root = ROOT / "dataset_guard_eval"
+    args = _Args(detector="roboflow-hosted", hosted_model="coco/40",
+                 api_url="https://serverless.roboflow.com", hosted_timeout=5,
+                 hosted_retries=1, hosted_retry_wait=0.0, threshold=0.4)
+    try:
+        rf.urllib.request.urlopen = fake_urlopen
+        os.environ.pop(key_env, None)
+        try:
+            eh.detect_all(rows, root, args)
+            raise AssertionError("missing key should stop the hosted loop")
+        except SystemExit as exc:
+            assert "ROBOFLOW_API_KEY" in str(exc), str(exc)
+        assert state["urls"] == [], "missing key must send no request"
+
+        os.environ[key_env] = "unit-test-key-not-real"
+        state["plan"] = "pro"
+        try:
+            eh.detect_all(rows, root, args)
+            raise AssertionError("a paid plan should stop the hosted loop")
+        except SystemExit as exc:
+            assert "cost_guard_refused" in str(exc), str(exc)
+        assert state["posts"] == 0 and state["plan_gets"] == 1, state
+
+        state.update({"plan": "free", "posts": 0, "plan_gets": 0, "fail_first_post": True, "urls": []})
+        dets, info, times, extra = eh.detect_all(rows, root, args)
+        assert state["posts"] == 3 and state["plan_gets"] == 2, state
+        assert len(dets) == 2 and all(len(dets[r["image"]]) == 2 for r in rows), dets
+        assert all(d["label"] in ("person", "chair") for r in rows for d in dets[r["image"]]), \
+            "dog must be dropped"
+        assert len(times) == 2 and all(t >= 0 for t in times)
+        assert info["name"] == "roboflow-hosted-coco/40" and info["model_id"] == "coco/40"
+        assert info["plan"]["free_tier"] is True and info["threshold_floor"] == 0.25
+        h = extra["hosted"]
+        assert (h["frames_ok"], h["http_200"], h["retries"]) == (2, 2, 1), h
+        assert h["plan_after"]["free_tier"] is True and h["plan_after"]["over_quota"] is False
+        cost = h["cost"]
+        assert cost["frames"] == 2 and cost["total_credits"] == 0.000376
+        assert cost["max_calls"] == 4 and cost["max_credits_with_retries"] == 0.000752
+        assert cost["retries_per_frame"] == 1 and cost["usd"] == 0.0
+        assert set(extra["latency_by_image"]) == {r["image"] for r in rows}
+        assert all(v >= 0 for v in extra["latency_by_image"].values())
+        blob = json.dumps({"dets": dets, "info": info, "extra": extra})
+        assert "unit-test-key-not-real" not in blob, "the key must never be written to outputs"
+    finally:
+        rf.urllib.request.urlopen = old_open
+        if old_key is None:
+            os.environ.pop(key_env, None)
+        else:
+            os.environ[key_env] = old_key
+    return ("hosted eval loop: missing key and paid plan stop with 0 hosted POSTs; Free Tier plan runs "
+            "2 frames, retries one 503, re-checks the plan after, drops dog, keeps person+chair, counts "
+            "the retry in the cost guard, and writes no key material")
+
+
+def test_roboflow_hosted_eval():
+    """88-frame hosted coco/40 run: same frames/pass rule as local Nano, Free Tier only."""
+    if not ROBOFLOW_HELDOUT_RESULTS.exists():
+        raise SkipTest("results/rule_heldout_roboflow_hosted_coco40.json not present")
+    raw = ROBOFLOW_HELDOUT_RESULTS.read_text(encoding="utf-8")
+    token_like = re.compile(r"Bearer\s+[A-Za-z0-9]{16,}|api_key=[A-Za-z0-9]{16,}")
+    assert not token_like.search(raw), "no key material in the hosted eval result"
+    if ROBOFLOW_HELDOUT_LOG.exists():
+        assert not token_like.search(ROBOFLOW_HELDOUT_LOG.read_text(encoding="utf-8")), \
+            "no key material in the hosted eval log"
+    data = json.loads(raw)
+    s, items = data["summary"], data["items"]
+    assert len(items) == 88 and [it["index"] for it in items] == list(range(88))
+    guard_items = [it for it in items if it["task"] == "guard"]
+    legacy_items = [it for it in items if it["task"] == "legacy"]
+    assert len(guard_items) == 64 and len(legacy_items) == 24
+
+    det = s["detector"]
+    assert det["name"] == "roboflow-hosted-coco/40" and det["model_id"] == "coco/40"
+    assert det["package"].startswith("Roboflow Serverless Cloud API")
+    assert det["threshold_floor"] == 0.25 and det["api_url"].endswith("/coco/40")
+    for plan in (det["plan"], s["timing"]["hosted"]["plan_after"]):
+        assert plan.get("http") == 200 and plan.get("free_tier") is True, plan
+        assert plan.get("is_pro") is False and plan.get("is_enterprise") is False
+        assert plan.get("is_trial") is False and plan.get("over_quota") is False
+    assert s["threshold"] == rc.DEFAULT_THRESHOLD and s["pick"] == rc.DEFAULT_PICK
+
+    for it in items:
+        assert isinstance(it.get("detections"), list), it["image"]
+        assert isinstance(it.get("latency_ms"), (int, float)) and it["latency_ms"] > 0, it["image"]
+        sc = rv.score_against_label({**it["true"], "class": it["class"]}, it["pred"])
+        for key in ("format_ok", "action_ok", "obstacle_ok", "target_ok", "unsafe"):
+            assert bool(sc[key]) == bool(it[key]), f"{it['image']}: stored {key} differs from the score rules"
+    for key, rows_group in (("guard", guard_items), ("legacy", legacy_items), ("all_88", items)):
+        st = _score_stats(rows_group)
+        for k, v in st.items():
+            assert s[key][k] == v, f"{key}.{k}: summary {s[key][k]} != recomputed {v}"
+
+    g = s["guard"]
+    rule = g["guard_rule"]
+    assert rule["needs"] == eh.GUARD_RULE_NEEDS, "pass rule differs from eval_heldout.GUARD_RULE_NEEDS"
+    assert eh.guard_rule(g) == rule, "stored guard rule differs from eval_heldout.guard_rule"
+    assert rule["passed"] is True
+    assert g["action_accuracy"] == 0.8594 and g["target_accuracy"] == 0.9375 and g["unsafe_actions"] == 0
+    assert s["legacy"]["action_accuracy"] == 1.0 and s["legacy"]["target_accuracy"] == 1.0
+    assert s["legacy"]["unsafe_actions"] == 0
+    assert s["all_88"]["action_accuracy"] == 0.8977 and s["all_88"]["unsafe_actions"] == 0
+
+    grid = s["guard_grid"]
+    assert len(grid) == 24
+    default_rows = [x for x in grid if x["threshold"] == s["threshold"] and x["pick"] == s["pick"]
+                    and x["use_chairs"] is True]
+    assert len(default_rows) == 1
+    for key in ("action_accuracy", "target_accuracy", "obstacle_accuracy", "unsafe_actions"):
+        assert default_rows[0][key] == g[key]
+    assert sum(1 for x in grid if x["guard_rule"]["passed"]) == 18
+    assert min(x["action_accuracy"] for x in grid) >= 0.79
+
+    for it in guard_items:
+        dets = it["detections"]
+        persons = [d for d in dets if d["label"] == "person" and d["score"] >= s["threshold"]]
+        chairs = [d for d in dets if d["label"] == "chair" and d["score"] >= s["threshold"]]
+        dec = rc.guard_decision(persons, it["zone"], chairs, pick=s["pick"], min_score=0.0,
+                                use_chairs=True, chair_min_score=s["threshold"])
+        assert dec["pred"] == it["pred"], f"{it['image']}: stored guard pred differs from the rule controller"
+        assert dec["rule_class"] == it["rule_class"]
+
+    legacy_note = "legacy recompute skipped (Pillow/numpy missing)"
+    try:
+        import numpy  # noqa: F401
+        from PIL import Image
+        rc.red_box(Image.new("RGB", (W, H), (128, 128, 128)))
+    except Exception as exc:
+        legacy_note = f"legacy recompute skipped ({type(exc).__name__})"
+    else:
+        for it in legacy_items:
+            im = Image.open(ROOT / "dataset_guard_eval" / it["image"]).convert("RGB")
+            chairs = [d for d in it["detections"] if d["label"] == "chair"]
+            dec = rc.inspect_decision(im, chairs, use_chairs=True)
+            assert dec["pred"] == it["pred"], f"{it['image']}: stored legacy pred differs from the rule controller"
+            assert dec["rule_class"] == it["rule_class"]
+        legacy_note = "24 legacy decisions recomputed from stored chair boxes + images"
+
+    t = s["timing"]
+    lat = [it["latency_ms"] for it in items]
+    assert t["frames"] == 88 and t["total_seconds"] > 0
+    assert abs(t["median_ms"] - statistics.median(lat)) <= 0.15
+    assert abs(t["mean_ms"] - statistics.mean(lat)) <= 0.2
+    assert abs(t["min_ms"] - min(lat)) <= 0.15 and abs(t["max_ms"] - max(lat)) <= 0.15
+    h = t["hosted"]
+    assert h["frames_ok"] == 88 and h["http_200"] == 88 and h["retries"] == 0
+    cost = h["cost"]
+    assert cost["frames"] == 88 and cost["model_id"] == "coco/40"
+    assert cost["credits_per_image"] == 0.000188
+    assert cost["total_credits"] == 0.016544 == round(88 * 0.000188, 6)
+    assert cost["free_tier_credits_per_month"] == 10.0 and cost["total_credits"] < 10.0
+    assert cost["usd"] == 0.0
+    if "max_credits_with_retries" in cost:
+        assert cost["max_credits_with_retries"] >= cost["total_credits"]
+
+    nano_raw = json.loads(RF_RESULTS.read_text(encoding="utf-8"))
+    nano = nano_raw["summary"]
+    assert nano["data"] == s["data"] and nano["threshold"] == s["threshold"] and nano["pick"] == s["pick"]
+    assert nano["detector"]["threshold_floor"] == det["threshold_floor"] == 0.25
+    assert [it["image"] for it in items] == [it["image"] for it in nano_raw["items"]]
+    assert nano["vlm_baseline"] == s["vlm_baseline"]
+    return (f"hosted coco/40 on all 88 frames: guard action {g['action_accuracy']:.4f} / target "
+            f"{g['target_accuracy']:.4f} / unsafe {g['unsafe_actions']} -> guard rule PASS; grid "
+            f"0.7969-0.8594, 18/24 pass; local Nano {nano['guard']['action_accuracy']:.4f}; hosted median "
+            f"{t['median_ms']:.1f} ms/frame (local {nano['timing']['median_ms']:.1f}); 88/88 HTTP 200, 0 retries, "
+            f"Free Tier before+after, {cost['total_credits']} credits ($0); boxes reproduce guard preds; {legacy_note}")
 
 
 TESTS = [
@@ -533,6 +790,8 @@ TESTS = [
     test_stored_eval_results,
     test_roboflow_stored,
     test_roboflow_cost_guard,
+    test_roboflow_hosted_eval_loop,
+    test_roboflow_hosted_eval,
 ]
 
 

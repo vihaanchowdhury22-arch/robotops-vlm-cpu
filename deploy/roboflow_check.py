@@ -18,8 +18,12 @@ Two different things are called "Roboflow":
    and docs.roboflow.com/platform/billing-and-plans, read 30 Dec 2026). One
    RF-DETR image is listed at about 0.000188 credits (about 53,000 images per
    10 credits), and included credits are used first. A paid or over-quota
-   workspace is refused, so this script cannot charge money. The key goes
-   only in the Authorization header and is never written to output files.
+   workspace is refused, so this script cannot charge money. For a batch
+   (sim/eval_heldout.py --detector roboflow-hosted) the script also checks
+   that the estimated credits for all frames, including the allowed retries,
+   stay inside the 10 free monthly credits, and that the model has a
+   published rate in its table (fail closed). The key goes only in the
+   Authorization header and is never written to output files.
 2. Roboflow RF-DETR, their open-source COCO detector. With --local it runs
    RF-DETR-Nano on CPU with the public weights from repo.roboflow.com (no
    account or key) and prints the boxes plus the guard rule decision.
@@ -291,6 +295,110 @@ def _fail(status, plan, cost=None, error=None, **extra):
     return out
 
 
+def batch_cost(plan, n_frames, model_id, retries=0):
+    """Cost guard for a batch of n_frames hosted calls. Fail closed.
+
+    Returns (allowed, status, reason, cost). A batch runs only when the plan
+    guard allows it, the model has a published rate in HOSTED_MODELS, and the
+    worst case with retries (n_frames * (1 + retries) calls) stays inside the
+    10 free monthly credits.
+    """
+    allowed, status, reason = plan_decision(plan)
+    info = hosted_cost(model_id)
+    retries = max(0, int(retries))
+    attempts = n_frames * (1 + retries)
+    cost = {
+        "model_id": model_id,
+        "name": info["name"],
+        "frames": n_frames,
+        "credits_per_image": info["credits_per_image"],
+        "total_credits": None,
+        "retries_per_frame": retries,
+        "max_calls": attempts,
+        "max_credits_with_retries": None,
+        "free_tier_credits_per_month": FREE_TIER_CREDITS_PER_MONTH,
+        "usd": 0.0,
+        "note": "Free Tier included credits ($0, no card, no flex credits); estimate from the published rate",
+    }
+    if not allowed:
+        return False, status, reason, cost
+    rate = info["credits_per_image"]
+    if rate is None:
+        return False, "cost_guard_refused", f"no published rate for {model_id} in this script's table", cost
+    cost["total_credits"] = round(n_frames * rate, 6)
+    cost["max_credits_with_retries"] = round(attempts * rate, 6)
+    if cost["max_credits_with_retries"] > FREE_TIER_CREDITS_PER_MONTH:
+        return False, "cost_guard_refused", (
+            f"worst case with retries is {cost['max_credits_with_retries']} credits, more than the "
+            f"{FREE_TIER_CREDITS_PER_MONTH:g} free monthly credits"
+        ), cost
+    cost["note"] += f" for {n_frames} frames (up to {attempts} calls with {retries} retry per frame)"
+    return True, "ok", "", cost
+
+
+def hosted_request(frame_path, key, model_id, api_url, timeout, plan):
+    """Send one frame to a hosted Roboflow model after the plan guard.
+
+    The plan check runs again here, so a paid, over-quota or unclear plan can
+    never reach the network even if a caller forgets to check it first (fail
+    closed; batch_cost() adds the credit allowance check for batches).
+    Returns ran/status/http/latency_ms/preds; the key goes only in the header
+    and is never put in the returned dict.
+    """
+    allowed, status, reason = plan_decision(plan)
+    if not allowed:
+        return {"ran": False, "status": status, "error": reason}
+    try:
+        raw = Path(frame_path).read_bytes()
+    except Exception as exc:
+        return {"ran": False, "status": "bad_frame", "error": f"{type(exc).__name__}: {exc}"}
+    url = api_url.rstrip("/") + "/" + model_id.strip("/")
+    req = urllib.request.Request(
+        url,
+        data=base64.b64encode(raw),
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json",
+            "User-Agent": "RobotOps-roboflow-check/1.0",
+        },
+    )
+    t0 = time.monotonic()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            http_status = resp.status
+            body = resp.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as exc:
+        detail = exc.read(500).decode("utf-8", "replace")
+        return {"ran": False, "status": "http_error", "http": exc.code, "model_id": model_id, "api_url": url,
+                "error": detail[:400].strip() or f"HTTP {exc.code}"}
+    except Exception as exc:
+        return {"ran": False, "status": "error", "model_id": model_id, "api_url": url,
+                "error": f"{type(exc).__name__}: {exc}"}
+    latency_ms = round((time.monotonic() - t0) * 1000.0, 1)
+    try:
+        payload = json.loads(body)
+    except Exception as exc:
+        return {"ran": False, "status": "bad_response", "http": http_status, "model_id": model_id,
+                "api_url": url, "error": f"{type(exc).__name__}: {exc}", "body_head": body[:200]}
+    preds = payload.get("predictions") if isinstance(payload, dict) else None
+    if not isinstance(preds, list):
+        return {"ran": False, "status": "bad_response", "http": http_status, "model_id": model_id,
+                "api_url": url, "error": "no predictions list in the response",
+                "keys": sorted(payload)[:20] if isinstance(payload, dict) else None}
+    return {
+        "ran": True,
+        "status": "ok",
+        "http": http_status,
+        "model_id": model_id,
+        "api_url": url,
+        "latency_ms": latency_ms,
+        "n_predictions": len(preds),
+        "preds": preds,
+    }
+
+
 def hosted_infer(frame_path, zone, args, plan):
     key = os.environ.get("ROBOFLOW_API_KEY")
     if not key:
@@ -306,59 +414,24 @@ def hosted_infer(frame_path, zone, args, plan):
         else:
             out["hint"] = COST_GUARD_HINT
         return out
-    try:
-        raw = Path(frame_path).read_bytes()
-    except Exception as exc:
-        return _fail("bad_frame", plan, cost=cost, error=f"{type(exc).__name__}: {exc}")
-    url = args.api_url.rstrip("/") + "/" + args.hosted_model.strip("/")
-    req = urllib.request.Request(
-        url,
-        data=base64.b64encode(raw),
-        method="POST",
-        headers={
-            "Authorization": f"Bearer {key}",
-            "Content-Type": "application/x-www-form-urlencoded",
-            "Accept": "application/json",
-            "User-Agent": "RobotOps-roboflow-check/1.0",
-        },
-    )
-    t0 = time.monotonic()
-    try:
-        with urllib.request.urlopen(req, timeout=args.hosted_timeout) as resp:
-            http_status = resp.status
-            body = resp.read().decode("utf-8", "replace")
-    except urllib.error.HTTPError as exc:
-        detail = exc.read(500).decode("utf-8", "replace")
-        return _fail("http_error", plan, cost=cost, error=detail[:400].strip() or f"HTTP {exc.code}",
-                     http=exc.code, model_id=args.hosted_model, api_url=url)
-    except Exception as exc:
-        return _fail("error", plan, cost=cost, error=f"{type(exc).__name__}: {exc}",
-                     model_id=args.hosted_model, api_url=url)
-    latency_ms = round((time.monotonic() - t0) * 1000.0, 1)
-    try:
-        payload = json.loads(body)
-    except Exception as exc:
-        return _fail("bad_response", plan, cost=cost, error=f"{type(exc).__name__}: {exc}", http=http_status,
-                     model_id=args.hosted_model, api_url=url, body_head=body[:200])
-    preds = payload.get("predictions") if isinstance(payload, dict) else None
-    if not isinstance(preds, list):
-        return _fail("bad_response", plan, cost=cost, error="no predictions list in the response", http=http_status,
-                     model_id=args.hosted_model, api_url=url,
-                     keys=sorted(payload)[:20] if isinstance(payload, dict) else None)
-    boxes = boxes_from_predictions(preds, args.threshold)
+    res = hosted_request(frame_path, key, args.hosted_model, args.api_url, args.hosted_timeout, plan)
+    if not res["ran"]:
+        extra = {k: res[k] for k in ("http", "model_id", "api_url", "body_head", "keys") if k in res}
+        return _fail(res["status"], plan, cost=cost, error=res.get("error"), **extra)
+    boxes = boxes_from_predictions(res["preds"], args.threshold)
     persons = [b for b in boxes if b["label"] == "person"]
     chairs = [b for b in boxes if b["label"] == "chair"]
     dec = rc.guard_decision(persons, zone, chairs, min_score=0.0, use_chairs=True)
     return {
         "ran": True,
         "status": "ok",
-        "http": http_status,
-        "model_id": args.hosted_model,
-        "api_url": url,
+        "http": res["http"],
+        "model_id": res["model_id"],
+        "api_url": res["api_url"],
         "frame": _rel(frame_path),
         "threshold": args.threshold,
-        "latency_ms": latency_ms,
-        "n_predictions": len(preds),
+        "latency_ms": res["latency_ms"],
+        "n_predictions": res["n_predictions"],
         "boxes": boxes,
         "decision": dec,
         "plan": plan,

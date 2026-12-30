@@ -63,16 +63,28 @@ The base model (`--no-adapter`) is worse: 17 unsafe actions and obstacle accurac
 The fine-tune did fix safety (17 -> 0 unsafe actions) and the obstacle flag
 (0.841 -> 1.000), and it doubled old red-box action accuracy (0.25 -> 0.71-0.75).
 
-## Faster check without the 3B VLM: RF-DETR + box rule (29 Dec 2026)
+## Faster check without the 3B VLM: RF-DETR + box rule (29-30 Dec 2026)
 
 A detector + small rule gets much better guard steering than the 3B VLM on the
-64 guard held-out frames: guard2 VLM action 0.344 / target 0.766; Roboflow
+64 guard held-out frames: guard2 VLM action 0.344 / target 0.766. Roboflow
 RF-DETR-Nano (local CPU, public weights, no Roboflow account) + the label
-geometry rule + chair safety + `make_safe()` action **0.828** / target **0.938**
-/ unsafe 0 at threshold 0.4 (passes the guard rule; 24-setting grid
+geometry rule + chair safety + `make_safe()` scores action **0.828** / target
+**0.938** / unsafe 0 at threshold 0.4 (passes the guard rule; 24-setting grid
 0.734-0.828). It runs at about 0.5-0.6 s per frame (median 577 ms in the
 stored 88-frame run) on 4 CPU cores and does not need the 3B model or its 7 GB
-of RAM. Details and limits: `sim/README.md`.
+of RAM.
+
+The hosted Roboflow model `coco/40` (RF-DETR Medium on COCO) was scored on all
+88 held-out frames on 30 Dec 2026 with the same rule and pass rule: guard action
+**0.859** (55/64), target **0.938**, unsafe 0 -> PASS (grid 0.797-0.859,
+18/24 settings pass); all 88 action 0.898. It took **9.3 s** for 88 frames
+(median **87 ms/frame**, max 599 ms, network included) against 60.2 s and
+577 ms/frame for local Nano; 62/64 guard frames get the same action from both
+(hosted is right on 2 frames where Nano is wrong, wrong on none where Nano is
+right). The cost was 0.016544 of the 10 free monthly credits (88 x 0.000188),
+$0 on the Free Tier; the plan check before and after showed Free Tier and not
+over quota (estimate from the published rate; usage was not read back).
+Details and limits: `sim/README.md`.
 
 ```powershell
 .venv\Scripts\python.exe -m pip install rfdetr
@@ -80,19 +92,26 @@ of RAM. Details and limits: `sim/README.md`.
 ```
 
 RF-DETR downloads 366 MB of weights once from repo.roboflow.com; no account is
-needed. Roboflow's **cloud** (hosted) inference also works: one image on
-30 Dec 2026 through the Serverless Cloud API model `coco/40` (RF-DETR Medium on
-COCO) gave the same rule answer as local RF-DETR-Nano (`intruder_far` /
-FORWARD). Save `ROBOFLOW_API_KEY` in Freebuff Settings -> Project settings ->
-Secrets, then run `deploy\roboflow_check.py --hosted`. It needs no extra
-package (plain HTTPS, not `inference-sdk`) and runs only on the Roboflow Free
-Tier ($0, no card, no flex credits, 10 included credits a month, about
-0.000188 credits per RF-DETR image): the script checks
-`api.roboflow.com/usage/plan` and refuses a paid or over-quota workspace or
-an unclear plan response (fail closed).
+needed. Roboflow's **cloud** (hosted) inference also works. On 30 Dec 2026 the
+Serverless Cloud API model `coco/40` (RF-DETR Medium on COCO) ran on all 88
+held-out frames: guard action 0.859, target 0.938, unsafe 0 -> PASS, 9.3 s
+total and median 87 ms/frame; the single probe frame gave the same rule answer
+as local RF-DETR-Nano (`intruder_far` / FORWARD). Save `ROBOFLOW_API_KEY` in
+Freebuff Settings -> Project settings -> Secrets, then run
+`deploy\roboflow_check.py --hosted` for one frame, or
+`python sim/eval_heldout.py --detector roboflow-hosted --hosted-model coco/40`
+for the 88-frame score. It needs no extra package (plain HTTPS, not
+`inference-sdk`) and runs only on the Roboflow Free Tier ($0, no card, no flex
+credits, 10 included credits a month, about 0.000188 credits per RF-DETR
+image): the script checks `api.roboflow.com/usage/plan` and refuses a paid or
+over-quota workspace or an unclear plan response (fail closed); the batch path
+also refuses a batch whose worst case with retries is above the 10 free monthly
+credits (88 frames with 1 retry per frame = 176 calls = 0.033088 credits worst
+case, about 0.33%; the run used 88 calls, 0.016544 credits).
 Without a key the hosted API returns HTTP 401. Data:
-`results/roboflow_check.json` (local) and `results/roboflow_check_hosted.json`
-(hosted).
+`results/roboflow_check.json` (local), `results/roboflow_check_hosted.json`
+(one hosted frame) and `results/rule_heldout_roboflow_hosted_coco40.json`
+(all 88 frames, hosted).
 
 The rule path is in `copilot.py` as `--controller rule`; the default window
 mode still uses the 3B VLM.
@@ -108,7 +127,7 @@ mode still uses the 3B VLM.
 | `bench_local.py` | Load time, seconds per frame, peak RAM and a speed verdict on your machine |
 | `copilot.py` | Live suggestion window (webcam, video file or image folder), with fail-safe `HOVER`; `--controller rule` runs RF-DETR + rule instead of the VLM |
 | `make_benchmark.py` | Rebuilds `drone-vlm-test/` (12 fixed frames) from the held-out set |
-| `roboflow_check.py` | Checks Roboflow: cloud API key gate (HTTP 401 without key), local RF-DETR-Nano + guard rule on one frame (`--local`, needs `pip install rfdetr`), and one hosted Serverless Cloud API call (`--hosted`, needs `ROBOFLOW_API_KEY`, Free Tier only) |
+| `roboflow_check.py` | Checks Roboflow: cloud API key gate (HTTP 401 without key), local RF-DETR-Nano + guard rule on one frame (`--local`, needs `pip install rfdetr`), and one hosted Serverless Cloud API call (`--hosted`, needs `ROBOFLOW_API_KEY`, Free Tier only). The 88-frame hosted eval is `sim/eval_heldout.py --detector roboflow-hosted` |
 | `robotops_vlm.py` | Shared code: prompts, 320x240 frame, cyan 4-pixel zone, JSON parsing, safety rules, model load, generation |
 
 The model: `Qwen/Qwen2.5-VL-3B-Instruct` + `outputs/qwen25vl3b-guard2-lora/`.

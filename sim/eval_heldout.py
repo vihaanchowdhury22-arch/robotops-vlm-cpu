@@ -7,6 +7,14 @@ Person and chair boxes come from a COCO object detector:
                             public on repo.roboflow.com. Needs: pip install rfdetr
   * --detector torchvision: FasterRCNN MobileNetV3-Large-320 (small, fast,
                             weaker baseline). Needs torch + torchvision.
+  * --detector roboflow-hosted: Roboflow Serverless Cloud API model (default
+                            coco/40 = RF-DETR Medium on COCO). Needs
+                            ROBOFLOW_API_KEY and sends all 88 frames over plain
+                            HTTPS. Runs only on the Roboflow Free Tier: the
+                            plan check and the batch credit guard in
+                            deploy/roboflow_check.py fail closed, and the
+                            estimated credits must stay inside the 10 free
+                            monthly credits ($0, no card, no flex credits).
 
 The guard rule and chair safety rule are in sim/rule_controller.py. They are
 the same 64 guard frames, with the same scoring, that finetune/evaluate.py
@@ -18,11 +26,15 @@ Usage:
       --out results/rule_heldout_rfdetr_nano.json --log logs/rule_heldout_rfdetr_nano.txt
   python sim/eval_heldout.py --detector torchvision \
       --out results/rule_heldout_torchvision_mobilenet.json
+  python sim/eval_heldout.py --detector roboflow-hosted --hosted-model coco/40 \
+      --out results/rule_heldout_roboflow_hosted_coco40.json \
+      --log logs/rule_heldout_roboflow_hosted_coco40.txt
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import statistics
 import sys
 import time
@@ -50,9 +62,14 @@ DEFAULT_VLM = ROOT / "results" / "guard_eval_tuned_fixed.json"
 # Detectors
 # --------------------------------------------------------------------------
 def detect_all(rows, root, args):
-    """Return {row image: [{'label','score','box'}]} for person/chair boxes."""
+    """Return (detections, info, times, extra) for person/chair boxes.
+
+    extra is None for local detectors. For roboflow-hosted it holds the
+    per-image latency map and the hosted summary (plan after the run, cost).
+    """
     detections = {}
     times = []
+    extra = None
     if args.detector == "rfdetr":
         import torch
         from rfdetr import RFDETRBase, RFDETRNano, RFDETRSmall
@@ -106,9 +123,80 @@ def detect_all(rows, root, args):
         info = {"name": "torchvision-fasterrcnn-mobilenet_v3_large_320_fpn",
                 "package": "torchvision", "threshold_floor": DET_FLOOR,
                 "weights": "FasterRCNN_MobileNet_V3_Large_320_FPN_Weights.DEFAULT"}
+    elif args.detector == "roboflow-hosted":
+        deploy_dir = str(ROOT / "deploy")
+        if deploy_dir not in sys.path:
+            sys.path.insert(0, deploy_dir)
+        import roboflow_check as rf
+
+        key = os.environ.get("ROBOFLOW_API_KEY")
+        if not key:
+            raise SystemExit("ROBOFLOW_API_KEY is not set. Save it in Freebuff Settings -> Project settings -> "
+                             "Secrets, or use --detector rfdetr for the free local path.")
+        plan = rf.hosted_plan(key)
+        allowed, status, reason, cost = rf.batch_cost(plan, len(rows), args.hosted_model,
+                                                      retries=max(0, args.hosted_retries))
+        if not allowed:
+            http_txt = f" HTTP {plan.get('http')}" if plan.get("http") else ""
+            raise SystemExit(f"hosted batch refused ({status}{http_txt}): {reason}. "
+                             "No hosted frame was sent (Free Tier cost guard, fail closed).")
+        model_name = cost.get("name") or args.hosted_model
+        print(f"hosted plan ok: Free Tier, under quota; {len(rows)} frames x {cost['credits_per_image']} "
+              f"credits = est. {cost['total_credits']} of {cost['free_tier_credits_per_month']:g} free monthly "
+              f"credits (worst case {cost['max_credits_with_retries']} with {cost['retries_per_frame']} "
+              f"retry/frame; $0)", flush=True)
+        retries = http_200 = 0
+        latency_by_image = {}
+        for n, row in enumerate(rows, 1):
+            frame = root / row["image"]
+            res = rf.hosted_request(frame, key, args.hosted_model, args.api_url, args.hosted_timeout, plan)
+            tries = 0
+            while (not res["ran"] and res.get("status") in ("http_error", "error", "bad_response")
+                   and tries < args.hosted_retries):
+                tries += 1
+                retries += 1
+                print(f"  retry {tries} for {row['image']} ({res.get('status')}: {res.get('error')})", flush=True)
+                time.sleep(args.hosted_retry_wait)
+                res = rf.hosted_request(frame, key, args.hosted_model, args.api_url, args.hosted_timeout, plan)
+            if not res["ran"]:
+                raise SystemExit(f"hosted frame {n}/{len(rows)} failed ({res.get('status')}): {res.get('error')}. "
+                                 "Stopped; no result files written.")
+            if res.get("http") == 200:
+                http_200 += 1
+            try:
+                dd = rf.boxes_from_predictions(res["preds"], DET_FLOOR)
+            except Exception as exc:
+                raise SystemExit(f"hosted frame {n}/{len(rows)} gave unexpected box data "
+                                 f"({type(exc).__name__}: {exc}). Stopped; no result files written.")
+            detections[row["image"]] = dd
+            times.append(res["latency_ms"] / 1000.0)
+            latency_by_image[row["image"]] = res["latency_ms"]
+            if n % 10 == 0 or n == len(rows):
+                print(f"  {n}/{len(rows)} frames ok, median {1000 * statistics.median(times):.0f} ms/frame", flush=True)
+        plan_after = rf.hosted_plan(key)
+        extra = {
+            "latency_by_image": latency_by_image,
+            "hosted": {
+                "frames_ok": len(times),
+                "http_200": http_200,
+                "retries": retries,
+                "plan_after": plan_after,
+                "cost": cost,
+            },
+        }
+        info = {
+            "name": f"roboflow-hosted-{args.hosted_model}",
+            "package": "Roboflow Serverless Cloud API (plain HTTPS)",
+            "threshold_floor": DET_FLOOR,
+            "weights": None,
+            "model_id": args.hosted_model,
+            "model_name": model_name,
+            "api_url": args.api_url.rstrip("/") + "/" + args.hosted_model.strip("/"),
+            "plan": plan,
+        }
     else:
         raise ValueError(args.detector)
-    return detections, info, times
+    return detections, info, times, extra
 
 
 # --------------------------------------------------------------------------
@@ -260,6 +348,9 @@ def format_report(summary):
     lines = []
     lines.append("RobotOps box-to-rule controller on the held-out set")
     lines.append(f"detector: {summary['detector']['name']} | person/chair threshold: {summary['threshold']} | pick: {summary['pick']}")
+    if summary["detector"].get("model_name"):
+        lines.append(f"hosted model: {summary['detector']['model_id']} = {summary['detector']['model_name']} "
+                     f"on {summary['detector']['api_url']}")
     lines.append(f"data: {summary['data']} ({g['n']} guard + {lg['n']} legacy = {all88['n']} frames)")
     lines.append("")
     lines.append("GUARD (64 frames) - proposed controller (person + chair boxes, make_safe):")
@@ -302,17 +393,47 @@ def format_report(summary):
                  f"unsafe={v['all']['unsafe_actions']}")
     t = summary["timing"]
     lines.append("")
-    lines.append(f"Detector time: {t['total_seconds']:.1f} s for {t['frames']} frames "
-                 f"(median {t['median_ms']:.0f} ms/frame, max {t['max_ms']:.0f} ms/frame)")
+    timing_line = (f"Detector time: {t['total_seconds']:.1f} s for {t['frames']} frames "
+                   f"(median {t['median_ms']:.0f} ms/frame, max {t['max_ms']:.0f} ms/frame")
+    if "mean_ms" in t:
+        timing_line += f", mean {t['mean_ms']:.0f} ms/frame"
+        if t.get("p95_ms") is not None:
+            timing_line += f", p95 {t['p95_ms']:.0f} ms/frame"
+    lines.append(timing_line + ")")
+    h = t.get("hosted")
+    if h:
+        c = h["cost"]
+        pa = h.get("plan_after") or {}
+        cost_txt = f"est. cost {c['total_credits']} credits"
+        if c.get("max_credits_with_retries") not in (None, c["total_credits"]):
+            cost_txt += (f" (worst case {c['max_credits_with_retries']} with "
+                         f"{c.get('retries_per_frame', 0)} retry/frame)")
+        lines.append(f"Hosted: {c['model_id']} ({c['name']}), {h['frames_ok']}/{t['frames']} frames ok, "
+                     f"HTTP 200: {h['http_200']}, retries: {h['retries']}; plan after: "
+                     f"free_tier={pa.get('free_tier')} over_quota={pa.get('over_quota')}; "
+                     f"{cost_txt} = ${c['usd']:.2f} "
+                     f"(published rate; Free Tier included credits, usage not read back)")
+        lines.append("Note: hosted latency is measured around each HTTPS POST (network + queue + inference); "
+                     "local latency is model.predict() only.")
     return "\n".join(lines) + "\n"
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data", default=str(DEFAULT_DATA))
-    ap.add_argument("--detector", choices=["rfdetr", "torchvision"], default="rfdetr")
+    ap.add_argument("--detector", choices=["rfdetr", "torchvision", "roboflow-hosted"], default="rfdetr")
     ap.add_argument("--variant", choices=["nano", "small", "base"], default="nano",
                     help="RF-DETR size (only used with --detector rfdetr)")
+    ap.add_argument("--hosted-model", default="coco/40",
+                    help="hosted Roboflow model id for --detector roboflow-hosted (default coco/40)")
+    ap.add_argument("--api-url", default="https://serverless.roboflow.com",
+                    help="hosted Roboflow API base URL")
+    ap.add_argument("--hosted-timeout", type=float, default=90.0,
+                    help="timeout in seconds for each hosted HTTP call")
+    ap.add_argument("--hosted-retries", type=int, default=1,
+                    help="retries per frame after a failed hosted call (default 1)")
+    ap.add_argument("--hosted-retry-wait", type=float, default=1.5,
+                    help="seconds to wait before a hosted retry")
     ap.add_argument("--weights", default=None, help="optional local RF-DETR weights file")
     ap.add_argument("--threshold", type=float, default=rc.DEFAULT_THRESHOLD,
                     help="person/chair score threshold for the default guard item list")
@@ -330,16 +451,28 @@ def main() -> None:
     guard_pairs = [(i, r) for i, r in enumerate(rows) if r.get("task") == "guard"]
     legacy_pairs = [(i, r) for i, r in enumerate(rows) if r.get("task") != "guard"]
     guard = [r for _, r in guard_pairs]
-    print(f"{len(rows)} rows ({len(guard)} guard, {len(legacy_pairs)} legacy); detector={args.detector} {args.variant}", flush=True)
+    det_label = args.detector
+    if args.detector == "rfdetr":
+        det_label = f"rfdetr {args.variant}"
+    elif args.detector == "roboflow-hosted":
+        det_label = f"roboflow-hosted {args.hosted_model}"
+    print(f"{len(rows)} rows ({len(guard)} guard, {len(legacy_pairs)} legacy); detector={det_label}", flush=True)
 
     t0 = time.perf_counter()
-    dets, det_info, times = detect_all(rows, root, args)
+    dets, det_info, times, det_extra = detect_all(rows, root, args)
     detect_seconds = time.perf_counter() - t0
     timing = {
         "frames": len(rows), "total_seconds": round(detect_seconds, 2),
         "median_ms": round(1000 * statistics.median(times), 1),
         "max_ms": round(1000 * max(times), 1),
     }
+    if det_extra is not None:
+        timing.update({
+            "min_ms": round(1000 * min(times), 1),
+            "mean_ms": round(1000 * statistics.mean(times), 1),
+            "p95_ms": round(1000 * statistics.quantiles(times, n=20)[18], 1) if len(times) >= 20 else None,
+            "hosted": det_extra["hosted"],
+        })
     print(f"detected in {detect_seconds:.1f} s (median {timing['median_ms']:.0f} ms/frame)", flush=True)
 
     grid = []
@@ -363,6 +496,23 @@ def main() -> None:
     legacy_summary = summarize(legacy_items)
     all_items = sorted(guard_items + legacy_items, key=lambda it: it["index"])
     all_summary = summarize(all_items)
+    if det_extra is not None:
+        lat = det_extra["latency_by_image"]
+        for it in all_items:
+            it["latency_ms"] = lat[it["image"]]
+
+    notes = [
+        "Guard rule = exact label geometry from finetune/build_guard_dataset.py; person and chair boxes come from the detector.",
+        "Guard gold labels always have obstacle_ahead=false (no obstacle labels in the guard source); a chair flag is safety-positive but counts as obstacle_accuracy loss.",
+        "Legacy inspect thresholds were fitted on these 24 legacy frames (in-sample); treat legacy as a pipeline check, not generalisation evidence.",
+        "0.3-0.6 thresholds and 3 picks are reported because the default was selected on this same held-out set; it is not an independent test.",
+    ]
+    if det_extra is not None:
+        notes.append(
+            "Hosted latency is measured on this machine around each sequential HTTPS POST to the Roboflow "
+            "Serverless Cloud API (network round trip + queue + inference); local latency is model.predict() only. "
+            "total_seconds includes the free plan checks and any retry waits."
+        )
 
     summary = {
         "data": _rel(data_path),
@@ -377,12 +527,7 @@ def main() -> None:
         "vlm_baseline": load_vlm_baseline(args.vlm_results),
         "vlm_results": _rel(args.vlm_results),
         "timing": timing,
-        "notes": [
-            "Guard rule = exact label geometry from finetune/build_guard_dataset.py; person and chair boxes come from the detector.",
-            "Guard gold labels always have obstacle_ahead=false (no obstacle labels in the guard source); a chair flag is safety-positive but counts as obstacle_accuracy loss.",
-            "Legacy inspect thresholds were fitted on these 24 legacy frames (in-sample); treat legacy as a pipeline check, not generalisation evidence.",
-            "0.3-0.6 thresholds and 3 picks are reported because the default was selected on this same held-out set; it is not an independent test.",
-        ],
+        "notes": notes,
     }
     payload = {"summary": summary, "items": all_items}
     report = format_report(summary)

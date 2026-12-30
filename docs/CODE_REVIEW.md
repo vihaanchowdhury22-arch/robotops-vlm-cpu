@@ -1,7 +1,7 @@
 # Code review guide - RobotOps drone VLM
 
 This page is the starting point for a full review of the drone VLM work.
-Last update: 29 Dec 2026.
+Last update: 30 Dec 2026.
 
 ## Evaluation bug found and fixed (29 Dec 2026)
 
@@ -20,7 +20,7 @@ Last update: 29 Dec 2026.
 
   Obstacle accuracy is 1.000 for every adapter; the base model has obstacle 0.841 and 17 unsafe actions (mostly `LAND` on `chair_blocked`, `clear_forward` and `empty_room` frames). **No model passes the guard rule** (guard action >= 0.80, target >= 0.85). **The guard2 adapter FAILS the 12-frame benchmark**: action 0.667 (8/12), obstacle 1.000, target 0.917, unsafe 0 (needs action >= 0.80). Fine-tuning clearly helped (unsafe 17 -> 0, obstacle 0.841 -> 1.000, old red-box action 0.250 -> 0.708-0.750, all-88 action 0.239 -> 0.330-0.466), and guard2 is the best of the four on target accuracy and on the old task. But the steering direction is still unreliable, so none of the adapters is a working controller. The pipeline, data and evaluation are now honest and reproducible; a new training run with more data is the next step.
 * **Laptop kit:** `deploy/` runs the VLM as a ground observer on a laptop (see `deploy/README.md`). `deploy-check.yml` runs `deploy/selftest.py --tiny` on every push that touches the kit.
-* **Rule controller + closed-loop sim (29 Dec 2026):** the guard2 VLM fails steering (guard action 0.344), so the same 64 guard frames were re-tested with detector boxes + the label geometry rule + `make_safe()` (`sim/`). Roboflow RF-DETR-Nano (public local weights, no account, CPU) + rule + chair safety scores **guard action 0.828, target 0.938, unsafe 0 -> PASS** the guard rule at the default setting (threshold 0.4, zone-center pick); the 24-setting sensitivity grid is 0.734-0.828 action with 4/24 settings passing. A weak torchvision FasterRCNN-MobileNet baseline reaches 0.625 / 0.688 (FAIL). The 24 legacy red-box frames score 1.000 action/target/obstacle with thresholds fitted on those 24 frames (pipeline check). Closed-loop 2D sim (11 scenarios, 100 seeds): guard2 VLM + safety 35.8% safe episodes / 12.5% ideal tracking when one sampled answer is reused per guard class per episode (33.0% / 4.5% if a new answer is drawn every step); rule + chair safety 100% safe / 74.2% ideal tracking; with 15% detector misses + 2% box jitter the rule is 90.9% safe. Full tables and limits: `sim/README.md`; results: `results/rule_heldout_rfdetr_nano.json`, `results/rule_heldout_torchvision_mobilenet.json`, `results/sim_results.json`, `results/sim_results_detmiss15.json`, `results/sim_results_step.json`, `results/roboflow_check.json`, `results/roboflow_check_hosted.json`; logs: `logs/rule_heldout_*.txt`, `logs/sim_report*.txt`, `logs/roboflow_check.txt`, `logs/roboflow_check_hosted.txt`; workflow: `.github/workflows/sim-check.yml`. **Roboflow:** the hosted Serverless Cloud API works with the free account key: one image on 30 Dec 2026 (`coco/40`, RF-DETR Medium on COCO) returned HTTP 200 in 543 ms with 2 person boxes (0.496, 0.409) -> `intruder_far` / FORWARD, the same rule class as local RF-DETR-Nano on that frame. `deploy/roboflow_check.py --hosted` reads `api.roboflow.com/usage/plan` first (Free Tier: `free_tier=true`, `is_pro=false`, `is_enterprise=false`, `is_trial=false`, `over_quota=false`) and refuses paid or over-quota workspaces or an unclear plan response (fail closed), so the call is estimated at 0.000188 of the 10 free monthly credits from the published rate ($0; Roboflow usage was not read back); it sends plain HTTPS (no `inference-sdk`). RF-DETR local weights work without an account (`--local`, `pip install rfdetr`). Limits: the rule default was selected on the same held-out set; guard gold labels always have `obstacle_ahead=false`; the sim is 2D and uses guard2's measured per-class output counts as an error model, not a live VLM; the hosted Roboflow path was tested on one frame only, not on all 88 frames.
+* **Rule controller + closed-loop sim (29-30 Dec 2026):** the guard2 VLM fails steering (guard action 0.344), so the same 64 guard frames were re-tested with detector boxes + the label geometry rule + `make_safe()` (`sim/`). Roboflow RF-DETR-Nano (public local weights, no account, CPU) + rule + chair safety scores **guard action 0.828, target 0.938, unsafe 0 -> PASS** the guard rule at the default setting (threshold 0.4, zone-center pick); the 24-setting sensitivity grid is 0.734-0.828 action with 4/24 settings passing. Hosted Roboflow Serverless Cloud API `coco/40` (RF-DETR Medium on COCO) + the same rule scores **guard action 0.859 (55/64), target 0.938, unsafe 0 -> PASS** on all 64 guard frames (88/88 frames HTTP 200, 0 retries; grid 0.797-0.859 action with 18/24 settings passing; all 88 action 0.898, legacy 24 frames 1.000 in-sample); it took **9.3 s for 88 frames, median 87 ms/frame** (mean 101, p95 142, max 599 ms; network included) against 60.2 s and median 577 ms/frame for local Nano. The two detectors give the same action on 62/64 guard frames and the same rule class on 60/64; hosted is right on 2 frames where Nano is wrong and wrong on none where Nano is right (RF-DETR Medium vs Nano, so model size and serving path are mixed). A weak torchvision FasterRCNN-MobileNet baseline reaches 0.625 / 0.688 (FAIL). The 24 legacy red-box frames score 1.000 action/target/obstacle with thresholds fitted on those 24 frames (pipeline check). Closed-loop 2D sim (11 scenarios, 100 seeds): guard2 VLM + safety 35.8% safe episodes / 12.5% ideal tracking when one sampled answer is reused per guard class per episode (33.0% / 4.5% if a new answer is drawn every step); rule + chair safety 100% safe / 74.2% ideal tracking; with 15% detector misses + 2% box jitter the rule is 90.9% safe. Full tables and limits: `sim/README.md`; results: `results/rule_heldout_rfdetr_nano.json`, `results/rule_heldout_roboflow_hosted_coco40.json`, `results/rule_heldout_torchvision_mobilenet.json`, `results/sim_results.json`, `results/sim_results_detmiss15.json`, `results/sim_results_step.json`, `results/roboflow_check.json`, `results/roboflow_check_hosted.json`; logs: `logs/rule_heldout_*.txt`, `logs/sim_report*.txt`, `logs/roboflow_check.txt`, `logs/roboflow_check_hosted.txt`; workflow: `.github/workflows/sim-check.yml`. **Roboflow:** the hosted Serverless Cloud API works with the free account key. On 30 Dec 2026 `coco/40` (RF-DETR Medium on COCO) ran on all 88 held-out frames (`sim/eval_heldout.py --detector roboflow-hosted`): 88/88 HTTP 200, 0 retries, guard action 0.859 / target 0.938 / unsafe 0 -> PASS, 9.3 s total, median 87 ms/frame, max 599 ms. `deploy/roboflow_check.py` and the batch path read `api.roboflow.com/usage/plan` first (Free Tier before and after: `free_tier=true`, `is_pro=false`, `is_enterprise=false`, `is_trial=false`, `over_quota=false`) and refuse paid or over-quota workspaces or an unclear plan response (fail closed); the batch guard also refuses a model with no published rate and a batch whose worst case with retries is above the 10 free monthly credits (88 frames, 1 retry/frame = 176 calls = 0.033088 credits worst case; the run used 88 calls); every hosted request re-checks the plan itself. The 88-frame run is estimated at 0.016544 credits (88 x 0.000188, about 0.17% of the 10 free monthly credits; with the earlier one-frame probe 0.016732), $0 from the published rate (Roboflow usage was not read back); plain HTTPS, no `inference-sdk`. RF-DETR local weights work without an account (`--local`, `pip install rfdetr`). Limits: the rule default was selected on the same held-out set; guard gold labels always have `obstacle_ahead=false`; the sim is 2D and uses guard2's measured per-class output counts as an error model, not a live VLM; hosted accuracy and latency are from these fixed frames and one sandbox/network run, not an independent test.
 
 ## Final state
 
@@ -32,9 +32,11 @@ Last update: 29 Dec 2026.
 * Box-to-rule controller (`sim/`): Roboflow RF-DETR-Nano + guard geometry rule +
   chair safety + `make_safe()` passes the guard rule on the 64 guard held-out
   frames (action 0.828, target 0.938, unsafe 0 at the default threshold 0.4 /
-  zone-center pick; grid 0.734-0.828). Experimental; **not yet in the live
-  `deploy/copilot.py` window**, which still runs the VLM. VLM guard2 remains the
-  shipped copilot model and fails steering on its own.
+  zone-center pick; grid 0.734-0.828). Hosted Roboflow `coco/40` + the same rule
+  passes too (action 0.859, target 0.938, unsafe 0; 88 frames in 9.3 s, median
+  87 ms/frame, Free Tier $0). Experimental; `--controller rule` runs it in
+  `deploy/copilot.py`, but the default copilot window still runs the VLM. VLM
+  guard2 remains the shipped copilot model and fails steering on its own.
 * **Do not quote these numbers: they come from the leaked-prompt run (see the bug section above).** Scores the leaked-prompt run reported on the fixed 88-frame held-out set (`dataset_guard_eval/`):
 
 | Set | Action acc. | Target acc. | Obstacle acc. | Unsafe |
@@ -97,9 +99,10 @@ Parse rate and format rate are 1.000. The guard pass rule passes
 9. `sim/` - box-to-rule controller, held-out rule evaluation and 2D sim
    (`README.md`, `rule_controller.py`, `eval_heldout.py`, `run_sim.py`,
    `selftest.py`). `deploy/roboflow_check.py` checks the Roboflow Serverless
-   Cloud API (Free Tier key, one image, `coco/40`) and local RF-DETR (no
-   account). `.github/workflows/sim-check.yml`
-   runs the offline `sim/` self-tests.
+   Cloud API (Free Tier key, cost guard) and local RF-DETR (no account);
+   `eval_heldout.py --detector roboflow-hosted` scores hosted `coco/40` on all
+   88 held-out frames. `.github/workflows/sim-check.yml` runs the offline `sim/`
+   self-tests.
 10. `deploy/` - laptop ground-copilot kit (`README.md`, `doctor.py`,
    `selftest.py`, `local_infer.py`, `bench_local.py`, `copilot.py`,
    `make_benchmark.py`, `roboflow_check.py`). `drone-vlm-test/` - 12-frame benchmark (`frames/`,
@@ -126,12 +129,18 @@ Parse rate and format rate are 1.000. The guard pass rule passes
   24 red-box thresholds were fitted on those 24 frames. The 2D sim is not
   camera-realistic and uses guard2's measured per-class output counts as an
   error model (one draw per class per episode by default, a new draw every step
-  with `--vlm-persistence step`). The hosted Roboflow API path is untested
-  because no key is stored. RF-DETR-Small raises guard action to 0.859 (best)
-  but is slower (median 1815 ms/frame); RF-DETR-Base is worse than Nano (0.813)
-  and slower (median 1477 ms/frame). Nano stays the practical CPU pick. A
-  `--controller rule` mode now runs RF-DETR + rule in `deploy/copilot.py`.
-  See `sim/README.md`.
+  with `--vlm-persistence step`). Hosted Roboflow `coco/40` was scored on all
+  88 held-out frames (guard action 0.859, target 0.938, PASS; median
+  87 ms/frame; est. 0.016544 credits, $0 on the Free Tier), but on the same
+  fixed frames and with a different model size (RF-DETR Medium vs Nano), so the
+  +0.031 gap is not an independent test or a pure hosting effect; latency and
+  cost are estimates (network time varies; usage was not read back).
+  RF-DETR-Small ties the hosted model (0.859) but is slower (median
+  1815 ms/frame); RF-DETR-Base is worse than Nano (0.813) and slower (median
+  1477 ms/frame). Nano stays the practical local CPU pick (0.828, median
+  577 ms/frame); hosted `coco/40` is faster and slightly better here but needs
+  network and a Roboflow account key. A `--controller rule` mode now runs
+  RF-DETR + rule in `deploy/copilot.py`. See `sim/README.md`.
 * **No identity tracker.** Guard mode is one decision per frame (steer toward a
   person in the zone). It does not keep a track ID across frames.
 * **Small held-out set.** 88 frames total: 64 guard and 24 old. Guard `close`

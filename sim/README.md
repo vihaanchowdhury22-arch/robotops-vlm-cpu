@@ -9,16 +9,17 @@ the control loop in a small 2D simulation.
 | File | Job |
 |---|---|
 | `rule_controller.py` | Guard rule (exact copy of the label geometry), chair safety rule, inspect red-box rule. Guard path needs only the standard library. |
-| `eval_heldout.py` | Runs a COCO detector on the 88 held-out frames and scores the rule on the same frames and scoring rules as `finetune/evaluate.py` (also prints the guard2 VLM baseline). |
+| `eval_heldout.py` | Runs a COCO detector on the 88 held-out frames and scores the rule on the same frames and scoring rules as `finetune/evaluate.py` (also prints the guard2 VLM baseline). `--detector roboflow-hosted` uses the Roboflow Serverless Cloud API on the Free Tier. |
 | `run_sim.py` | Closed-loop 2D sim: drone, moving person, chairs; compares guard2 VLM + safety, rule without chairs, rule with chairs. |
 | `selftest.py` | Offline tests: rule equals the dataset builder, sim determinism/safety, stored results match a rerun. |
 
-Results: `results/rule_heldout_rfdetr_nano.json`,
+Results: `results/rule_heldout_rfdetr_nano.json` (also `..._small.json`, `..._base.json`),
+`results/rule_heldout_roboflow_hosted_coco40.json` (hosted `coco/40`, 30 Dec),
 `results/rule_heldout_torchvision_mobilenet.json`, `results/sim_results.json`,
 `results/sim_results_detmiss15.json`, `results/sim_results_step.json`,
-`results/roboflow_check.json`.
+`results/roboflow_check.json`, `results/roboflow_check_hosted.json`.
 Logs: `logs/rule_heldout_*.txt`, `logs/sim_report*.txt`,
-`logs/roboflow_check.txt`.
+`logs/roboflow_check.txt`, `logs/roboflow_check_hosted.txt`.
 
 ## 1. Held-out frames: detector + rule vs the VLM
 
@@ -29,7 +30,8 @@ target >= 0.85, unsafe == 0).
 | Controller | Guard action | Guard target | Guard unsafe | Guard rule |
 |---|---:|---:|---:|---|
 | guard2 VLM + `make_safe()` (honest, from `results/guard_eval_tuned_fixed.json`) | 0.344 | 0.766 | 0 | FAIL |
-| **RF-DETR-Nano (Roboflow) + guard rule + chair safety** | **0.828** | **0.938** | **0** | **PASS** |
+| **RF-DETR-Nano (Roboflow, local CPU) + guard rule + chair safety** | **0.828** | **0.938** | **0** | **PASS** |
+| **RF-DETR Medium `coco/40` (Roboflow hosted Serverless Cloud API, Free Tier) + guard rule + chair safety** | **0.859** | **0.938** | **0** | **PASS** |
 | RF-DETR-Small (Roboflow) + guard rule + chair safety | 0.859 | 0.938 | 0 | PASS |
 | RF-DETR-Base (Roboflow) + guard rule + chair safety | 0.813 | 0.922 | 0 | PASS |
 | torchvision FasterRCNN MobileNetV3-Large-320 + guard rule + chair safety | 0.625 | 0.688 | 0 | FAIL |
@@ -37,17 +39,30 @@ target >= 0.85, unsafe == 0).
 Default setting: person/chair score threshold 0.4, pick the person in the zone
 whose box centre is nearest the zone centre (`zone_center`).
 
+**Hosted `coco/40` vs local RF-DETR-Nano (30 Dec 2026):** hosted guard action
+0.859 (55/64) vs local 0.828 (53/64); target 0.938 and obstacle 0.953 are equal;
+both have 0 unsafe actions and both pass the guard rule. 62/64 guard frames get
+the same action and 60/64 the same rule class. Hosted is right on 2 frames where
+Nano is wrong (`guard_heldout_011`, `guard_heldout_031`) and wrong on none where
+Nano is right. On all 88 frames hosted action is 0.898 vs Nano 0.875; on the 24
+legacy frames both score 1.000 (in-sample). Hosted is RF-DETR Medium on COCO and
+Nano is a smaller model, so this comparison mixes model size and serving path.
+
 * **Sensitivity grid** (threshold 0.3 / 0.4 / 0.5 / 0.6 x pick
   `zone_center` / `largest` / `score` x chair rule on/off = 24 settings):
   RF-DETR-Nano action **0.734-0.828**, target 0.844-0.938. Only 4 of 24
   settings pass the guard rule (all `zone_center` pick at threshold 0.3-0.4).
   The default was chosen on this same held-out set, so 0.828 is **not an
-  independent test**. For the torchvision baseline the grid gives action
+  independent test**. For hosted `coco/40` the grid gives action 0.797-0.859 and
+  18/24 settings pass (all at threshold 0.3-0.5; all six 0.6 settings miss the
+  0.85 target bar). For the torchvision baseline the grid gives action
   0.609-0.625 and no setting passes (0/24).
 * **Box ceiling:** 0.859 action = best possible with any selection rule using
   these boxes and the geometry rule. 8/64 frames have no person detected,
   20/64 have more than one person inside the zone, 9/64 have conflicting
-  actions among the inside people.
+  actions among the inside people. For hosted `coco/40`: ceiling 0.891 action,
+  8/64 frames have no person detected, 24/64 have more than one person inside,
+  11/64 have conflicting actions.
 * **Obstacle label:** every guard gold label has `obstacle_ahead=false` (the
   guard source has no obstacle labels). The chair rule flags 3/64 guard frames,
   which is the safe answer but scores as obstacle accuracy 0.953. The chair
@@ -59,16 +74,39 @@ whose box centre is nearest the zone centre (`zone_center`).
   generalisation evidence.
 * **All 88 frames:** rule action 0.875, target 0.955, obstacle 0.966, unsafe 0
   (guard2 VLM: action 0.443, target 0.818, obstacle 1.000, unsafe 0).
-* **Speed (sandbox, 4 CPU cores, stored run):** RF-DETR-Nano median 577 ms/frame
-  (max 1190 ms/frame), 88 frames in 60.2 s. RF-DETR-Small median 1815 ms/frame
-  (max 4464 ms/frame), 88 frames in 199.5 s, guard action 0.859 (best). RF-DETR-Base
-  median 1477 ms/frame (max 4999 ms/frame), 88 frames in 169.2 s, guard action 0.813.
-  Earlier runs on the same shared VM were faster (about 0.3-0.5 s/frame), so treat
-  this as a CPU estimate. Weights: nano 366 MB, small ~368 MB, base bigger; all from
+* **Speed - hosted `coco/40` (Roboflow server, 30 Dec 2026, 88 frames, one
+  sequential call per frame):** 9.3 s for all 88 frames, median 87 ms/frame
+  (mean 101, p95 142, max 599 ms/frame). Latency is measured on this sandbox
+  around each HTTPS POST, so it includes network round trip and Roboflow queue
+  time. The first call took 501 ms and the slowest call (the 4th frame) took
+  599 ms; the cause of those two slow calls is not known. The other 86 calls
+  were 51-178 ms (p25 75 ms, median 87 ms, p75 104 ms). 88/88 calls returned
+  HTTP 200, 0 retries.
+  This is one run from one network location; real latency will change with the
+  link and Roboflow load.
+* **Speed - local RF-DETR (sandbox, 4 CPU cores, stored 29 Dec run):**
+  RF-DETR-Nano median 577 ms/frame (max 1190 ms/frame), 88 frames in 60.2 s.
+  RF-DETR-Small median 1815 ms/frame (max 4464 ms/frame), 88 frames in 199.5 s,
+  guard action 0.859 (ties hosted). RF-DETR-Base median 1477 ms/frame
+  (max 4999 ms/frame), 88 frames in 169.2 s, guard action 0.813. Earlier runs on
+  the same shared VM were faster (about 0.3-0.5 s/frame), so treat this as a
+  CPU estimate. Weights: nano 366 MB, small ~368 MB, base bigger; all from
   `repo.roboflow.com`; the `rfdetr` pip package needs torch + torchvision.
   torchvision MobileNet baseline: median 200 ms/frame (max 1017 ms/frame), 27.6 s
   for 88 frames, but it misses the person on 17/64 guard frames, which caps it at
   0.625 action.
+  In these stored runs the hosted batch had about 6.5x lower wall time
+  (9.3 s vs 60.2 s) and median (87 vs 577 ms/frame) than local Nano, but it
+  sends every frame to an external service; local Nano needs no account and no
+  network after the 366 MB weights download.
+* **Hosted cost:** 88 frames x about 0.000188 credits = 0.016544 credits, about
+  0.17% of the 10 free monthly credits (the earlier one-frame probe adds
+  0.000188, total about 0.016732). The batch guard counts the worst case with
+  retries: 88 frames with up to 1 retry per frame = 176 calls = 0.033088 credits
+  (about 0.33%), still inside the free allowance; the stored run used 88 calls
+  (0 retries). The plan check before and after the run showed Free Tier and not
+  over quota ($0, no card, no flex credits). This is an estimate from the
+  published rate; Roboflow usage was not read back.
 
 Why the weak detector differs: the guard geometry needs the person box centre
 x and height fraction. RF-DETR-Nano finds small and edge people better on
@@ -136,18 +174,28 @@ Hosted run (30 Dec 2026): `results/roboflow_check_hosted.json`,
 | Roboflow RF-DETR-Nano local on `guard_heldout_051.jpg` (29 Dec) | works: person box 0.469 -> `intruder_far` / `FORWARD` |
 | `GET api.roboflow.com/usage/plan` with the key (30 Dec) | HTTP 200: `free_tier=true`, `is_pro=false`, `is_enterprise=false`, `is_trial=false`, `over_quota=false` |
 | Serverless Cloud API `coco/40` (RF-DETR Medium on COCO) on the same frame (30 Dec) | works: HTTP 200 in 542.8 ms, 2 person boxes (0.496, 0.409) -> `intruder_far` / `FORWARD`, no safety overrides |
+| Serverless Cloud API `coco/40` on all 88 held-out frames (30 Dec) | works: 88/88 HTTP 200, 0 retries; guard action 0.859 / target 0.938 / unsafe 0 -> PASS; 9.3 s total, median 87 ms/frame (max 599 ms); 0.016544 credits ($0, Free Tier before and after) |
 
-How the hosted run was made:
+How the hosted runs were made:
 
 ```bash
+# one frame (single-frame probe)
 python deploy/roboflow_check.py --hosted --hosted-model coco/40 \
     --probe-out results/roboflow_check_hosted.json --log logs/roboflow_check_hosted.txt
+
+# all 88 held-out frames, same scoring and pass rule as the local runs
+python sim/eval_heldout.py --detector roboflow-hosted --hosted-model coco/40 \
+    --out results/rule_heldout_roboflow_hosted_coco40.json \
+    --log logs/rule_heldout_roboflow_hosted_coco40.txt
 ```
 
 It needs only `ROBOFLOW_API_KEY` in the environment (Freebuff Settings ->
-Project settings -> Secrets). The call is plain HTTPS (`POST
+Project settings -> Secrets). The calls are plain HTTPS (`POST
 https://serverless.roboflow.com/coco/40` with the base64 image in the body);
-`inference-sdk` is not needed, so no `supervision` version conflict.
+`inference-sdk` is not needed, so no `supervision` version conflict. The
+88-frame eval loops over `dataset_guard_eval/dataset_heldout.jsonl` once and
+runs the same `guard_decision`, `inspect_decision`, scoring and pass rule as
+the local detector runs.
 
 Cost: the script asks `GET https://api.roboflow.com/usage/plan` first and runs
 `--hosted` only on the Free Tier (not pro, not enterprise, not trial) and under
@@ -157,12 +205,21 @@ Included credits are used first, and one RF-DETR image costs about 0.000188
 credits, so 10 credits cover about 53,000 images. A paid or over-quota
 workspace is refused (`cost_guard_refused`), and so is any unclear plan
 response (missing flags, non-object JSON or a plan-check error: fail closed),
-so the check cannot charge money. `sim/selftest.py` tests this offline with a
-stub HTTP layer: refused plans send no request; a Free Tier plan hits
-`/coco/40` with a Bearer header and a base64 body; the key never appears in
-the result. The script sends at most one image per run; the single hosted
-call on 30 Dec 2026 is estimated at about 0.000188 of the 10 free credits from
-the published rate (Roboflow usage was not read back), $0.
+so the check cannot charge money. For a batch, `batch_cost()` also refuses a
+model with no published rate in the script's table and a batch whose worst-case
+credits with retries exceed the 10 free monthly credits, before any frame is
+sent; every hosted request also re-checks the plan itself.
+`sim/selftest.py` tests this offline with a stub HTTP layer: refused plans send
+no request; a Free Tier plan hits `/coco/40` with a Bearer header and a base64
+body; the batch guard allows 88 frames (0.016544 credits) and refuses paid,
+unclear, unknown-rate and over-allowance batches; the key never appears in the
+result. The single-frame script sends one image per run; the 88-frame eval
+sends the 88 held-out frames once (the batch guard allows up to 176 calls with
+1 retry per frame = 0.033088 credits worst case). The two hosted runs on 30 Dec
+2026 (one probe frame + 88 eval frames) are estimated at 0.016732 of the 10
+free monthly credits from the published rate (Roboflow usage was not read
+back), $0. The plan check after the 88-frame batch still showed Free Tier and
+not over quota.
 
 ## Run it
 
@@ -183,6 +240,10 @@ python sim/eval_heldout.py --detector rfdetr --variant nano \
 python sim/eval_heldout.py --detector torchvision \
     --out results/rule_heldout_torchvision_mobilenet.json --log logs/rule_heldout_torchvision_mobilenet.txt
 
+# hosted Roboflow eval on all 88 frames (needs ROBOFLOW_API_KEY, Free Tier only, $0)
+python sim/eval_heldout.py --detector roboflow-hosted --hosted-model coco/40 \
+    --out results/rule_heldout_roboflow_hosted_coco40.json --log logs/rule_heldout_roboflow_hosted_coco40.txt
+
 # Roboflow check
 python deploy/roboflow_check.py --local --probe-out results/roboflow_check.json --log logs/roboflow_check.txt
 ```
@@ -199,10 +260,14 @@ python deploy/roboflow_check.py --local --probe-out results/roboflow_check.json 
   camera blur, altitude change, or person identity tracking.
 * `deploy/copilot.py --controller rule` runs RF-DETR + rule on the laptop; the
   default copilot mode still runs the 3B VLM.
-* Hosted Roboflow was tested on one frame only (one hosted call, `coco/40`).
-  It is not an 88-frame accuracy benchmark of the hosted model; the 88-frame
-  numbers come from local RF-DETR.
-* RF-DETR-Small / Base were run: Small has the best accuracy (guard action
-  0.859) but is slowest (median 1815 ms/frame); Base is worse than Nano
-  (0.813) and slower (median 1477 ms/frame). Nano stays the practical CPU
-  pick.
+* Hosted Roboflow `coco/40` was scored on all 88 held-out frames (30 Dec
+  2026) with the same pass rule, but only on these fixed frames: it is not an
+  independent test. It is RF-DETR Medium on COCO, a different size from local
+  RF-DETR-Nano, so the +0.031 guard action gap mixes model size and serving
+  path. Hosted latency is one sandbox measurement and includes network time;
+  the cost is an estimate from the published rate (usage was not read back).
+* RF-DETR-Small / Base were run locally: Small (guard action 0.859) ties the
+  hosted model but is slowest (median 1815 ms/frame); Base is worse than Nano
+  (0.813) and slower (median 1477 ms/frame). Nano stays the practical local
+  CPU pick (median 577 ms/frame); hosted `coco/40` is faster and slightly
+  better here but needs network and a Roboflow account key.
