@@ -126,7 +126,11 @@ Parse rate and format rate are 1.000. The guard pass rule passes
   camera-realistic and uses guard2's measured per-class output counts as an
   error model (one draw per class per episode by default, a new draw every step
   with `--vlm-persistence step`). The hosted Roboflow API path is untested
-  because no key is stored. See `sim/README.md`.
+  because no key is stored. RF-DETR-Small raises guard action to 0.859 (best)
+  but is slower (median 1815 ms/frame); RF-DETR-Base is worse than Nano (0.813)
+  and slower (median 1477 ms/frame). Nano stays the practical CPU pick. A
+  `--controller rule` mode now runs RF-DETR + rule in `deploy/copilot.py`.
+  See `sim/README.md`.
 * **No identity tracker.** Guard mode is one decision per frame (steer toward a
   person in the zone). It does not keep a track ID across frames.
 * **Small held-out set.** 88 frames total: 64 guard and 24 old. Guard `close`

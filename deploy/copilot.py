@@ -103,6 +103,12 @@ def main() -> None:
     ap.add_argument("--video", default=None, help="video file")
     ap.add_argument("--dir", default=None, help="folder of images")
     ap.add_argument("--mode", choices=["guard", "inspect"], default="guard")
+    ap.add_argument("--controller", choices=["vlm", "rule"], default="vlm",
+                    help="decision source: vlm (Qwen2.5-VL, default) or rule (RF-DETR boxes + geometry rule)")
+    ap.add_argument("--detector-variant", choices=["nano", "small", "base"], default="nano",
+                    help="RF-DETR size when --controller rule")
+    ap.add_argument("--det-threshold", type=float, default=0.25,
+                    help="detector score floor when --controller rule")
     ap.add_argument("--zone", default=",".join(str(v) for v in rv.DEFAULT_ZONE),
                     help="guard zone x1,y1,x2,y2 in 0..1 (default 0.30,0.22,0.70,0.78)")
     ap.add_argument("--every", type=float, default=0.0,
@@ -125,17 +131,38 @@ def main() -> None:
     except ValueError as exc:
         ap.error(str(exc))
 
-    model_id = rv.TINY_MODEL if args.tiny else args.model
-    adapter = None if (args.tiny or args.no_adapter) else args.adapter
-
     print("GROUND COPILOT: suggestions only. The HS110D is flown by its own remote; "
           "this tool cannot command it.", flush=True)
-    print(f"Loading {model_id}{' + adapter ' + str(adapter) if adapter else ''} ...", flush=True)
-    t0 = time.time()
-    model, processor, info = rv.load_model(model_id, adapter, device=args.device, dtype=args.dtype,
-                                           threads=args.threads)
-    print(f"Loaded in {time.time() - t0:.1f} s | device={info['device']} dtype={info['dtype']} "
-          f"quant={info['quantization']} | mode={args.mode} | zone={zone}", flush=True)
+
+    model = processor = info = None
+    detector = None
+    if args.controller == "vlm":
+        model_id = rv.TINY_MODEL if args.tiny else args.model
+        adapter = None if (args.tiny or args.no_adapter) else args.adapter
+        print(f"Loading {model_id}{' + adapter ' + str(adapter) if adapter else ''} ...", flush=True)
+        t0 = time.time()
+        model, processor, info = rv.load_model(model_id, adapter, device=args.device, dtype=args.dtype,
+                                               threads=args.threads)
+        print(f"Loaded in {time.time() - t0:.1f} s | device={info['device']} dtype={info['dtype']} "
+              f"quant={info['quantization']} | mode={args.mode} | zone={zone}", flush=True)
+    else:
+        sys.path.insert(0, str(rv.REPO_ROOT / "sim"))
+        try:
+            import rule_controller as rc
+        except Exception as exc:
+            raise SystemExit(f"could not import sim/rule_controller.py: {exc}")
+        try:
+            import torch
+            from rfdetr import RFDETRBase, RFDETRNano, RFDETRSmall
+        except Exception as exc:
+            raise SystemExit(f"--controller rule needs rfdetr + torch: {exc}")
+        if args.threads:
+            torch.set_num_threads(int(args.threads))
+        cls = {"nano": RFDETRNano, "small": RFDETRSmall, "base": RFDETRBase}[args.detector_variant]
+        t0 = time.time()
+        detector = cls()
+        print(f"Loaded RF-DETR-{args.detector_variant} in {time.time() - t0:.1f} s | "
+              f"mode={args.mode} | zone={zone} | det_threshold={args.det_threshold}", flush=True)
 
     if args.video is None and args.dir is None and args.camera is None:
         args.camera = 0
@@ -157,9 +184,33 @@ def main() -> None:
                 break
             t0 = time.time()
             prep = rv.prepare_frame(img, args.mode, zone)
-            raw = rv.generate_raw(model, processor, prep, mode=args.mode, max_new_tokens=args.max_new_tokens)
-            secs = time.time() - t0
-            obj, err, dec = rv.decide_from_raw(raw, args.mode)
+            if args.controller == "vlm":
+                raw = rv.generate_raw(model, processor, prep, mode=args.mode, max_new_tokens=args.max_new_tokens)
+                secs = time.time() - t0
+                obj, err, dec = rv.decide_from_raw(raw, args.mode)
+            else:
+                import torch
+                d = detector.predict(prep, threshold=args.det_threshold)
+                names = d.data.get("class_name")
+                names = names.tolist() if names is not None else [""] * len(d)
+                persons = []
+                chairs = []
+                for box, name, score in zip(d.xyxy.tolist(), names, d.confidence.tolist()):
+                    entry = {"label": name, "score": float(score), "box": [float(v) for v in box]}
+                    if name == "person":
+                        persons.append(entry)
+                    elif name == "chair":
+                        chairs.append(entry)
+                if args.mode == "guard":
+                    res = rc.guard_decision(persons, zone, chairs, pick="zone_center",
+                                            min_score=0.4, use_chairs=True)
+                else:
+                    res = rc.inspect_decision(prep, chairs, use_chairs=True)
+                secs = time.time() - t0
+                raw = json.dumps(res["pred"])
+                obj = res["pred"]
+                err = None
+                dec = {**res["pred"], "valid": True, "overridden": res["overridden"]}
             times.append(secs)
             count += 1
             print(f"[{count}] {frame_id} | {dec['action']} | target_visible={dec['target_visible']} "

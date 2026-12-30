@@ -30,6 +30,8 @@ target >= 0.85, unsafe == 0).
 |---|---:|---:|---:|---|
 | guard2 VLM + `make_safe()` (honest, from `results/guard_eval_tuned_fixed.json`) | 0.344 | 0.766 | 0 | FAIL |
 | **RF-DETR-Nano (Roboflow) + guard rule + chair safety** | **0.828** | **0.938** | **0** | **PASS** |
+| RF-DETR-Small (Roboflow) + guard rule + chair safety | 0.859 | 0.938 | 0 | PASS |
+| RF-DETR-Base (Roboflow) + guard rule + chair safety | 0.813 | 0.922 | 0 | PASS |
 | torchvision FasterRCNN MobileNetV3-Large-320 + guard rule + chair safety | 0.625 | 0.688 | 0 | FAIL |
 
 Default setting: person/chair score threshold 0.4, pick the person in the zone
@@ -58,12 +60,15 @@ whose box centre is nearest the zone centre (`zone_center`).
 * **All 88 frames:** rule action 0.875, target 0.955, obstacle 0.966, unsafe 0
   (guard2 VLM: action 0.443, target 0.818, obstacle 1.000, unsafe 0).
 * **Speed (sandbox, 4 CPU cores, stored run):** RF-DETR-Nano median 577 ms/frame
-  (max 1190 ms/frame), 88 frames in 60.2 s. Earlier runs on the same shared VM
-  were faster (about 0.3-0.5 s/frame), so treat this as a CPU estimate. Weights
-  are 366 MB from `repo.roboflow.com`; the `rfdetr` pip package needs torch +
-  torchvision. torchvision MobileNet baseline: median 200 ms/frame (max
-  1017 ms/frame), 27.6 s for 88 frames, but it misses the person on 17/64 guard
-  frames, which caps it at 0.625 action.
+  (max 1190 ms/frame), 88 frames in 60.2 s. RF-DETR-Small median 1815 ms/frame
+  (max 4464 ms/frame), 88 frames in 199.5 s, guard action 0.859 (best). RF-DETR-Base
+  median 1477 ms/frame (max 4999 ms/frame), 88 frames in 169.2 s, guard action 0.813.
+  Earlier runs on the same shared VM were faster (about 0.3-0.5 s/frame), so treat
+  this as a CPU estimate. Weights: nano 366 MB, small ~368 MB, base bigger; all from
+  `repo.roboflow.com`; the `rfdetr` pip package needs torch + torchvision.
+  torchvision MobileNet baseline: median 200 ms/frame (max 1017 ms/frame), 27.6 s
+  for 88 frames, but it misses the person on 17/64 guard frames, which caps it at
+  0.625 action.
 
 Why the weak detector differs: the guard geometry needs the person box centre
 x and height fraction. RF-DETR-Nano finds small and edge people better on

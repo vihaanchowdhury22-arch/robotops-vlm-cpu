@@ -38,6 +38,8 @@ The guard2 VLM fails steering (guard action 0.344). The guard label rule is pure
 |---|---:|---:|---:|---|
 | guard2 VLM + `make_safe()` (honest, measured) | 0.344 | 0.766 | 0 | FAIL |
 | **RF-DETR-Nano (Roboflow, local CPU, no account) + rule + chair safety** | **0.828** | **0.938** | **0** | **PASS** |
+| RF-DETR-Small (Roboflow, local CPU, no account) + rule + chair safety | 0.859 | 0.938 | 0 | PASS |
+| RF-DETR-Base (Roboflow, local CPU, no account) + rule + chair safety | 0.813 | 0.922 | 0 | PASS |
 | FasterRCNN MobileNetV3-320 (torchvision) + rule | 0.625 | 0.688 | 0 | FAIL |
 
 * Default setting: person/chair threshold 0.4, zone-center person pick. The guard rule needs n >= 20, action >= 0.80, target >= 0.85, unsafe == 0. Over the 24-setting sensitivity grid (threshold 0.3-0.6 x 3 picks x chair rule on/off) action is 0.734-0.828 and 4/24 settings pass. The same held-out set picked the default, so 0.828 is not an independent test.
