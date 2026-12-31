@@ -98,9 +98,9 @@ Built by `sim/build_external_eval.py` (seed 20261230) into
     but the frame pool was chosen with the COCO chair-box rule. The 16 add-on
     frames were labelled from contact sheets 11-14 only.
 - Licences: COCO image licences vary per frame and are recorded in
-  `rows.jsonl` (6 Attribution, 7 Attribution-ShareAlike, 5 Attribution-
-  NonCommercial, 19 Attribution-NonCommercial-ShareAlike, 15 Attribution-
-  NonCommercial-NoDerivs, 4 Attribution-NoDerivs). Treat the folder as
+  `rows.jsonl` (6 Attribution, 7 Attribution-ShareAlike,
+  5 Attribution-NonCommercial, 19 Attribution-NonCommercial-ShareAlike,
+  15 Attribution-NonCommercial-NoDerivs, 4 Attribution-NoDerivs). Treat the folder as
   research evaluation data; check the per-frame licence before redistribution.
 
 Hand-label counts: `target_visible=true` 30/56, `chair_ahead=true` 11/56;
@@ -207,7 +207,7 @@ but are hand non-blocking, gold, hosted and local Nano are correct on
     Both knobs are needed together to clear both false flags on gold.
   - Hosted: default 0.887; range 0.818-0.898; best 0.898 at +-0.28, min height
     0.14, **min bottom 0.60** (9 TP, 1 FP, 2 FN, 44 TN). A narrower corridor
-    makes hosted worse (at +-0.25, 0.60: 8 TP, 1 FP, 3 FN, 0.852).
+    makes hosted worse (at +-0.25, 0.60: 8 TP, 1 FP, 3 FN, 0.853).
   - Local RF-DETR-Nano: default 0.932 (10 TP, 2 FP, 1 FN, 43 TN); range
     0.807-0.943; best 0.943 (10 TP, 1 FP, 1 FN, 44 TN) at 5 combos: corridor
     +-0.25 with bottom 0.45/0.50/0.55/0.60, or +-0.28 with bottom 0.60.
@@ -222,8 +222,9 @@ but are hand non-blocking, gold, hosted and local Nano are correct on
     recovers one TP frame (`ext_032`, two of its boxes pass) but adds a
     `rule_miss` false flag (`ext_049`); bottom 0.60 removes `ext_034`; the two
     remaining misses (`ext_018`, `ext_027`) are detector misses.
-  - The bottom cut 0.60 removes the `ext_025` false flag in gold and hosted,
-    and removes `ext_034` in local Nano (`ext_033` stays, 0.943); the corridor
+  - The bottom cut 0.60 removes the `ext_025` false flag in gold and the
+    `ext_034` false flag in hosted, and removes `ext_034` in local Nano
+    (`ext_033` stays, 0.943); the corridor
     +-0.25 additionally removes `ext_034` on gold, costs a true flag on hosted,
     and on local Nano also removes `ext_034` (0.943) but not `ext_033` or the
     `ext_027` miss. On local Small, bottom 0.60 or corridor +-0.25 each leave
@@ -413,8 +414,9 @@ Gold 0.893 (50/56), local RF-DETR-Nano 0.893 (50/56), local RF-DETR-Small
    arms, and local RF-DETR-Base caught 8/11 (misses `ext_018`, `ext_027`,
    `ext_032`) with false flags `ext_025`, `ext_034` (balanced 0.841). No
    unsafe forward move with a chair ahead in any arm. The 0.55 bottom cut
-   lets a mid-distance armchair through (bottom 0.59); 0.60 removed it in gold
-   and hosted, and on local Nano removes `ext_034` (balanced 0.943), while the
+   lets a mid-distance armchair through (bottom 0.59); 0.60 removed it in gold,
+   removed `ext_034` in hosted, and on local Nano removes `ext_034` (balanced
+   0.943), while the
    corridor 0.25 change trades a gold false flag for a hosted miss and on
    local Nano also reaches 0.943 (still `ext_033` FP, `ext_027` FN). On local
    Small neither knob removes `ext_025` (its box bottom is about 0.75);
@@ -528,7 +530,10 @@ Gold 0.893 (50/56), local RF-DETR-Nano 0.893 (50/56), local RF-DETR-Small
 
 **Status of the helpers (30 Dec 2026):** `sim/extract_clip_frames.py` and
 `sim/export_local_boxes.py` were added and are tested offline in
-`sim/selftest.py`: a synthetic 3.2 s test clip (ffmpeg backend, 4 frames,
+`sim/selftest.py`; `sim/check_doc_numbers.py` (also run inside `sim/selftest.py`)
+checks that the numbers quoted in the external-test docs (headline scores, chair
+counts, main-40/add-on split, grids, timings, box counts) match the stored
+result and boxes JSON, so a hand-copied number cannot drift out of sync: a synthetic 3.2 s test clip (ffmpeg backend, 4 frames,
 320x240 + cyan zone, `rows.jsonl` + contact sheet), a fake OpenCV reader for
 the cv2 frame selection, a stub detector whose boxes are exported and scored
 through `sim/eval_external.py --detector boxes` on a custom 2-frame set (custom
@@ -588,6 +593,8 @@ python sim/eval_external.py --detector boxes \
 python sim/eval_external.py --detector roboflow-hosted --hosted-model coco/40 \
     --out results/rule_external_coco_hosted.json --log logs/rule_external_coco_hosted.txt
 
-# 6. Offline self-tests, including this set and all five stored arms
+# 6. Offline self-tests, including this set, all five stored arms, and the doc-number check
 python sim/selftest.py
+# doc numbers vs stored JSON alone (exit code 1 on any mismatch)
+python sim/check_doc_numbers.py
 ```

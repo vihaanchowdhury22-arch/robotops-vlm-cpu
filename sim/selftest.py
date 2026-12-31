@@ -1065,6 +1065,23 @@ def test_external_eval():
     return detail
 
 
+def test_external_doc_numbers():
+    """Numbers quoted in the external-test docs match the stored result and boxes JSON."""
+    import check_doc_numbers as cdn
+    paths = (list(cdn.DOC_PATHS.values()) + list(cdn.ARM_RESULTS.values())
+             + list(cdn.ARM_BOXES.values()) + [cdn.ROWS_PATH, cdn.LABELS_PATH])
+    missing = [str(p.relative_to(ROOT)) for p in paths if not p.exists()]
+    if missing:
+        raise SkipTest(f"doc-number check inputs missing ({len(missing)}): {', '.join(missing[:3])}")
+    checks, failures = cdn.check()
+    if failures:
+        raise AssertionError(f"{len(failures)} of {checks} doc-number checks failed; "
+                             f"first: {failures[0]}")
+    return (f"{checks} checks pass: headline scores, chair counts, main-40/add-on split, chair/person "
+            f"grids, timings and box counts quoted in 6 docs match the stored 5 result JSONs, "
+            f"3 boxes JSONs, rows and hand labels")
+
+
 def test_clip_frames_helper():
     """sim/extract_clip_frames.py: sampling, cyan-zone frame, ffmpeg clip and fake cv2."""
     import subprocess
@@ -1376,6 +1393,7 @@ TESTS = [
     test_roboflow_hosted_eval_loop,
     test_roboflow_hosted_eval,
     test_external_eval,
+    test_external_doc_numbers,
     test_coco_subset_report,
     test_clip_frames_helper,
     test_boxes_export_helper,

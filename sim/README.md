@@ -15,7 +15,8 @@ the control loop in a small 2D simulation.
 | `extract_clip_frames.py` | Real-clip step 1: extracts 320x240 cyan-zone frames every N seconds from phone/HS110D video clips (OpenCV or ffmpeg), writes `rows.jsonl` in the external-eval format, a `hand_labels.json` template (rubric + blank entry per frame id; never overwrites an existing file) and optional 2x2 contact sheets for hand labelling. |
 | `export_local_boxes.py` | Real-clip step 3: runs local RF-DETR (Nano/Small/Base, same loader as `deploy/roboflow_check.py --local`) over a `rows.jsonl` frame set and writes the boxes JSON for `eval_external.py --detector boxes`. |
 | `run_sim.py` | Closed-loop 2D sim: drone, moving person, chairs; compares guard2 VLM + safety, rule without chairs, rule with chairs. |
-| `selftest.py` | Offline tests: rule equals the dataset builder, sim determinism/safety, stored results match a rerun. |
+| `check_doc_numbers.py` | Checks that the external-test numbers quoted in the docs (headline scores, chair counts, main-40/add-on split, grids, timings, box counts) match the stored result and boxes JSON. Run by `selftest.py`; exits 1 on a mismatch. |
+| `selftest.py` | Offline tests: rule equals the dataset builder, sim determinism/safety, stored results match a rerun, external doc numbers match the stored JSON. |
 
 Results: `results/rule_heldout_rfdetr_nano.json` (also `..._small.json`, `..._base.json`),
 `results/rule_heldout_roboflow_hosted_coco40.json` (hosted `coco/40`, 30 Dec),
@@ -285,11 +286,12 @@ Main 40 alone: gold action 0.750 / hosted 0.775 / local Nano 0.725 / Small 0.750
   local Base `ext_018`, `ext_027` (detector misses, top scores 0.392/0.396)
   and `ext_032` (crowded restaurant chairs, boxes under the 0.14 height cut).
   No unsafe FORWARD with a chair ahead in any arm.
-  Chair grid: `(+-0.28, bottom 0.60)` removes only `ext_025` (gold 0.989 /
-  hosted 0.898) and on local Nano removes `ext_034` (0.943); `(+-0.25, bottom
-  0.55)` removes only `ext_034` (gold 0.989, hosted 0.852, local Nano 0.943);
-  `(+-0.25, 0.14, 0.60)` clears both on gold (1.000, unique best) but hosted
-  drops to 0.852 and local Nano stays 0.943 (`ext_033` FP, `ext_027` FN).
+  Chair grid: `(+-0.28, bottom 0.60)` leaves `ext_034` in gold (0.989) and
+  `ext_025` in hosted (0.898), and on local Nano removes `ext_034` (`ext_033`
+  stays, 0.943); `(+-0.25, bottom 0.55)` leaves `ext_025` in gold (0.989) and
+  hosted (0.853), and `ext_033` in local Nano (0.943); `(+-0.25, 0.14, 0.60)`
+  clears both on gold (1.000, unique best) but hosted drops to 0.853 and local
+  Nano stays 0.943 (`ext_033` FP, `ext_027` FN).
   Local Small's default 0.989 is already the grid best (no combo reaches 1.000
   because `ext_025` stays); local Base is default 0.841, range 0.773-0.887,
   best 0.887 only at corridor +-0.28, min height 0.10, bottom 0.60, which
@@ -365,6 +367,8 @@ Main 40 alone: gold action 0.750 / hosted 0.775 / local Nano 0.725 / Small 0.750
 ```bash
 # rule + sim self-tests (no weights, no network, no torch)
 python sim/selftest.py
+# doc-number check alone (external-test numbers in docs vs stored result/boxes JSON)
+python sim/check_doc_numbers.py
 
 # closed-loop sim (fast, pure Python)
 python sim/run_sim.py --seeds 100 --out results/sim_results.json --log logs/sim_report.txt
