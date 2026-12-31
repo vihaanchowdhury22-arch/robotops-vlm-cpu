@@ -463,7 +463,7 @@ python sim/eval_external.py --data dataset_hs110d/rows.jsonl \
   (median 1815 ms/frame); Base is worse than Nano (0.813). On the 56-frame
   external set (section 4), Small has the best chair result (11 TP, 1 FP, 0 FN,
   balanced 0.989) while its action 0.768 still fails; Base is worst on all
-  headline metrics there   and its back-to-back run is slowest (86.5 s). Nano stays the
-  practical local CPU pick for the copilot (median 577 ms/frame on the 88
+  headline metrics there, and its back-to-back run is slowest (86.5 s). Nano
+  stays the practical local CPU pick for the copilot (median 577 ms/frame on the 88
   frames); hosted `coco/40` is faster and slightly better here but needs
   network and a Roboflow account key.

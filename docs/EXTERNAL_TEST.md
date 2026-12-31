@@ -374,7 +374,7 @@ Gold 0.893 (50/56), local RF-DETR-Nano 0.893 (50/56), local RF-DETR-Small
   45,050 bytes. Files: `dataset_external_eval/boxes_local_rfdetr_{small,base}.json`,
   `results/rule_external_coco_local_rfdetr_{small,base}.json`,
   `logs/rule_external_coco_local_rfdetr_{small,base}.txt`,
-  `  logs/export_local_boxes_external_{small,base}.txt` (per-frame predict time
+  `logs/export_local_boxes_external_{small,base}.txt` (per-frame predict time
   incl. image load and preprocess, not model load; offline, $0, no account).
   **Back-to-back timing (31 Dec 2026):** the three arms ran in order Nano,
   Small, Base in one session with the same command and options, so their
@@ -395,7 +395,8 @@ Gold 0.893 (50/56), local RF-DETR-Nano 0.893 (50/56), local RF-DETR-Small
   best on action and target (0.804 / 0.929), while local Small has the best
   chair rule result of all five arms (11 TP, 1 FP, 0 FN, balanced 0.989;
   gold 0.978, hosted 0.887, Nano 0.932, Base 0.841), and local Base is worst
-  on all headline metrics and the slowest stored run. None of the local arms
+  on all headline metrics and the slowest back-to-back run (86.5 s). None of
+  the local arms
   has run on real HS110D/phone clips (none recorded).
 
 ## 5. What this means

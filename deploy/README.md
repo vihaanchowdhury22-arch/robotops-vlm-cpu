@@ -123,7 +123,7 @@ To score recorded phone/HS110D clips with the rule (not live), the path is:
 On the 56-frame external COCO set, local RF-DETR-Small gives the best chair
 result of the local arms (11 TP, 1 FP, 0 FN, balanced 0.989) but action 0.768
 fails the 0.80 bar; Nano action 0.750; Base is worse (action 0.750, target
-0.875, chair balanced 0.841, slowest stored run). Full numbers:
+0.875, chair balanced 0.841, slowest back-to-back run at 86.5 s). Full numbers:
 `docs/EXTERNAL_TEST.md` section 4.
 
 ## What the kit does
