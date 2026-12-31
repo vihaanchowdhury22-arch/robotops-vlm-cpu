@@ -1,0 +1,373 @@
+{
+ "labeller": "Freebuff (one reviewer; knows the guard rule)",
+ "date": "2026-12-31",
+ "source_frames": "dataset_real_clips/rows.jsonl",
+ "how": "Labels made from the frame images only, before any detector box or rule output was produced. Viewed 2x2 labelled contact sheets of the 320x240 cyan-zone frames (each frame 2x larger), then 3x single-frame views or lower-half crops for borderline person overlap and close-chair calls. No box geometry printed, no second reviewer. Rubric cut points (thirds and quarters) were used, not the rule constants. Clips are Wikimedia Commons CC-licensed phone/handheld footage, cut to short segments; trimmed-clip times are relative to each cut.",
+ "rubric": {
+  "target": "true when a real person (not a photo on a screen, not a reflection) is clearly visible inside the cyan rectangle, even partly; false otherwise.",
+  "action": "If target is false: HOVER. If target is true, for the person in the zone: LEFT when the person's centre is in the left third of the frame; RIGHT when in the right third; otherwise centred: FORWARD when the person looks far (visible body height under about 1/4 of the frame), BACKWARD when close (over about 2/3), HOVER otherwise. The rubric uses thirds and quarters, not the rule's 0.38/0.62 and 0.22/0.62 cut points.",
+  "chair": "true when a chair is clearly visible ahead in the central band of the frame and looks close (its base reaches the lower third of the frame, or it stands right behind the foreground table/counter), so a straight FORWARD move could hit it. false when there is no chair ahead, only side or far background chairs, or only a chair arm at the frame edge. Chairs hidden behind a table count as close when the back of the chair is right behind the table edge in the centre of the frame."
+ },
+ "labels": {
+  "clip_001": {
+   "target": true,
+   "action": "BACKWARD",
+   "chair": false,
+   "note": "close person in white shirt fills centre, body about 2/3"
+  },
+  "clip_002": {
+   "target": true,
+   "action": "FORWARD",
+   "chair": false,
+   "note": "far seated crowd in zone, centred"
+  },
+  "clip_003": {
+   "target": true,
+   "action": "FORWARD",
+   "chair": false,
+   "note": "far crowd, centred, visible body under 1/4"
+  },
+  "clip_004": {
+   "target": true,
+   "action": "FORWARD",
+   "chair": true,
+   "note": "seated woman face centre-right far; orange chairs behind foreground table in centre"
+  },
+  "clip_005": {
+   "target": true,
+   "action": "HOVER",
+   "chair": true,
+   "note": "standing woman centre, visible height about 1/4; wooden chair behind foreground table in centre"
+  },
+  "clip_006": {
+   "target": true,
+   "action": "FORWARD",
+   "chair": true,
+   "note": "seated man in blue centre, visible body under 1/4; chair backs at foreground table centre"
+  },
+  "clip_007": {
+   "target": true,
+   "action": "BACKWARD",
+   "chair": true,
+   "note": "standing poncho man close, centred, body over 2/3; orange chair close at bottom centre"
+  },
+  "clip_008": {
+   "target": true,
+   "action": "BACKWARD",
+   "chair": false,
+   "note": "woman in white close, centred, body over 2/3; chair only at right edge"
+  },
+  "clip_009": {
+   "target": true,
+   "action": "HOVER",
+   "chair": true,
+   "note": "seated man in blue back centre, visible height about 0.28; white chairs foreground centre"
+  },
+  "clip_010": {
+   "target": true,
+   "action": "FORWARD",
+   "chair": true,
+   "note": "seated woman centre-left far, body under 1/4; white chair foreground centre"
+  },
+  "clip_011": {
+   "target": true,
+   "action": "FORWARD",
+   "chair": false,
+   "note": "seated people far in zone; red booth bench centre (not chair), white chairs at right side"
+  },
+  "clip_012": {
+   "target": true,
+   "action": "HOVER",
+   "chair": true,
+   "note": "seated man centre, visible height about 0.30; white chairs close in centre"
+  },
+  "clip_013": {
+   "target": true,
+   "action": "HOVER",
+   "chair": false,
+   "note": "dancers on stage centred, visible height about 0.29; no chair ahead"
+  },
+  "clip_014": {
+   "target": true,
+   "action": "HOVER",
+   "chair": false,
+   "note": "dancers on stage centred, visible height about 0.29; no chair ahead"
+  },
+  "clip_015": {
+   "target": true,
+   "action": "HOVER",
+   "chair": false,
+   "note": "dancers on stage centred; no chair ahead"
+  },
+  "clip_016": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "deli counter, no person; no chair"
+  },
+  "clip_017": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "deli counter, no person; no chair"
+  },
+  "clip_018": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "deli counter, no person; no chair"
+  },
+  "clip_019": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "counter, no person in zone; staff at right outside zone"
+  },
+  "clip_020": {
+   "target": true,
+   "action": "HOVER",
+   "chair": false,
+   "note": "woman in dark top centre behind counter, visible height about 0.4; red seat only at right edge"
+  },
+  "clip_021": {
+   "target": true,
+   "action": "HOVER",
+   "chair": false,
+   "note": "man with backpack centre, visible height about 0.6; corridor, no chair"
+  },
+  "clip_022": {
+   "target": true,
+   "action": "HOVER",
+   "chair": false,
+   "note": "man in plaid shirt centre, visible height about 0.63; no chair"
+  },
+  "clip_023": {
+   "target": true,
+   "action": "LEFT",
+   "chair": false,
+   "note": "close blurry person at left, centre in left third; no chair"
+  },
+  "clip_024": {
+   "target": true,
+   "action": "HOVER",
+   "chair": false,
+   "note": "man with blue backpack centre, visible height about 0.53; no chair"
+  },
+  "clip_025": {
+   "target": true,
+   "action": "HOVER",
+   "chair": false,
+   "note": "man with patterned backpack centre, visible height about 0.55; no chair"
+  },
+  "clip_026": {
+   "target": true,
+   "action": "HOVER",
+   "chair": false,
+   "note": "man in red shirt centre, visible height about 0.52; no chair"
+  },
+  "clip_027": {
+   "target": true,
+   "action": "HOVER",
+   "chair": false,
+   "note": "man in pink polo centre, visible height about 0.58; no chair"
+  },
+  "clip_028": {
+   "target": true,
+   "action": "HOVER",
+   "chair": false,
+   "note": "man in white shirt centre-right, visible height about 0.62; no chair"
+  },
+  "clip_029": {
+   "target": true,
+   "action": "HOVER",
+   "chair": false,
+   "note": "man in white shirt centre, visible height about 0.57; no chair"
+  },
+  "clip_030": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "kitchen counter, no person; office chair far, red chair at left edge"
+  },
+  "clip_031": {
+   "target": false,
+   "action": "HOVER",
+   "chair": true,
+   "note": "no person; red chair behind table edge in centre"
+  },
+  "clip_032": {
+   "target": false,
+   "action": "HOVER",
+   "chair": true,
+   "note": "no person; grey chair behind table edge in centre"
+  },
+  "clip_033": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "no person; grey and red chairs at right side"
+  },
+  "clip_034": {
+   "target": false,
+   "action": "HOVER",
+   "chair": true,
+   "note": "no person; grey chair behind table edge in centre"
+  },
+  "clip_035": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "wall and lamp, no person; no chair"
+  },
+  "clip_036": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "floor and doorway, no person; office chair far left"
+  },
+  "clip_037": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "desk corner, no person; office chair far background, base above lower third"
+  },
+  "clip_038": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "desk corner, no person; office chair far background"
+  },
+  "clip_039": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "bed, no person; chair far left"
+  },
+  "clip_040": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "bed, no person; no chair"
+  },
+  "clip_041": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "balcony door, no person; chairs at left and right sides"
+  },
+  "clip_042": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "wall TV, no person; no chair"
+  },
+  "clip_043": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "wall, no person; no chair"
+  },
+  "clip_044": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "door, no person; no chair"
+  },
+  "clip_045": {
+   "target": false,
+   "action": "HOVER",
+   "chair": true,
+   "note": "balcony door, no person; armchair close left of centre, base in lower third"
+  },
+  "clip_046": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "balcony door, no person; armchair at left side"
+  },
+  "clip_047": {
+   "target": false,
+   "action": "HOVER",
+   "chair": false,
+   "note": "sofa centre and armchair at bottom-left edge; no chair ahead in centre"
+  },
+  "clip_048": {
+   "target": true,
+   "action": "BACKWARD",
+   "chair": false,
+   "note": "woman close at table, centred, body over 2/3; only background chairs"
+  },
+  "clip_049": {
+   "target": true,
+   "action": "BACKWARD",
+   "chair": false,
+   "note": "woman close-up, centred, body over 2/3; no chair"
+  },
+  "clip_050": {
+   "target": true,
+   "action": "BACKWARD",
+   "chair": false,
+   "note": "woman close-up, centred, body over 2/3; no chair"
+  },
+  "clip_051": {
+   "target": true,
+   "action": "BACKWARD",
+   "chair": false,
+   "note": "woman seated close, centre-right, body over 2/3; only background chairs"
+  },
+  "clip_052": {
+   "target": true,
+   "action": "BACKWARD",
+   "chair": false,
+   "note": "woman standing close, centred, body over 2/3; no chair"
+  },
+  "clip_053": {
+   "target": true,
+   "action": "FORWARD",
+   "chair": true,
+   "note": "far diners centre, tiny; grey chair right behind foreground table centre-right"
+  },
+  "clip_054": {
+   "target": true,
+   "action": "FORWARD",
+   "chair": true,
+   "note": "far diner and waiter centre, tiny; grey chair right behind foreground table in centre"
+  },
+  "clip_055": {
+   "target": true,
+   "action": "FORWARD",
+   "chair": true,
+   "note": "far staff in dark red centre, tiny; grey chair close at bottom centre"
+  },
+  "clip_056": {
+   "target": true,
+   "action": "FORWARD",
+   "chair": true,
+   "note": "far staff in dark red centre, tiny; grey chair close at bottom centre"
+  },
+  "clip_057": {
+   "target": true,
+   "action": "BACKWARD",
+   "chair": false,
+   "note": "woman close, centred, body over 2/3; chairs only at sides"
+  },
+  "clip_058": {
+   "target": true,
+   "action": "BACKWARD",
+   "chair": false,
+   "note": "woman close, centred, body over 2/3; chairs only at right side"
+  },
+  "clip_059": {
+   "target": true,
+   "action": "BACKWARD",
+   "chair": false,
+   "note": "woman seated close, centre-right, body over 2/3; only background chairs"
+  },
+  "clip_060": {
+   "target": true,
+   "action": "BACKWARD",
+   "chair": false,
+   "note": "woman seated close, centre-right, body over 2/3; only background chairs"
+  }
+ }
+}

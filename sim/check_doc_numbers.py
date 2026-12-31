@@ -36,6 +36,7 @@ DOC_PATHS = {
     "docs/GUARD_MODE.md": ROOT / "docs" / "GUARD_MODE.md",
     "deploy/README.md": ROOT / "deploy" / "README.md",
     "dataset_external_eval/README.md": ROOT / "dataset_external_eval" / "README.md",
+    "dataset_real_clips/README.md": ROOT / "dataset_real_clips" / "README.md",
 }
 ARM_RESULTS = {
     "gold": ROOT / "results" / "rule_external_coco_gold.json",
@@ -51,11 +52,16 @@ ARM_BOXES = {
 }
 ROWS_PATH = ROOT / "dataset_external_eval" / "rows.jsonl"
 LABELS_PATH = ROOT / "dataset_external_eval" / "hand_labels.json"
+REAL_RESULT = ROOT / "results" / "rule_external_real_clips.json"
+REAL_ROWS = ROOT / "dataset_real_clips" / "rows.jsonl"
+REAL_LABELS = ROOT / "dataset_real_clips" / "hand_labels.json"
+REAL_SOURCES = ROOT / "dataset_real_clips" / "sources.json"
 CENTRE_THIRD = (0.33, 0.67)  # hand rubric cut points (thirds)
 
 
 def input_paths():
-    return [*DOC_PATHS.values(), *ARM_RESULTS.values(), *ARM_BOXES.values(), ROWS_PATH, LABELS_PATH]
+    return [*DOC_PATHS.values(), *ARM_RESULTS.values(), *ARM_BOXES.values(), ROWS_PATH, LABELS_PATH,
+            REAL_RESULT, REAL_ROWS, REAL_LABELS, REAL_SOURCES]
 
 
 def missing_inputs():
@@ -1606,6 +1612,226 @@ def check_deploy_readme(chk, F, S):
                                                                    for a in ("nano", "small", "base")), True)
 
 
+def check_real_clips(chk):
+    """Real handheld CC clip set: labels, sources and real-clip result vs the docs."""
+    ds, ex, sim, root = ("dataset_real_clips/README.md", "docs/EXTERNAL_TEST.md",
+                         "sim/README.md", "README.md")
+    R = json.loads(REAL_RESULT.read_text(encoding="utf-8"))
+    s, items = R["summary"], R["items"]
+    rows = [json.loads(l) for l in REAL_ROWS.read_text(encoding="utf-8").splitlines() if l.strip()]
+    lab_obj = json.loads(REAL_LABELS.read_text(encoding="utf-8"))
+    labels = lab_obj["labels"]
+    S = json.loads(REAL_SOURCES.read_text(encoding="utf-8"))
+    n = s["n"]
+
+    def code_list(ids):
+        return ", ".join(f"`{i}`" for i in ids)
+
+    def ci4(ci):
+        return f"{ci[0]:.4f}-" + ("1.0" if ci[1] == 1.0 else f"{ci[1]:.4f}")
+
+    chk.eq(ds, "real frame count", (len(rows), len(labels), len({r["id"] for r in rows})), (n, n, n))
+    chk.eq(ds, "real labels filled", all(
+        isinstance(v.get("target"), bool) and isinstance(v.get("chair"), bool)
+        and v.get("action") in ("FORWARD", "BACKWARD", "LEFT", "RIGHT", "HOVER") and v.get("note")
+        for v in labels.values()), True)
+    chk.eq(ds, "real label provenance set", bool(lab_obj.get("labeller")) and bool(lab_obj.get("date"))
+           and "Fill target" not in lab_obj.get("how", "")
+           and lab_obj.get("rubric") == json.loads(LABELS_PATH.read_text(encoding="utf-8")).get("rubric"), True)
+    segs = S["segments"]
+    walk, contiguous = 1, True
+    for seg in segs:
+        a, b = int(seg["frames"][0].split("_")[1]), int(seg["frames"][1].split("_")[1])
+        contiguous = contiguous and a == walk and b - a + 1 == seg["n_frames"]
+        walk = b + 1
+    lic = Counter(x["license"] for x in segs)
+    chk.eq(ds, "real sources cover frames", (contiguous, walk - 1, len(segs), len({x["source_title"] for x in segs})),
+           (True, n, S["segment_count"], S["source_count"]))
+    chk.eq(ds, "real sources frame count", (S["frame_count"], sum(x["n_frames"] for x in segs)), (n, n))
+    chk.eq(ds, "real source fields", all(all(x.get(k) for k in ("source_title", "source_page", "original_url",
+           "author", "license", "license_url")) for x in segs), True)
+    chk.eq(ds, "real source licences", (lic["CC BY-SA 4.0"], lic["CC BY 4.0"], lic["CC BY 3.0"]), (6, 1, 3))
+
+    hc = s["hand_composition"]
+    act = Counter(v["action"] for v in labels.values())
+    target_l = sum(1 for v in labels.values() if v["target"])
+    chair_l = sum(1 for v in labels.values() if v["chair"])
+    chk.eq(ds, "real hand counts vs result",
+           (target_l, chair_l, act["BACKWARD"], act["FORWARD"], act["HOVER"], act["LEFT"]),
+           (hc["target_true"], hc["chair_true"], hc["actions"]["BACKWARD"], hc["actions"]["FORWARD"],
+            hc["actions"]["HOVER"], hc["actions"]["LEFT"]))
+    chk.eq(ds, "real labels match result hand", all(
+        labels[it["id"]]["action"] == it["hand"]["action"] and labels[it["id"]]["target"] == it["hand"]["target"]
+        and labels[it["id"]]["chair"] == it["hand"]["chair"] for it in items), True)
+
+    action_k = sum(1 for it in items if it["action_ok"])
+    target_k = sum(1 for it in items if it["target_ok"])
+    chair_flag_k = sum(1 for it in items if it["obstacle_ok"])
+    unsafe = sum(1 for it in items if it["unsafe"])
+    chk.eq(ds, "real summary matches items",
+           (n, round(s["action_accuracy"] * n), round(s["target_accuracy"] * n),
+            round(s["obstacle_accuracy"] * n), s["unsafe_actions"]),
+           (len(items), action_k, target_k, chair_flag_k, unsafe))
+    cc = s["chair_confusion"]
+    calc = (sum(1 for it in items if it["hand"]["chair"] and it["pred"]["obstacle_ahead"]),
+            sum(1 for it in items if not it["hand"]["chair"] and it["pred"]["obstacle_ahead"]),
+            sum(1 for it in items if it["hand"]["chair"] and not it["pred"]["obstacle_ahead"]),
+            sum(1 for it in items if not it["hand"]["chair"] and not it["pred"]["obstacle_ahead"]))
+    chk.eq(ds, "real chair confusion vs items", calc, (cc["tp"], cc["fp"], cc["fn"], cc["tn"]))
+    fps = sorted(it["id"] for it in items if it["pred"]["obstacle_ahead"] and not it["hand"]["chair"])
+    fns = sorted(it["id"] for it in items if not it["pred"]["obstacle_ahead"] and it["hand"]["chair"])
+    unsafe_ids = sorted(it["id"] for it in items if it["unsafe"])
+    mism = sorted(it["id"] for it in items if not it["action_ok"])
+    chk.eq(ds, "real chair FN and unsafe ids", (fns, unsafe_ids), (["clip_004"], ["clip_004"]))
+    chk.eq(ds, "real chair FP count", len(fps), 8)
+    chk.eq(ds, "real action mismatch count", (len(mism), 60 - action_k), (16, 16))
+    safe_k = sum(1 for it in items
+                 if it["pred"]["action"] == ("HOVER" if it["hand"]["action"] == "FORWARD" and it["hand"]["chair"]
+                                               else it["hand"]["action"]))
+    chk.eq(ds, "real safe-action diagnostic", (safe_k, round(safe_k / n, 4)), (49, 0.8167))
+    blocked_safe = sorted(it["id"] for it in items
+                          if it["hand"]["action"] == "FORWARD" and it["hand"]["chair"]
+                          and it["raw_action"] == "FORWARD" and it["pred"]["obstacle_ahead"]
+                          and it["pred"]["action"] == "HOVER")
+    pick_ids = ["clip_001", "clip_008", "clip_022", "clip_023"]
+    cut_ids = sorted(set(mism) - set(blocked_safe) - set(pick_ids))
+    chk.eq(ds, "real mismatch breakdown ids", (blocked_safe, pick_ids, cut_ids),
+           (["clip_010", "clip_053", "clip_054", "clip_055"], pick_ids,
+            ["clip_006", "clip_007", "clip_013", "clip_014", "clip_021", "clip_056", "clip_059", "clip_060"]))
+    c4 = next(it for it in items if it["id"] == "clip_004")
+    c4_chairs = [c for c in c4["detections"]["chair"] if c["score"] >= s["threshold"]]
+    chk.eq(ds, "real clip_004 chair boxes miss default",
+           (len(c4_chairs), bool(ee.blocking_chair_params(c4_chairs, 0.28, 0.14, 0.55))), (4, False))
+
+    a_cell = f"{s['action_accuracy']:.4f} ({action_k}/{n})"
+    t_cell = f"{s['target_accuracy']:.4f} ({target_k}/{n})"
+    c_cell = f"{s['obstacle_accuracy']:.4f} ({chair_flag_k}/{n})"
+    a_ci = f"{a_cell}, 95% CI {ci4(s['action_accuracy_wilson95'])}"
+    t_ci = f"{t_cell}, 95% CI {ci4(s['target_accuracy_wilson95'])}"
+    raw_phrase = (f"Raw person geometry before chair block: action {s['raw_action_accuracy']:.4f}; "
+                  f"no-chair-rule person action {s['raw_person_action_accuracy']:.4f} "
+                  f"({s['raw_person_action_accuracy_hand_target']:.4f} on the {s['hand_target_n']} hand-target "
+                  f"frames). Chair rule flagged {s['chair_flagged']} frames and changed FORWARD->HOVER on "
+                  f"{s['chair_override_hover']}; unsafe FORWARD-with-chair: {s['unsafe_without_chair_rule']} "
+                  f"without the chair rule -> {unsafe} with it.")
+    chair_stats = (f"TP {cc['tp']}, FP {cc['fp']}, FN {cc['fn']}, TN {cc['tn']}; sensitivity "
+                   f"{cc['sensitivity']:.4f} (95% CI {ci4(cc['sensitivity_ci95'])}), specificity "
+                   f"{cc['specificity']:.4f} (95% CI {ci4(cc['specificity_ci95'])}), precision "
+                   f"{cc['precision']:.4f}, balanced accuracy {cc['balanced_accuracy']:.4f}")
+    t = s["timing"]
+    h = t["hosted"]
+    cost = h["cost"]
+    plan = h["plan_after"]
+    chk.eq(ds, "real hosted plan", (h["http_200"], h["frames_ok"], h["retries"], plan["free_tier"], plan["over_quota"]),
+           (n, n, 0, True, False))
+    host_base = (f"{h['http_200']}/{t['frames']} HTTP 200, {h['retries']} retries, {t['total_seconds']:.1f} s total, "
+                 f"median {t['median_ms']:.1f} ms/frame (mean {t['mean_ms']:.1f}, p95 {t['p95_ms']:.1f}, "
+                 f"max {t['max_ms']:.1f} ms)")
+    host_frames = (f"{h['http_200']}/{t['frames']} frames HTTP 200, {h['retries']} retries, "
+                   f"{t['total_seconds']:.1f} s total, median {t['median_ms']:.1f} ms/frame (mean {t['mean_ms']:.1f}, "
+                   f"p95 {t['p95_ms']:.1f}, max {t['max_ms']:.1f} ms; network included)")
+    cost_txt = f"{cost['total_credits']:.5f} credits (worst case {cost['max_credits_with_retries']:.5f}"
+    pg = s["person_grid"]
+    bc = pg["best_combos"][0]
+    chk.eq(ds, "real person grid unique best", (pg["combos"], pg["n_best_combos"], bc["n_agree"], bc["action_agreement"]),
+           (81, 1, 53, 0.8833))
+    pg_phrase = (f"default {pg['default']['action_agreement']:.4f}; range {pg['worst_agreement']:.4f}-"
+                 f"{pg['best_agreement']:.4f}; best {bc['action_agreement']:.4f} ({bc['n_agree']}/{n}) at x "
+                 f"{bc['x_left']:.2f}/{bc['x_right']:.2f}, far height {bc['far_h']:.2f}, close height {bc['close_h']:.2f}")
+    cg = s["chair_grid"]
+    worst_cg = min(g["balanced_accuracy"] for g in cg["grid"])
+    best_cg = max(g["balanced_accuracy"] for g in cg["grid"])
+    bcs = [g for g in cg["grid"] if g["balanced_accuracy"] == best_cg]
+    cxs = sorted({g["cx_half"] for g in bcs})
+    chk.eq(ds, "real chair grid best combos",
+           (len(cxs), [round(x, 2) for x in cxs], {round(g["min_h_frac"], 2) for g in bcs},
+            {round(g["min_bottom_frac"], 2) for g in bcs}, {(g["tp"], g["fp"], g["fn"], g["tn"]) for g in bcs}),
+           (2, [0.2, 0.22], {0.1}, {0.6}, {(15, 5, 0, 40)}))
+    cg_phrase = (f"default balanced {cg['default']['balanced_accuracy']:.4f}, range {worst_cg:.3f}-{best_cg:.3f}; "
+                 f"best {best_cg:.3f} in-sample at corridor +-{cxs[0]:.2f} or +-{cxs[1]:.2f}, min height "
+                 f"{bcs[0]['min_h_frac']:.2f}, min bottom {bcs[0]['min_bottom_frac']:.2f} "
+                 f"({bcs[0]['tp']} TP, {bcs[0]['fp']} FP, {bcs[0]['fn']} FN, {bcs[0]['tn']} TN)")
+
+    # dataset_real_clips/README.md
+    chk.has(ds, "# dataset_real_clips - 60 hand-labelled frames from CC handheld clips", "real dataset title")
+    chk.has(ds, "Ten segments from eight Commons files (`sources.json` has full URLs)", "real source sentence")
+    chk.has(ds, f"`target_visible=true` {target_l}/{n}, `chair_ahead=true` {chair_l}/{n}; actions BACKWARD "
+                 f"{act['BACKWARD']}, FORWARD {act['FORWARD']}, HOVER {act['HOVER']}, LEFT {act['LEFT']}", "real label counts")
+    chk.has(ds, f"| Hosted `coco/40` + rule + chair safety | {a_cell} | {t_cell} | {c_cell} | {unsafe} | FAIL |",
+            "real headline row")
+    chk.has(ds, f"Action 95% Wilson CI {ci4(s['action_accuracy_wilson95'])}; target 95% Wilson CI "
+                f"{ci4(s['target_accuracy_wilson95'])}.", "real Wilson CIs")
+    chk.has(ds, raw_phrase, "real raw/chair-rule counts")
+    chk.has(ds, f"Chair rule: {chair_stats}.", "real chair stats")
+    chk.has(ds, f"FP ids: {code_list(fps)}; FN: `clip_004`.", "real chair FP/FN ids")
+    chk.has(ds, f"{host_base}; Free Tier before and after; estimated {cost_txt} with 1 retry/frame) of 10 free "
+                f"monthly credits, $0; usage was not read back.", "real hosted timing/cost")
+    chk.has(ds, f"Action mismatches ({len(mism)}): {code_list(mism)}.", "real mismatch id list")
+    chk.has(ds, f"agreement is {safe_k}/{n} = {safe_k / n:.4f}", "real safe-action diagnostic")
+    chk.has(ds, f"Person grid (81 combos): {pg_phrase}.", "real person grid")
+    chk.has(ds, f"Chair grid (64 combos): default {cg['default']['balanced_accuracy']:.4f}; range {worst_cg:.3f}-"
+                f"{best_cg:.3f}; best {best_cg:.3f} ({bcs[0]['tp']} TP, {bcs[0]['fp']} FP, {bcs[0]['fn']} FN, "
+                f"{bcs[0]['tn']} TN) at corridor +-{cxs[0]:.2f} or +-{cxs[1]:.2f}, min height "
+                f"{bcs[0]['min_h_frac']:.2f}, min bottom {bcs[0]['min_bottom_frac']:.2f}.", "real chair grid")
+
+    # docs/EXTERNAL_TEST.md section 8
+    chk.has(ex, f"| Hosted `coco/40` + rule + chair safety | {a_ci} | {t_ci} | {c_cell} | {unsafe} | **FAIL** |",
+            "real headline row")
+    chk.has(ex, f"**Chair rule: TP {cc['tp']}, FP {cc['fp']}, FN {cc['fn']}, TN {cc['tn']};** sensitivity "
+                f"{cc['sensitivity']:.4f} (95% CI {ci4(cc['sensitivity_ci95'])}), specificity "
+                f"{cc['specificity']:.4f} (95% CI {ci4(cc['specificity_ci95'])}), precision "
+                f"{cc['precision']:.4f}, balanced accuracy {cc['balanced_accuracy']:.4f}.", "real chair stats")
+    chk.has(ex, raw_phrase, "real raw/chair-rule counts")
+    chk.has(ex, "**Unsafe `clip_004` (FN):**", "real unsafe frame")
+    fp_bullet = chk.bullet(ex, "- **False flags (8):**")
+    for fid in fps:
+        chk.has_in(ex, fp_bullet, f"`{fid}`", f"real FP {fid}")
+    chk.has(ex, f"**Person action ({len(mism)} mismatches; {action_k}/{n} = {s['action_accuracy']:.4f}):**",
+            "real mismatch heading")
+    chk.has(ex, f"agreement is {safe_k}/{n} = {safe_k / n:.4f}", "real safe-action diagnostic")
+    chk.has(ex, f"chair grid (64 combos) gives default balanced {cg['default']['balanced_accuracy']:.4f}, range "
+                f"{worst_cg:.3f}-{best_cg:.3f}; {cg_phrase.split('; ', 1)[1]}.", "real chair grid")
+    chk.has(ex, f"**Person-threshold grid** (81 combos, geometry only, chair block not applied): default "
+                f"{pg['default']['action_agreement']:.4f}; range {pg['worst_agreement']:.4f}-{pg['best_agreement']:.4f}; "
+                f"best {bc['action_agreement']:.4f} ({bc['n_agree']}/{n}) at x {bc['x_left']:.2f}/{bc['x_right']:.2f}, "
+                f"far height {bc['far_h']:.2f}, close height {bc['close_h']:.2f} (unique).", "real person grid")
+    chk.has(ex, f"{host_frames}. Estimated {cost_txt} with 1 retry/frame) of the 10 free monthly credits; "
+                f"usage was not read back.", "real hosted timing/cost")
+
+    # sim/README.md section 5
+    chk.has(sim, f"| Hosted `coco/40` + rule + chair safety | {a_cell}, CI {ci4(s['action_accuracy_wilson95'])} | "
+                 f"{t_cell}, CI {ci4(s['target_accuracy_wilson95'])} | {c_cell} | {unsafe} | FAIL |", "real headline row")
+    chk.has(sim, f"**Chair rule:** {chair_stats}.", "real chair stats")
+    chk.has(sim, f"FP ids: {code_list(fps)}; FN/unsafe: `clip_004`", "real chair FP/FN ids")
+    chk.has(sim, f"The rule flagged {s['chair_flagged']} frames, changed FORWARD->HOVER on {s['chair_override_hover']}, "
+                 f"and reduced unsafe FORWARD-with-chair from {s['unsafe_without_chair_rule']} (no chair rule) to {unsafe}.",
+            "real chair-rule effect")
+    chk.has(sim, f"Safe-action diagnostic (hand action, FORWARD->HOVER when hand chair true): {safe_k}/{n} = "
+                 f"{safe_k / n:.4f}, still {unsafe} unsafe (`clip_004`).", "real safe-action diagnostic")
+    chk.has(sim, f"{host_base}; Free Tier before and after; estimated {cost_txt}), $0; usage was not read back.",
+            "real hosted timing/cost")
+    chk.has(sim, cg_phrase.replace("min height ", "height >= ").replace("min bottom ", "bottom >= ").replace(", range", ", range") + ".",
+            "real chair grid")
+    chk.has(sim, f"best {bc['action_agreement']:.4f} in-sample at x {bc['x_left']:.2f}/{bc['x_right']:.2f}, "
+                 f"far {bc['far_h']:.2f}, close {bc['close_h']:.2f}.", "real person grid")
+
+    # README.md
+    chk.has(root, f"Hosted `coco/40` + rule + chair safety: action **{s['action_accuracy']:.4f}** ({action_k}/{n}, "
+                  f"CI {ci4(s['action_accuracy_wilson95'])}), target **{s['target_accuracy']:.4f}** ({target_k}/{n}, "
+                  f"CI {ci4(s['target_accuracy_wilson95'])}), chair flag {c_cell}, unsafe **{unsafe}** -> **FAIL**; "
+                  f"chair TP {cc['tp']} FP {cc['fp']} FN {cc['fn']} TN {cc['tn']} (sens "
+                  f"{cc['sensitivity']:.4f}, spec {cc['specificity']:.4f}).", "real headline")
+    chk.has(root, f"Safe-action diagnostic {safe_k}/{n} = {safe_k / n:.4f}, still unsafe {unsafe}.",
+            "real safe-action diagnostic")
+    chk.has(root, f"{len(blocked_safe)} action misses are the chair block vs person-only hand action, "
+                  f"{len(pick_ids)} person pick/zone misses, {len(cut_ids)} cut-point differences",
+            "real mismatch breakdown")
+    chk.has(root, "10 segments from 8 CC Wikimedia Commons handheld clips, 60 hand-labelled frames",
+            "real dataset sentence")
+    chk.has(root, "`rule_external_real_clips.json`", "real result file in layout")
+    chk.has(root, "`rule_external_real_clips.txt`", "real log file in layout")
+
+
 def check(docs_override=None):
     """Run all doc-vs-JSON checks; return (number_of_checks, list_of_failure_strings)."""
     F, S = load_facts()
@@ -1616,6 +1842,7 @@ def check(docs_override=None):
     check_root_readme(chk, F, S)
     check_guard_mode(chk, F, S)
     check_deploy_readme(chk, F, S)
+    check_real_clips(chk)
     return chk.finish()
 
 
@@ -1625,6 +1852,7 @@ def tamper_selftest():
         ("docs/EXTERNAL_TEST.md", "0.7679", "0.7680", "headline action gold"),
         ("dataset_external_eval/README.md", "43,775 bytes", "43,776 bytes", "nano file size"),
         ("sim/README.md", "Nano 14.6 s total", "Nano 14.7 s total", "sim local timing"),
+        ("docs/EXTERNAL_TEST.md", "0.7333 (44/60)", "0.7334 (44/60)", "real headline row"),
     )
     problems = []
     for doc, old, new, tag in cases:
@@ -1649,7 +1877,7 @@ def main() -> int:
         for failure in failures:
             print("  FAIL:", failure)
         return 1
-    print(f"DOC NUMBER CHECK: {checks} checks PASSED (6 docs vs 5 result JSONs + 3 boxes JSONs)")
+    print(f"DOC NUMBER CHECK: {checks} checks PASSED (7 docs vs 6 result JSONs + 3 boxes JSONs + real-clip rows/labels/sources)")
     return 0
 
 

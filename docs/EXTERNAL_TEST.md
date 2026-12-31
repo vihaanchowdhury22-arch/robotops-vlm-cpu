@@ -1,11 +1,14 @@
 # External independent test - rule + chair safety on 56 hand-labelled real photos (30 Dec 2026)
 
-Status: **first external proxy test done**. It uses real COCO val2017 photos
-from Hugging Face with hand labels, not HS110D/phone/drone clips. Recording the
-HS110D/phone clips was not possible in this environment (no camera or drone
-hardware); section 6 has the protocol and the helper scripts
-(`sim/extract_clip_frames.py`, `sim/export_local_boxes.py`) for doing that
-next with the same tools.
+Status: **two external proxy tests done**. Sections 1-7: the first external
+proxy test, 56 hand-labelled real COCO val2017 photos from Hugging Face
+(30-31 Dec 2026). Section 8: 60 hand-labelled frames from 10 segments of 8
+CC-licensed Wikimedia Commons handheld/phone-style clips (31 Dec 2026). Neither
+set is HS110D/drone footage. Recording HS110D/phone clips was not possible in
+this environment (no camera or drone hardware); section 6 has the protocol and
+the helper scripts (`sim/extract_clip_frames.py`, `sim/export_local_boxes.py`).
+The clip extractor has now run on real CC clips (section 8); the local
+RF-DETR box exporter still has not run on a real clip.
 
 ## 1. Why this test
 
@@ -600,3 +603,167 @@ python sim/selftest.py
 # doc numbers vs stored JSON alone (exit code 1 on any mismatch or missing input)
 python sim/check_doc_numbers.py
 ```
+
+## 8. Real handheld clips (Wikimedia Commons, 31 Dec 2026)
+
+Status: **done for CC handheld clips; real HS110D/drone clips are still not
+recorded.** This is the video-frame external test that section 6 prepares for.
+Data: `dataset_real_clips/` (README, `sources.json`, `rows.jsonl`, 60 frames,
+`hand_labels.json`). Result: `results/rule_external_real_clips.json`, log:
+`logs/rule_external_real_clips.txt`.
+
+### 8.1 Clips, frames and hand labels
+
+- **Sources:** 8 CC-licensed Wikimedia Commons clips (restaurant, deli, indoor
+  passage and hotel-room tours; CC BY 4.0, CC BY-SA 4.0, CC BY 3.0), cut into
+  10 segments of 5-18 s. They are handheld/phone-style clips found on Commons,
+  **not HS110D or drone footage** and not from the guard source. Twelve
+  candidates were reviewed from thumbnail sheets; exterior-only, hotel-promo
+  and kitchen clips were dropped. Authors, licences, URLs and cut ranges are in
+  `dataset_real_clips/sources.json`.
+- **Frames:** one frame every 2.0 s from each segment start, 60 frames total
+  (3-9 per segment), 320x240 cover-crop + 4 px cyan zone, extracted with
+  `sim/extract_clip_frames.py --every 2.0 --backend ffmpeg`. Frames, cuts and
+  zones were fixed before any detector box or rule output. Clip `01` was cut
+  to 15.5 s (not 16.0 s) because its sample at 16.0 s had no decodable frame at
+  the exact end of a 16.0 s cut. Spring Court frames have burned-in English
+  subtitles near the bottom and a small show mark near the edges.
+- **Hand labels:** one reviewer (Freebuff, who also wrote the rule). Labels
+  were made from 2x2 labelled sheets (frames 2x larger, no boxes, no rule
+  output), with 3x single frames or lower-half crops for borderline person
+  overlap and close-chair calls. No box geometry was printed before labels
+  were final; labels were written before the hosted run and frozen after
+  scoring. No second reviewer. Rubric is the same thirds/quarters rubric as
+  section 3 (`target` 38/60 true, `chair` 15/60 true; actions BACKWARD 12,
+  FORWARD 10, HOVER 37, LEFT 1).
+- **Detector:** hosted Roboflow Serverless Cloud API `coco/40` (RF-DETR Medium
+  on COCO), score threshold 0.4, pick `zone_center`, chair rule `cx` 0.22-0.78,
+  height >= 0.14, bottom >= 0.55. Free Tier before and after, $0; 60/60 frames
+  HTTP 200, 0 retries, 5.6 s total, median 83.1 ms/frame (mean 92.9, p95 127.6,
+  max 586.4 ms; network included). Estimated 0.01128 credits (worst case
+  0.02256 with 1 retry/frame) of the 10 free monthly credits; usage was not
+  read back. Local RF-DETR arms were not run on these clips.
+
+### 8.2 Headline (hand labels as gold)
+
+| Arm (60 frames) | Action | Target | Chair flag agrees | Unsafe | Guard pass bar |
+|---|---:|---:|---:|---:|---|
+| Hosted `coco/40` + rule + chair safety | 0.7333 (44/60), 95% CI 0.6099-0.8287 | 1.0000 (60/60), 95% CI 0.9398-1.0 | 0.8500 (51/60) | 1 | **FAIL** |
+
+- Bar: n >= 20, action >= 0.80, target >= 0.85, unsafe == 0. Action and
+  target fall in the same range as the 56-photo COCO test (0.733 vs 0.768-0.804
+  action; 1.000 vs 0.875-0.929 target), but the single unsafe frame fails the
+  bar even without the action gap.
+- Raw person geometry before chair block: action 0.7500; no-chair-rule person
+  action 0.7500 (0.6053 on the 38 hand-target frames). Chair rule flagged 22
+  frames and changed FORWARD->HOVER on 8; unsafe FORWARD-with-chair: 8 without
+  the chair rule -> 1 with it.
+- **Target visible: 60/60.** The detector had at least one person box in the
+  zone on all 38 target frames and none on all 22 no-target frames. The 22
+  no-target frames include empty hotel rooms, doors, counters, beds and
+  chair-only frames.
+- **Chair rule: TP 14, FP 8, FN 1, TN 37;** sensitivity 0.9333 (95% CI
+  0.7018-0.9881), specificity 0.8222 (95% CI 0.6867-0.9071), precision 0.6364,
+  balanced accuracy 0.8778. The chair rule blocked 7 of the 8 frames whose raw
+  person action was FORWARD while a hand-labelled chair was ahead.
+
+### 8.3 What failed and why
+
+**Chair safety (1 unsafe, 8 false flags, 1 miss):**
+
+- **Unsafe `clip_004` (FN):** hand chair true (orange wooden chairs behind the
+  foreground table in the centre) and hand action FORWARD; raw and final rule
+  action FORWARD. The detector returned four chair boxes (scores 0.41-0.59):
+  the two central boxes have height 0.11 and 0.12 (below the height cut 0.14),
+  the left-centre box has height 0.15 but `cx` 0.21 (just outside the corridor
+  0.22-0.78), and the left box has `cx` 0.09. So the miss is detector geometry
+  (short boxes for chairs hidden behind a table) meeting the height and
+  corridor cuts, not a missing chair class.
+- **False flags (8):** `clip_001` (corridor includes a chair at `cx` 0.76 that
+  the hand note calls right edge), `clip_008` (narrow chair sliver, width 0.05,
+  at `cx` 0.36), `clip_030` (red chair at `cx` 0.26, left edge in the hand
+  note), `clip_033` (right-side chair at `cx` 0.74), `clip_037` and
+  `clip_038` (far background office chair; height 0.28-0.32 and bottom
+  0.55-0.57 just pass the cuts), `clip_047` (bottom-left foreground armchair,
+  `cx` 0.36, bottom 1.0; the hand note reserves "chair ahead" for the central
+  band), and `clip_057` (near-table chair at bottom centre, bottom 1.0; the
+  hand note said chairs at sides only, so this FP is an arguable hand call,
+  left frozen).
+- **Clues, not tuning:** the chair grid (64 combos) gives default balanced
+  0.8778, range 0.844-0.944; best 0.944 in-sample at corridor +-0.20 or +-0.22,
+  min height 0.10, min bottom 0.60 (15 TP, 5 FP, 0 FN, 40 TN). That combination
+  would recover `clip_004` and drop 3 FPs on these 60 frames, but it is chosen
+  on the same frames; test it on a new set before changing defaults. The
+  current 0.14 height cut is too tall for chairs hidden behind tables.
+
+**Person action (16 mismatches; 44/60 = 0.7333):**
+
+- **4 are the chair block working as intended, counted as wrong by the
+  person-only action rubric:** `clip_010`, `clip_053`, `clip_054`, `clip_055`
+  have hand action FORWARD and hand chair true; raw action FORWARD, chair flag
+  true, final HOVER. The hand rubric defines action without chairs, so the
+  safe HOVER is a mismatch. If the expected action is "hand action, with
+  FORWARD->HOVER when hand chair is true", agreement is 49/60 = 0.8167 (the 4
+  chair-block frames plus `clip_006` and `clip_056` become right; `clip_004`
+  becomes wrong), still with 1 unsafe frame (`clip_004`). That diagnostic
+  clears 0.80 but still fails the bar on the unsafe frame.
+- **4 are person selection / zone membership:** in `clip_001`, `clip_008` and
+  `clip_022` the `zone_center` pick chose a tiny far person near the zone
+  centre over a large close person inside the zone:
+  - `clip_001`: picked box height 0.09, `cx` 0.60; large close box height
+    0.65, `cx` 0.34; raw FORWARD, then chair override -> HOVER; hand BACKWARD.
+  - `clip_008`: picked height 0.23, `cx` 0.42; close woman box height 0.93,
+    `cx` 0.62; raw HOVER; hand BACKWARD.
+  - `clip_022`: picked height 0.07, `cx` 0.53; people boxes height 0.70 (the
+    plaid man, `cx` 0.51) and 0.71 (`cx` 0.22); raw FORWARD; hand HOVER.
+  - `clip_023`: the close blurred foreground person (height 0.93, `cx` 0.26)
+    overlaps the zone but has its box centre outside the zone, so the rule
+    considered only a centre person (height 0.73, `cx` 0.55) -> BACKWARD;
+    hand LEFT. The hand rubric counts a person partly inside the zone.
+- **8 are cut-point differences** between the rule (x 0.38/0.62, h 0.22/0.62)
+  and the hand rubric (thirds 1/3-2/3, quarters 1/4-2/3):
+  - `clip_006` (box height 0.23) and `clip_056` (0.24) sit just above the 0.22
+    far cut -> HOVER; hand FORWARD (under 1/4 = 0.25).
+  - `clip_007`: `cx` 0.37 just inside the 0.38 left cut -> LEFT; hand centre
+    third (above 1/3) and height 0.79 -> BACKWARD.
+  - `clip_013` and `clip_014`: chosen box height 0.20/0.22 -> FORWARD; hand
+    HOVER (visible height about 0.29; the detector box is cut at the audience
+    heads).
+  - `clip_021`: height 0.66 just over the 0.62 close cut -> BACKWARD; hand
+    HOVER (about 0.60-0.63, below 2/3).
+  - `clip_059` and `clip_060`: `cx` 0.63 just right of the 0.62 cut -> RIGHT;
+    hand BACKWARD (centre third, height 0.86/0.85 close).
+- **Person-threshold grid** (81 combos, geometry only, chair block not
+  applied): default 0.7500; range 0.6667-0.8833; best 0.8833 (53/60) at x
+  0.33/0.67, far height 0.18, close height 0.68 (unique). Like the COCO test,
+  widening the centre band to thirds matches the hand rubric better; that is a
+  label-design change because the guard gold labels use 0.38/0.62.
+
+### 8.4 What this changes in the recommendation
+
+1. **The rule theory holds on real video frames where it failed least:**
+   target detection is 60/60 and the chair rule caught 14/15 close chairs and
+   blocked 7 of 8 dangerous forward moves. That is consistent with the 2D sim
+   and the 56-photo test: target + chair safety are usable; steering is the gap.
+2. **The `zone_center` person pick is the wrong pick for real scenes with
+   crowds.** On held-out CCTV frames it won because there was usually one
+   person; on restaurant and corridor clips a distant person near the zone
+   centre can beat a large close person in the zone. Try a close-first or
+   largest-box-first candidate filter (and count a person whose box centre is
+   just outside the zone but whose body clearly overlaps it) and re-test on a
+   new clip set. Do not switch based only on these 4 frames.
+3. **The chair height cut 0.14 misses close chairs hidden behind tables.**
+   A 0.10 cut with bottom 0.60 is the in-sample clue; validate it on new
+   clips. Keep checking `FORWARD` against the chair flag until then.
+4. **The pass bar itself needs a safe-action reading for video sets.** Because
+   the action rubric labels the person-only direction and the chair flag is a
+   separate bit, a correct `FORWARD -> HOVER` block is scored as an action
+   error. Report both the raw rubric agreement (44/60 = 0.7333) and the
+   safe-action agreement (49/60 = 0.8167), and keep unsafe as the hard gate.
+   Under either reading this set fails on `clip_004`.
+5. **Still not done:** HS110D/drone footage, a second reviewer, more than one
+   detector arm, and enough clips to tune or validate thresholds. The next
+   useful step is recording 6+ short phone/HS110D clips with the section 6
+   protocol (now using the same extractor; local RF-DETR arms still need
+   torch/rfdetr installed) and asking a reviewer who has not seen the rule to
+   label a subset.

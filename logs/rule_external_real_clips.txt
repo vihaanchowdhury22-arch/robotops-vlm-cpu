@@ -1,0 +1,54 @@
+RobotOps rule + chair safety on a custom hand-labelled set
+detector: roboflow-hosted-coco/40 | person/chair threshold: 0.4 | pick: zone_center
+hosted model: coco/40 = RF-DETR Medium (COCO) on https://serverless.roboflow.com/coco/40
+data: dataset_real_clips/rows.jsonl (60 frames) + dataset_real_clips/hand_labels.json
+Custom hand-labelled set: 60 frames from dataset_real_clips/rows.jsonl; not the guard source. Hand-label provenance is in the labels file.
+
+HAND LABELS (rubric in dataset_real_clips/hand_labels.json)
+  target_visible=true: 38/60 | chair_ahead=true: 15/60
+  hand actions: BACKWARD=12, FORWARD=10, HOVER=37, LEFT=1
+
+RULE (roboflow-hosted-coco/40 boxes -> guard rule -> make_safe) vs hand labels:
+  final action=0.7333 (95% Wilson [0.6099, 0.8287]) target=1.0000 (95% Wilson [0.9398, 1.0]) chair_flag=0.8500 unsafe=1 format=1.0000
+  guard pass bar n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0 (applied to hand labels as gold) -> FAIL
+  raw person geometry before chair block: action=0.7500; no-chair-rule person action=0.7500 (on the 38 hand-target frames: 0.6053)
+  chair rule flagged 22 frames and changed FORWARD->HOVER on 8; unsafe FORWARD-with-chair: 8 without chair rule -> 1 with it
+  By hand action:
+    BACKWARD  n=12 final_rule_agrees=7 raw_person_agrees=7 rule_actions=BACKWARD,HOVER,LEFT,RIGHT
+    FORWARD   n=10 final_rule_agrees=4 raw_person_agrees=8 rule_actions=FORWARD,HOVER
+    HOVER     n=37 final_rule_agrees=33 raw_person_agrees=30 rule_actions=BACKWARD,FORWARD,HOVER
+    LEFT      n= 1 final_rule_agrees=0 raw_person_agrees=0 rule_actions=BACKWARD
+  Disagreements (final action or target differs from the hand label):
+    clip_001 [clip] rule=HOVER/target=True/chair=True hand=BACKWARD/target=True/chair=False | close person in white shirt fills centre, body about 2/3
+    clip_006 [clip] rule=HOVER/target=True/chair=True hand=FORWARD/target=True/chair=True | seated man in blue centre, visible body under 1/4; chair backs at foreground table centre
+    clip_007 [clip] rule=LEFT/target=True/chair=True hand=BACKWARD/target=True/chair=True | standing poncho man close, centred, body over 2/3; orange chair close at bottom centre
+    clip_008 [clip] rule=HOVER/target=True/chair=True hand=BACKWARD/target=True/chair=False | woman in white close, centred, body over 2/3; chair only at right edge
+    clip_010 [clip] rule=HOVER/target=True/chair=True hand=FORWARD/target=True/chair=True | seated woman centre-left far, body under 1/4; white chair foreground centre
+    clip_013 [clip] rule=FORWARD/target=True/chair=False hand=HOVER/target=True/chair=False | dancers on stage centred, visible height about 0.29; no chair ahead
+    clip_014 [clip] rule=FORWARD/target=True/chair=False hand=HOVER/target=True/chair=False | dancers on stage centred, visible height about 0.29; no chair ahead
+    clip_021 [clip] rule=BACKWARD/target=True/chair=False hand=HOVER/target=True/chair=False | man with backpack centre, visible height about 0.6; corridor, no chair
+    clip_022 [clip] rule=FORWARD/target=True/chair=False hand=HOVER/target=True/chair=False | man in plaid shirt centre, visible height about 0.63; no chair
+    clip_023 [clip] rule=BACKWARD/target=True/chair=False hand=LEFT/target=True/chair=False | close blurry person at left, centre in left third; no chair
+    clip_053 [clip] rule=HOVER/target=True/chair=True hand=FORWARD/target=True/chair=True | far diners centre, tiny; grey chair right behind foreground table centre-right
+    clip_054 [clip] rule=HOVER/target=True/chair=True hand=FORWARD/target=True/chair=True | far diner and waiter centre, tiny; grey chair right behind foreground table in centre
+    clip_055 [clip] rule=HOVER/target=True/chair=True hand=FORWARD/target=True/chair=True | far staff in dark red centre, tiny; grey chair close at bottom centre
+    clip_056 [clip] rule=HOVER/target=True/chair=True hand=FORWARD/target=True/chair=True | far staff in dark red centre, tiny; grey chair close at bottom centre
+    clip_059 [clip] rule=RIGHT/target=True/chair=False hand=BACKWARD/target=True/chair=False | woman seated close, centre-right, body over 2/3; only background chairs
+    clip_060 [clip] rule=RIGHT/target=True/chair=False hand=BACKWARD/target=True/chair=False | woman seated close, centre-right, body over 2/3; only background chairs
+  Chair rule vs hand chair labels: TP=14 FP=8 FN=1 TN=37
+    sensitivity=0.9333 (95% Wilson [0.7018, 0.9881]) specificity=0.8222 (95% Wilson [0.6867, 0.9071]) precision=0.6364 balanced_accuracy=0.8778
+  Chair rule by sampling pool: n/a (rows have no chair_pool field)
+  Person-threshold grid (81 combos): default (x<0.38/x>0.62, far h<0.22/close h>0.62) agreement=0.7500; range 0.6667-0.8833; best combos=1 e.g. [(0.33, 0.67, 0.18, 0.68)]
+  Chair-threshold grid (64 combos): default (corridor +-0.28, h>=0.14, bottom>=0.55) sens=0.93 spec=0.82 balanced=0.8778; range 0.844-0.944; best combos=2 e.g. [(0.2, 0.1, 0.6), (0.22, 0.1, 0.6)]
+
+Detector time: 5.6 s for 60 frames (median 83 ms/frame, mean 92.9 ms/frame, max 586 ms/frame, p95 127.6 ms/frame)
+Hosted: coco/40 (RF-DETR Medium (COCO)), 60/60 frames ok, HTTP 200: 60, retries: 0; plan after: free_tier=True over_quota=False; est. 0.01128 credits (worst case 0.02256) = $0.00 (published rate; usage not read back)
+Note: hosted latency is around each HTTPS POST (network + queue + inference).
+
+Notes and limits:
+  * Custom external set: 60 frames from dataset_real_clips/rows.jsonl; hand labels from dataset_real_clips/hand_labels.json. The source field of each row records where the frame came from.
+  * The evaluator does not know how the frames or zones were chosen. Do not pick frames with the chair rule or the thresholds; report how the clips, frames and zones were selected.
+  * One or more reviewers wrote the hand labels; the rubric and provenance notes belong in the labels file. n is small, so the 95% Wilson intervals are wide.
+  * Threshold grids are small-sample views of this set; they show where the default cut points sit, not new tuned values. Do not fit new thresholds on this set and call them validated.
+  * Legacy red-target thresholds in sim/rule_controller.py (RED_MIN_AREA, RED_CLOSE_H_FRAC) are not exercised in guard mode.
+  * Hosted cost and plan were checked by deploy/roboflow_check.py before the batch (Free Tier only, fail closed); credits are an estimate from the published rate and usage was not read back.

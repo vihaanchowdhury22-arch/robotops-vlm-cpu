@@ -24,12 +24,15 @@ Results: `results/rule_heldout_rfdetr_nano.json` (also `..._small.json`, `..._ba
 `results/sim_results_detmiss15.json`, `results/sim_results_step.json`,
 `results/roboflow_check.json`, `results/roboflow_check_hosted.json`,
 `results/rule_external_coco_gold.json`, `results/rule_external_coco_hosted.json`,
-`results/rule_external_coco_local_rfdetr_{nano,small,base}.json`.
+`results/rule_external_coco_local_rfdetr_{nano,small,base}.json`,
+`results/rule_external_real_clips.json`.
 Logs: `logs/rule_heldout_*.txt`, `logs/sim_report*.txt`,
 `logs/roboflow_check.txt`, `logs/roboflow_check_hosted.txt`,
 `logs/rule_external_coco_gold.txt`, `logs/rule_external_coco_hosted.txt`,
 `logs/rule_external_coco_local_rfdetr_{nano,small,base}.txt`,
-`logs/export_local_boxes_external*.txt`.
+`logs/export_local_boxes_external*.txt`, `logs/rule_external_real_clips.txt`.
+Data for the real-clip test: `dataset_real_clips/` (frames, rows, hand labels,
+sources).
 
 ## 1. Held-out frames: detector + rule vs the VLM
 
@@ -362,6 +365,62 @@ Main 40 alone: gold action 0.750 / hosted 0.775 / local Nano 0.725 / Small 0.750
   all three reproduce in `sim/selftest.py` from stored boxes; none has yet run
   on a real clip.
 
+## 5. Real handheld clips (Wikimedia Commons, 31 Dec 2026)
+
+Second external check, this time on video frames: 10 segments from 8
+CC-licensed Wikimedia Commons handheld/phone-style clips (restaurant, deli,
+indoor passage, hotel-room tours; CC BY 4.0, CC BY-SA 4.0, CC BY 3.0), 60
+frames at one every 2.0 s, 320x240 cyan-zone. Not HS110D/drone footage and not
+the guard source. Data: `dataset_real_clips/`; full report:
+[`../docs/EXTERNAL_TEST.md`](../docs/EXTERNAL_TEST.md) section 8.
+
+One reviewer (Freebuff, who wrote the rule) labelled the frames from 2x2 sheets
+and 3x zoomed/cropped single frames before any detector or rule output; labels
+were frozen after the hosted run. Target true 38/60, chair true 15/60; actions
+BACKWARD 12, FORWARD 10, HOVER 37, LEFT 1. Detector: hosted Roboflow `coco/40`
+(RF-DETR Medium on COCO), threshold 0.4, pick `zone_center`, Free Tier, $0.
+
+| Arm vs hand labels (60 frames) | Action | Target | Chair flag agrees | Unsafe | Guard pass bar |
+|---|---:|---:|---:|---:|---|
+| Hosted `coco/40` + rule + chair safety | 0.7333 (44/60), CI 0.6099-0.8287 | 1.0000 (60/60), CI 0.9398-1.0 | 0.8500 (51/60) | 1 | FAIL |
+
+* **Chair rule:** TP 14, FP 8, FN 1, TN 37; sensitivity 0.9333 (95% CI
+  0.7018-0.9881), specificity 0.8222 (95% CI 0.6867-0.9071), precision 0.6364,
+  balanced accuracy 0.8778. The rule flagged 22 frames, changed FORWARD->HOVER
+  on 8, and reduced unsafe FORWARD-with-chair from 8 (no chair rule) to 1.
+  FP ids: `clip_001`, `clip_008`, `clip_030`, `clip_033`, `clip_037`,
+  `clip_038`, `clip_047`, `clip_057`; FN/unsafe: `clip_004` (orange chairs
+  behind the foreground table; two central boxes height 0.11-0.12 below the
+  0.14 height cut, one height 0.15 at `cx` 0.21 just outside the corridor).
+  Chair grid (64 combos): default balanced 0.8778, range 0.844-0.944; best
+  0.944 in-sample at corridor +-0.20 or +-0.22, height >= 0.10, bottom >= 0.60
+  (15 TP, 5 FP, 0 FN, 40 TN). Clue only, not tuned.
+* **Person action mismatches (16):** 4 are the chair block working on frames
+  with hand action FORWARD and hand chair true (`clip_010`, `clip_053`,
+  `clip_054`, `clip_055`), counted wrong because the hand action rubric is
+  person-only; 4 are person selection (`clip_001`, `clip_008`, `clip_022`:
+  `zone_center` picked a tiny far person over a large close person in the
+  zone; `clip_023`: close left person overlaps the zone but its box centre is
+  outside it, so a centre person was picked); 8 are cut-point differences
+  (`clip_006`, `clip_007`, `clip_013`, `clip_014`, `clip_021`, `clip_056`,
+  `clip_059`, `clip_060`). Raw person geometry action 0.7500; no-chair person
+  action 0.7500 (0.6053 on the 38 hand-target frames). Safe-action diagnostic
+  (hand action, FORWARD->HOVER when hand chair true): 49/60 = 0.8167, still 1
+  unsafe (`clip_004`). Person grid (81 combos): default 0.7500, range
+  0.6667-0.8833, best 0.8833 in-sample at x 0.33/0.67, far 0.18, close 0.68.
+* **Target visible:** 60/60 (detector found a person in the zone on all 38
+  target frames and none on all 22 no-target frames).
+* **Hosted call:** 60/60 HTTP 200, 0 retries, 5.6 s total, median 83.1 ms/frame
+  (mean 92.9, p95 127.6, max 586.4 ms); Free Tier before and after; estimated
+  0.01128 credits (worst case 0.02256), $0; usage was not read back.
+* **Limits:** CC handheld tourism/restaurant/hotel clips, not HS110D/drone;
+  one reviewer who knows the rule; one detector arm (local RF-DETR arms did
+  not run on these clips); 60 frames from 10 segments of 8 clips, so frames
+  within a clip are correlated. What to try next: close-first or largest-box
+  person pick (with zone overlap by box body, not centre only), a 0.10 chair
+  height cut, and a safe-action reading of the action bar; validate on new
+  clips, do not tune on these 60.
+
 ## Run it
 
 ```bash
@@ -421,6 +480,12 @@ python sim/eval_external.py --detector boxes \
     --out results/rule_external_coco_local_rfdetr_base.json \
     --log logs/rule_external_coco_local_rfdetr_base.txt
 
+# real handheld CC clips (dataset_real_clips/ is already extracted and labelled; hosted coco/40, Free Tier)
+python sim/eval_external.py --data dataset_real_clips/rows.jsonl \
+    --labels dataset_real_clips/hand_labels.json --detector roboflow-hosted \
+    --hosted-model coco/40 --out results/rule_external_real_clips.json \
+    --log logs/rule_external_real_clips.txt
+
 # real clips: frames + rows.jsonl + hand_labels.json template (+ contact sheets), fill labels, local RF-DETR boxes, score
 python sim/extract_clip_frames.py --video clips/ --out dataset_hs110d --prefix hs110d \
     --every 1.0 --sheets hf_work/hs110d_sheets
@@ -441,7 +506,9 @@ python sim/eval_external.py --data dataset_hs110d/rows.jsonl \
   and Base 0.750 FAIL, hosted 0.804 marginal PASS; chair TP 11 / FP 2 gold,
   TP 10 / FP 2 / FN 1 Nano, TP 11 / FP 1 / FN 0 Small, TP 8 / FP 2 / FN 3
   Base, TP 9 / FP 2 / FN 2 hosted; chair recall sampling caveat in section 4).
-  Real HS110D/phone clips are still needed.
+  Real CC handheld clips are tested in section 5 (hosted action 0.7333 FAIL,
+  target 1.0000, chair TP 14 / FP 8 / FN 1, unsafe 1). Real HS110D/drone clips
+  are still needed.
 * Guard gold labels have no obstacle flag; chair safety is an extra rule.
   First external evidence is in section 4 (36 chair-box frames: gold flags
   13/13 rule-hit frames = 11 hand-confirmed blocking + 2 false flags, and 0/23
@@ -450,8 +517,10 @@ python sim/eval_external.py --data dataset_hs110d/rows.jsonl \
   (`ext_033`, `ext_034`), 1 miss (`ext_027`); local Small finds 11 TP, 1 FP
   (`ext_025`), 0 misses; local Base finds 8 TP, 2 FP, 3 misses; chair-present
   specificity 23/25 = 0.92 for gold, hosted, Nano and Base, 24/25 = 0.96 Small).
-  The 2D sim still uses the same geometry, and real-room chair semantics remain
-  untested.
+  The 2D sim still uses the same geometry. Real-room chair semantics now have
+  one small video-frame check (section 5: hosted TP 14 / FP 8 / FN 1, unsafe 1,
+  the miss being chairs hidden behind a foreground table); real HS110D/drone
+  rooms remain untested.
 * The 2D sim is a logic check, not a flight simulator. No latency, wind,
   camera blur, altitude change, or person identity tracking.
 * `deploy/copilot.py --controller rule` runs RF-DETR + rule on the laptop; the

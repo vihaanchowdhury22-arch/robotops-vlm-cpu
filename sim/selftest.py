@@ -1079,9 +1079,9 @@ def test_external_doc_numbers():
     tamper_problems = cdn.tamper_selftest()
     if tamper_problems:
         raise AssertionError(f"doc-number tamper self-test failed: {'; '.join(tamper_problems)}")
-    return (f"{checks} checks pass: headline scores, chair counts, main-40/add-on split, chair/person "
-            f"grids, mismatch ids, timings and box counts quoted in 6 docs match the stored 5 result "
-            f"JSONs, 3 boxes JSONs, rows and hand labels; 3 in-memory tamper cases caught")
+    return (f"{checks} checks pass: COCO external and real-clip headline scores, chair counts, "
+            f"grids, mismatch ids, timings and provenance quoted in 7 docs match the stored 6 result "
+            f"JSONs, 3 boxes JSONs, rows, labels and clip sources; 4 in-memory tamper cases caught")
 
 
 def test_clip_frames_helper():
