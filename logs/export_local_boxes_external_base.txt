@@ -2,6 +2,6 @@ Local RF-DETR boxes for dataset_external_eval/rows.jsonl
 detector: rfdetr-base | weights: default rfdetr weights (repo.roboflow.com) | score floor: 0.25 | threads: 4
 frames: 56 | person boxes: 192 | chair boxes: 179 | total boxes: 371
 packages: rfdetr 1.14.3 | torch 2.16.0+cpu
-time: 53.9 s total, median 795.2 ms/frame, max 3072.0 ms/frame (per-frame predict time incl. image load and preprocess, not model load)
-wrote dataset_external_eval/boxes_local_rfdetr_base.json (45049 bytes; meta + by_id)
+time: 86.5 s total, median 1115.8 ms/frame, max 5899.1 ms/frame (per-frame predict time incl. image load and preprocess, not model load)
+wrote dataset_external_eval/boxes_local_rfdetr_base.json (45050 bytes; meta + by_id)
 next: python sim/eval_external.py --data <rows.jsonl> --labels <hand_labels.json> --detector boxes --boxes <boxes.json>

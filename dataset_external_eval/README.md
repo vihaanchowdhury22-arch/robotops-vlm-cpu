@@ -12,9 +12,9 @@ still photos, not HS110D/phone/drone clips.
 | `rows.jsonl` | 56 rows: `id`, `image`, `group` (`inside` 24 / `outside` 8 / `empty` 8 / `chair_miss_pool` 16), `chair_pool` (`rule_hit` 13 / `rule_miss` 23 / `no_chair` 20), `zone` (normalized cyan rectangle), `persons` and `chairs` (COCO gold boxes mapped to the 320x240 frame), `has_chair_box`, `source`, `coco_image_id`, `coco_license`, `coco_flickr_url`, `note` |
 | `images/ext_001.jpg` ... `ext_056.jpg` | 320x240 RGB guard frames (cover-crop of the COCO image + 4 px cyan zone), JPEG quality 88, about 1.4 MB total |
 | `hand_labels.json` | visual labels for all 56 frames (`target`, `action`, `chair`, `note`) plus the rubric, set list and provenance notes |
-| `boxes_local_rfdetr_nano.json` | local RF-DETR-Nano boxes on all 56 frames: `{"meta": {...}, "by_id": {id: [{label, score, box}]}}`; meta records rfdetr-nano, weights, score floor 0.25, 192 person + 168 chair boxes, timing and rfdetr 1.14.3 / torch 2.16.0+cpu; boxes are 320x240 pixels, score >= 0.25; 43,776 bytes |
-| `boxes_local_rfdetr_small.json` | local RF-DETR-Small boxes on all 56 frames (same format, 31 Dec 2026): 198 person + 161 chair boxes, timing 20.5 s total / median 369.7 ms per frame, rfdetr 1.14.3 / torch 2.16.0+cpu; 43,648 bytes |
-| `boxes_local_rfdetr_base.json` | local RF-DETR-Base boxes on all 56 frames (same format, 31 Dec 2026): 192 person + 179 chair boxes, timing 53.9 s total / median 795.2 ms per frame, rfdetr 1.14.3 / torch 2.16.0+cpu; 45,049 bytes |
+| `boxes_local_rfdetr_nano.json` | local RF-DETR-Nano boxes on all 56 frames: `{"meta": {...}, "by_id": {id: [{label, score, box}]}}`; meta records rfdetr-nano, weights, score floor 0.25, 192 person + 168 chair boxes, back-to-back timing 14.6 s total / median 229.1 ms per frame (31 Dec 2026) and rfdetr 1.14.3 / torch 2.16.0+cpu; boxes are 320x240 pixels, score >= 0.25; 43,775 bytes |
+| `boxes_local_rfdetr_small.json` | local RF-DETR-Small boxes on all 56 frames (same format, 31 Dec 2026): 198 person + 161 chair boxes, back-to-back timing 29.0 s total / median 412.1 ms per frame, rfdetr 1.14.3 / torch 2.16.0+cpu; 43,649 bytes |
+| `boxes_local_rfdetr_base.json` | local RF-DETR-Base boxes on all 56 frames (same format, 31 Dec 2026): 192 person + 179 chair boxes, back-to-back timing 86.5 s total / median 1115.8 ms per frame, rfdetr 1.14.3 / torch 2.16.0+cpu; 45,050 bytes |
 
 ## Source
 

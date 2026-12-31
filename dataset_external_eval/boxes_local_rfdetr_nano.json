@@ -8,9 +8,9 @@
   "frames": 56,
   "person_boxes": 192,
   "chair_boxes": 168,
-  "total_ms": 31629.0,
-  "median_ms": 394.0,
-  "max_ms": 2300.7,
+  "total_ms": 14607.2,
+  "median_ms": 229.1,
+  "max_ms": 631.6,
   "rfdetr_version": "1.14.3",
   "torch_version": "2.16.0+cpu"
  },

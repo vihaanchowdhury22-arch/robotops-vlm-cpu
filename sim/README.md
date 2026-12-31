@@ -327,14 +327,18 @@ Main 40 alone: gold action 0.750 / hosted 0.775 / local Nano 0.725 / Small 0.750
   --threads 4`; offline, $0, no account). Boxes files (with a `meta` block:
   detector, weights, score floor, timing, versions):
   `dataset_external_eval/boxes_local_rfdetr_{nano,small,base}.json`.
-  Nano: 192 person + 168 chair boxes (360 total), stored run 31.6 s total,
-  median 394.0 ms/frame, max 2300.7 ms/frame (an earlier run took 12.6 s /
-  208.6 ms). Small: 198 person + 161 chair boxes (359 total), 20.5 s total,
-  median 369.7 ms/frame, max 548.3 ms/frame. Base: 192 person + 179 chair
-  boxes (371 total), 53.9 s total, median 795.2 ms/frame, max 3072.0 ms/frame
-  (per-frame predict time incl. image load and preprocess, not model load; 4
-  CPU threads; CPU timing on this shared VM varies run to run, so stored runs
-  are a rough guide: Small 20.5 s, Nano 31.6 s, Base 53.9 s). Hosted `coco/40`
+  Nano: 192 person + 168 chair boxes (360 total); Small: 198 person + 161
+  chair boxes (359 total); Base: 192 person + 179 chair boxes (371 total).
+  Back-to-back run 31 Dec 2026 in order Nano, Small, Base with the same
+  exporter options (per-frame predict time incl. image load and preprocess,
+  not model load; 4 CPU threads; about 162 s wall time for all three runs
+  incl. model load per process): Nano 14.6 s total, median 229.1 ms/frame,
+  max 631.6 ms; Small 29.0 s total, median 412.1 ms/frame, max 3127.9 ms;
+  Base 86.5 s total, median 1115.8 ms/frame, max 5899.1 ms. Time grows with
+  model size. Earlier separate runs varied with host load (Nano 31.6 s stored
+  and 12.6 s; Small 20.5 s; Base 53.9 s); the back-to-back numbers are the
+  comparable set. Re-running the exporter gave identical boxes, so scores are
+  unchanged. Hosted `coco/40`
   (RF-DETR Medium) is best on action and target (0.804 / 0.929) and fastest
   here (5.67 s); local Small has the best chair confusion of all five arms
   (11/1/0/44, balanced 0.989), followed by gold 0.978, Nano 0.932, hosted
@@ -459,7 +463,7 @@ python sim/eval_external.py --data dataset_hs110d/rows.jsonl \
   (median 1815 ms/frame); Base is worse than Nano (0.813). On the 56-frame
   external set (section 4), Small has the best chair result (11 TP, 1 FP, 0 FN,
   balanced 0.989) while its action 0.768 still fails; Base is worst on all
-  headline metrics there and its stored run is slowest (53.9 s). Nano stays the
+  headline metrics there   and its back-to-back run is slowest (86.5 s). Nano stays the
   practical local CPU pick for the copilot (median 577 ms/frame on the 88
   frames); hosted `coco/40` is faster and slightly better here but needs
   network and a Roboflow account key.

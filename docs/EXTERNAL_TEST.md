@@ -353,11 +353,12 @@ Gold 0.893 (50/56), local RF-DETR-Nano 0.893 (50/56), local RF-DETR-Small
   --score-floor 0.25 --threads 4 --log logs/export_local_boxes_external.txt`.
   Weights: default public `rf-detr-nano.pth` (349 MB, MD5 checked, cached
   locally). 56 frames: 192 person boxes and 168 chair boxes at floor 0.25
-  (360 total; boxes file 43,776 bytes with a `meta` block and a `by_id` map).
-  Time (stored run): 31.6 s total, median 394.0 ms/frame, max 2300.7 ms/frame
-  (per-frame predict time incl. image load and preprocess, not model load; 4
-  CPU threads; an earlier identical run took 12.6 s, median 208.6 ms, CPU
-  timing varies). The result and log record the boxes `meta` (detector,
+  (360 total; boxes file 43,775 bytes with a `meta` block and a `by_id` map).
+  Time (back-to-back run 31 Dec 2026): 14.6 s total, median 229.1 ms/frame,
+  max 631.6 ms/frame (per-frame predict time incl. image load and preprocess,
+  not model load; 4 CPU threads; earlier separate runs took 31.6 s / 394.0 ms
+  and 12.6 s / 208.6 ms as host load varied; see the timing note below). The
+  result and log record the boxes `meta` (detector,
   weights, score floor, counts, timing, rfdetr 1.14.3, torch 2.16.0+cpu) and
   a detector in-domain note. Scored with
   `python sim/eval_external.py --detector boxes --boxes
@@ -369,17 +370,24 @@ Gold 0.893 (50/56), local RF-DETR-Nano 0.893 (50/56), local RF-DETR-Small
   venv as Nano (`rfdetr` 1.14.3, torch 2.16.0+cpu), same options
   (`--score-floor 0.25 --threads 4`), public weights (MD5 checked, cached
   locally). Small: 198 person + 161 chair boxes (359 total), boxes file
-  43,648 bytes; stored run 20.5 s total, median 369.7 ms/frame, max 548.3
-  ms/frame. Base: 192 person + 179 chair boxes (371 total), boxes file
-  45,049 bytes; stored run 53.9 s total, median 795.2 ms/frame, max 3072.0
-  ms/frame. Files: `dataset_external_eval/boxes_local_rfdetr_{small,base}.json`,
+  43,649 bytes. Base: 192 person + 179 chair boxes (371 total), boxes file
+  45,050 bytes. Files: `dataset_external_eval/boxes_local_rfdetr_{small,base}.json`,
   `results/rule_external_coco_local_rfdetr_{small,base}.json`,
   `logs/rule_external_coco_local_rfdetr_{small,base}.txt`,
-  `logs/export_local_boxes_external_{small,base}.txt` (per-frame predict time
+  `  logs/export_local_boxes_external_{small,base}.txt` (per-frame predict time
   incl. image load and preprocess, not model load; offline, $0, no account).
-  CPU timing on this shared VM varies run to run (Nano's stored run was 31.6 s,
-  an earlier run 12.6 s), so the stored runs are a rough guide only: Small
-  20.5 s, Nano 31.6 s, Base 53.9 s. Hosted `coco/40` took 5.67 s.
+  **Back-to-back timing (31 Dec 2026):** the three arms ran in order Nano,
+  Small, Base in one session with the same command and options, so their
+  timings are comparable (per-frame predict time incl. image load and
+  preprocess, not model load; 4 CPU threads): Nano 14.6 s total, median 229.1
+  ms/frame, max 631.6 ms/frame; Small 29.0 s total, median 412.1 ms/frame,
+  max 3127.9 ms/frame; Base 86.5 s total, median 1115.8 ms/frame, max 5899.1
+  ms/frame. Wall time for all three runs was about 162 s (includes model load
+  per process). Time grows with model size as expected. Earlier separate runs
+  varied with host load (Nano 31.6 s stored and 12.6 s; Small 20.5 s; Base
+  53.9 s), so use the back-to-back numbers for comparisons. Re-running the
+  exporter gave identical boxes (only the `meta` timing changed), so all
+  scores are unchanged. Hosted `coco/40` took 5.67 s.
 - All four detectors are COCO-trained and these are COCO val images (not in
   the training split, but in-domain), so all detector arms are optimistic.
   Hosted `coco/40` is RF-DETR Medium; the local arms are Nano, Small and Base,
