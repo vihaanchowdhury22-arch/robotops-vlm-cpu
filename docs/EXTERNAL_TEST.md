@@ -23,9 +23,11 @@ including chairs, and runs the shipped controller logic on them:
 - **hosted arm:** Roboflow Serverless Cloud API `coco/40` (RF-DETR Medium on
   COCO) -> guard rule -> `make_safe()`. Same cost guard as the held-out run
   (Free Tier only, fail closed).
-- **local arm:** RF-DETR-Nano (local CPU, `rfdetr` + CPU torch, public
-  weights, no account) -> `sim/export_local_boxes.py` boxes JSON ->
-  `sim/eval_external.py --detector boxes`.
+- **local arms:** RF-DETR-Nano, RF-DETR-Small and RF-DETR-Base (local CPU,
+  `rfdetr` + CPU torch, public weights, no account) ->
+  `sim/export_local_boxes.py` boxes JSON -> `sim/eval_external.py --detector
+  boxes`. Nano ran 30 Dec 2026; Small and Base ran 31 Dec 2026 on the same 56
+  frames with the same exporter options.
 
 Scope of the thresholds tested: the guard person geometry (0.38/0.62 x cuts,
 0.22/0.62 height cuts), the guard score threshold 0.4 and the chair block
@@ -113,22 +115,29 @@ actions BACKWARD 8, FORWARD 3, HOVER 31, LEFT 7, RIGHT 7.
 | COCO gold boxes + rule + chair safety | 0.7679 (43/56), 95% CI 0.642-0.859 | 0.8929 (50/56), 95% CI 0.785-0.950 | 0.9643 (54/56) | 0 | **FAIL** |
 | Hosted `coco/40` + rule + chair safety | 0.8036 (45/56), 95% CI 0.682-0.887 | 0.9286 (52/56), 95% CI 0.830-0.972 | 0.9286 (52/56) | 0 | **PASS** (marginal) |
 | Local RF-DETR-Nano + rule + chair safety | 0.7500 (42/56), 95% CI 0.623-0.845 | 0.8929 (50/56), 95% CI 0.785-0.950 | 0.9464 (53/56) | 0 | **FAIL** |
+| Local RF-DETR-Small + rule + chair safety | 0.7679 (43/56), 95% CI 0.642-0.859 | 0.8929 (50/56), 95% CI 0.785-0.950 | 0.9821 (55/56) | 0 | **FAIL** |
+| Local RF-DETR-Base + rule + chair safety | 0.7500 (42/56), 95% CI 0.623-0.845 | 0.8750 (49/56), 95% CI 0.764-0.938 | 0.9107 (51/56) | 0 | **FAIL** |
 
 \* Same bar as the VLM/rule task: n >= 20, action >= 0.80, target >= 0.85,
-unsafe == 0. Gold and local RF-DETR-Nano miss the action bar (42/56 for
-local); hosted is just above it (45/56) and its confidence interval includes
-0.80. Unsafe actions are 0 in all arms. By group (action / target / chair
-flag): gold inside 0.62 / 0.83 / 1.00, outside 0.88 / 0.88 / 0.88, empty
-1.00 / 1.00 / 0.88, chair_miss_pool 0.81 / 0.94 / 1.00; hosted inside
-0.62 / 0.83 / 0.92, outside 1.00 / 1.00 / 0.88, empty 1.00 / 1.00 / 0.88,
-chair_miss_pool 0.88 / 1.00 / 1.00; local Nano inside 0.54 / 0.79 / 0.96,
-outside 1.00 / 1.00 / 0.88, empty 1.00 / 1.00 / 0.88, chair_miss_pool
+unsafe == 0. Gold, Nano, Small and Base all miss the action bar: Small
+43/56 ties gold, Nano and Base are 42/56. Hosted is just above it (45/56)
+and its confidence interval includes 0.80. Unsafe actions are 0 in all five
+arms. By group (action / target / chair flag): gold inside 0.62 / 0.83 / 1.00,
+outside 0.88 / 0.88 / 0.88, empty 1.00 / 1.00 / 0.88, chair_miss_pool
+0.81 / 0.94 / 1.00; hosted inside 0.62 / 0.83 / 0.92, outside 1.00 / 1.00 /
+0.88, empty 1.00 / 1.00 / 0.88, chair_miss_pool 0.88 / 1.00 / 1.00; local
+Nano inside 0.54 / 0.79 / 0.96, outside 1.00 / 1.00 / 0.88, empty 1.00 /
+1.00 / 0.88, chair_miss_pool 0.81 / 0.94 / 1.00; local Small inside
+0.58 / 0.79 / 1.00, outside 1.00 / 1.00 / 1.00, empty 1.00 / 1.00 / 0.88,
+chair_miss_pool 0.81 / 0.94 / 1.00; local Base inside 0.58 / 0.79 / 0.88,
+outside 0.88 / 0.88 / 0.88, empty 1.00 / 1.00 / 0.88, chair_miss_pool
 0.81 / 0.94 / 1.00.
 
 On the 40-frame main set alone the scores were gold action 0.750 / target
 0.875, hosted action 0.775 / target 0.900 (both FAIL), local Nano action 0.725
-/ target 0.875 (FAIL). On the 16 add-on frames alone: gold action 13/16,
-hosted 14/16, local Nano 13/16.
+/ target 0.875 (FAIL), local Small action 0.750 / target 0.875 (FAIL, ties
+gold), local Base action 0.725 / target 0.850 (FAIL on action; 34/40, target bar met). On the 16 add-on frames
+alone: gold action 13/16, hosted 14/16, Nano 13/16, Small 13/16, Base 13/16.
 
 ### 4.2 Chair rule (the first test with real chair labels)
 
@@ -137,19 +146,22 @@ hosted 14/16, local Nano 13/16.
 | COCO gold boxes | 11 | 2 | 0 | 43 | 1.00 (0.741-1.0) | 0.956 (0.852-0.988) | 0.978 |
 | Hosted `coco/40` | 9 | 2 | 2 | 43 | 0.818 (0.523-0.949) | 0.956 (0.852-0.988) | 0.887 |
 | Local RF-DETR-Nano | 10 | 2 | 1 | 43 | 0.909 (0.623-0.984) | 0.956 (0.852-0.988) | 0.932 |
+| Local RF-DETR-Small | 11 | 1 | 0 | 44 | 1.00 (0.741-1.0) | 0.978 (0.884-0.996) | 0.989 |
+| Local RF-DETR-Base | 8 | 2 | 3 | 43 | 0.727 (0.434-0.902) | 0.956 (0.852-0.988) | 0.841 |
 
 Specificity above counts all 45 non-blocking frames, 20 of which have no chair
 box at all and can never be flagged. On the 25 frames that do show a chair box
-but are hand non-blocking, all three arms are correct on **23/25 = 0.92**
-(95% CI 0.750-0.978).
+but are hand non-blocking, gold, hosted and local Nano are correct on
+**23/25 = 0.92** (95% CI 0.750-0.978), local Small on **24/25 = 0.96**
+(one FP: `ext_025`) and local Base on **23/25 = 0.92** (FPs: `ext_025`, `ext_034`).
 
 **Split by sampling pool (selection used the COCO chair-box rule):**
 
-| Pool | n | Hand blocking | Gold flagged / TP / FP / FN | Hosted flagged / TP / FP / FN | Local Nano flagged / TP / FP / FN |
-|---|---:|---:|---|---|---|
-| `rule_hit` (COCO box meets default rule) | 13 | 11 | 13 / 11 / 2 / 0 | 11 / 9 / 2 / 2 | 11 / 10 / 1 / 1 |
-| `rule_miss` (7 main + 16 add-on) | 23 | 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 1 / 0 / 1 / 0 |
-| `no_chair` (no chair box) | 20 | 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+| Pool | n | Hand blocking | Gold flagged / TP / FP / FN | Hosted flagged / TP / FP / FN | Local Nano flagged / TP / FP / FN | Local Small flagged / TP / FP / FN | Local Base flagged / TP / FP / FN |
+|---|---:|---:|---|---|---|---|---|
+| `rule_hit` (COCO box meets default rule) | 13 | 11 | 13 / 11 / 2 / 0 | 11 / 9 / 2 / 2 | 11 / 10 / 1 / 1 | 12 / 11 / 1 / 0 | 10 / 8 / 2 / 3 |
+| `rule_miss` (7 main + 16 add-on) | 23 | 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 1 / 0 / 1 / 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+| `no_chair` (no chair box) | 20 | 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
 
 - **What the table does and does not show:** in the `rule_hit` pool, gold
   boxes flag all 13 frames; hand labels confirm 11 blocking and 2
@@ -165,13 +177,22 @@ but are hand non-blocking, all three arms are correct on **23/25 = 0.92**
   mid-distance, bottom about 0.59) and `ext_034` (chair arm at the bottom-left
   corner / office chair behind the man; COCO chair at cx 0.22, bottom 0.98).
   Local RF-DETR-Nano flags `ext_034` and `ext_033` (a `rule_miss` add-on frame,
-  hand non-blocking; hosted does not flag it), and not `ext_025`.
+  hand non-blocking; hosted does not flag it), and not `ext_025`. Local
+  RF-DETR-Small flags only `ext_025` (its chair box bottom is about 0.75 and
+  score 0.61, so the bottom and score cuts do not remove it); it does not flag
+  `ext_034` or `ext_033`. Local RF-DETR-Base flags `ext_025` and `ext_034`,
+  like gold and hosted.
 - **Detector misses:** hosted `coco/40` misses 2 of 11 blocking chairs, both
   detector misses: `ext_018` (wooden chair behind a table) and `ext_027`
   (small chairs under two seated men). Local RF-DETR-Nano catches `ext_018`
-  and misses only `ext_027` (1 of 11). Neither arm has a hand-blocking chair
-  in the `rule_miss` pool to miss; local Nano flags one non-blocking
-  `rule_miss` frame (`ext_033`).
+  and misses only `ext_027` (1 of 11). Local RF-DETR-Small catches all 11
+  (sensitivity 1.00). Local RF-DETR-Base misses 3: `ext_018` and
+  `ext_027` (detector misses: the best Base chair boxes score 0.392 and 0.396,
+  below the 0.4 threshold) and `ext_032` (crowded restaurant chairs; its
+  boxes are under the 0.14 height cut, and a 0.10 cut recovers that frame in
+  the grid).
+  No arm has a hand-blocking chair in the `rule_miss` pool to miss; only
+  local Nano flags one non-blocking `rule_miss` frame (`ext_033`).
 - No unsafe `FORWARD` with a chair ahead in any arm. In this set the raw
   person action was never `FORWARD` on a frame with a hand-labelled blocking
   chair, so the `FORWARD -> HOVER` block did not have to fire; the chair flag
@@ -190,17 +211,33 @@ but are hand non-blocking, all three arms are correct on **23/25 = 0.92**
   - Local RF-DETR-Nano: default 0.932 (10 TP, 2 FP, 1 FN, 43 TN); range
     0.807-0.943; best 0.943 (10 TP, 1 FP, 1 FN, 44 TN) at 5 combos: corridor
     +-0.25 with bottom 0.45/0.50/0.55/0.60, or +-0.28 with bottom 0.60.
+  - Local RF-DETR-Small: default 0.989 (11 TP, 1 FP, 0 FN, 44 TN) is also the
+    best (range 0.807-0.989); 6 combos tie at 0.989: corridor +-0.25 with
+    bottom 0.45/0.50/0.55/0.60, or +-0.28 with bottom 0.55/0.60. No combo
+    reaches 1.000: the single `ext_025` flag stays because its Small chair box
+    has bottom about 0.75, above the highest bottom cut 0.60.
+  - Local RF-DETR-Base: default 0.841 (8 TP, 2 FP, 3 FN, 43 TN); range
+    0.773-0.887; best 0.887 (9 TP, 2 FP, 2 FN, 43 TN) at corridor +-0.28,
+    min height 0.10, **min bottom 0.60** (unique combo). The 0.10 height cut
+    recovers one TP frame (`ext_032`, two of its boxes pass) but adds a
+    `rule_miss` false flag (`ext_049`); bottom 0.60 removes `ext_034`; the two
+    remaining misses (`ext_018`, `ext_027`) are detector misses.
   - The bottom cut 0.60 removes the `ext_025` false flag in gold and hosted,
     and removes `ext_034` in local Nano (`ext_033` stays, 0.943); the corridor
     +-0.25 additionally removes `ext_034` on gold, costs a true flag on hosted,
     and on local Nano also removes `ext_034` (0.943) but not `ext_033` or the
-    `ext_027` miss. These are clues from 56 frames, not validated thresholds.
+    `ext_027` miss. On local Small, bottom 0.60 or corridor +-0.25 each leave
+    the same single `ext_025` flag (0.989); on local Base, bottom 0.60 alone
+    removes `ext_034` (0.853: 8 TP, 1 FP, 3 FN, 44 TN) and corridor +-0.25
+    costs one true flag (`ext_009`) but clears both FPs (0.818: 7 TP, 0 FP,
+    4 FN, 45 TN). These are clues from 56 frames, not validated thresholds.
 
 ### 4.3 Person action rule and thresholds
 
 Action agreement on the 30 hand-target frames is 0.700 in gold and hosted
-(21/30) and 0.633 with local RF-DETR-Nano (19/30), lower than overall because
-mismatches sit on hand-target frames.
+(21/30), 0.667 with local RF-DETR-Small (20/30) and 0.633 with local
+RF-DETR-Nano and Base (19/30), lower than overall because mismatches sit on
+hand-target frames.
 
 - **Gold boxes, action mismatches (13):**
   - Seven are the **x deadband**: the rule turns when the person centre is
@@ -232,6 +269,21 @@ mismatches sit on hand-target frames.
   HOVER vs LEFT), `ext_038` (LEFT vs HOVER) and `ext_048` (RIGHT/target true
   vs HOVER/no target). It agrees with the hand label on `ext_003` and
   `ext_019` (gold annotation problems).
+- **Local RF-DETR-Small, action mismatches (13):** the same seven deadband
+  frames, `ext_055` (HOVER vs BACKWARD), and five detector-driven mismatches:
+  `ext_004` (small lower-right pedestrian missed -> HOVER vs RIGHT), `ext_015`
+  (person found in the bus cab -> LEFT vs HOVER), `ext_030` (small left-edge
+  pedestrian missed -> HOVER vs LEFT), `ext_038` (LEFT vs HOVER) and `ext_048`
+  (RIGHT/target true vs HOVER/no target). It agrees with the hand label on
+  `ext_003`, `ext_013` and `ext_019`.
+- **Local RF-DETR-Base, action mismatches (14):** the same seven deadband
+  frames, `ext_055` (HOVER vs BACKWARD), and six detector-driven mismatches:
+  `ext_004` (small lower-right pedestrian missed -> HOVER vs RIGHT), `ext_010`
+  (woman at the right edge -> HOVER/no target vs RIGHT/target true), `ext_015`
+  (person found in the bus cab -> LEFT vs
+  HOVER), `ext_019` (HOVER/no target vs LEFT/target true), `ext_038` (LEFT vs
+  HOVER) and `ext_048` (RIGHT/target true vs HOVER/no target). It agrees with
+  the hand label on `ext_003` and `ext_013`.
 - **Person-threshold grid** (81 combos: left cut 0.33/0.38/0.42, right cut
   0.58/0.62/0.67, far height 0.18/0.22/0.26, close height 0.56/0.62/0.68;
   geometry only, chair block not applied, boxes filtered at the run score
@@ -243,6 +295,12 @@ mismatches sit on hand-target frames.
   - Local RF-DETR-Nano: default 0.750; range 0.696-0.839; best **0.839**
     (47/56) at left 0.33, close height 0.56, right 0.62 or 0.67 and any far
     height (6 combos).
+  - Local RF-DETR-Small: default 0.768; range 0.696-0.839; best **0.839**
+    (47/56) at left 0.33, right 0.62 or 0.67, any far height, close height
+    0.56 or 0.62 (12 combos).
+  - Local RF-DETR-Base: default 0.750; range 0.679-0.821; best **0.821**
+    (46/56) at left 0.33, right 0.62 or 0.67 and all nine height combos
+    (18 combos). No local variant reaches the 0.875 best of gold and hosted.
   - The height cuts (0.22 far, 0.62 close) made no difference to the best
     agreement on this set. The x deadband is the main gap between the rule
     and the visual labels. Remember the action labels are not blind to COCO
@@ -257,7 +315,8 @@ mismatches sit on hand-target frames.
 
 ### 4.4 Target visible
 
-Gold 0.893 (50/56), local RF-DETR-Nano 0.893 (50/56), hosted 0.929 (52/56).
+Gold 0.893 (50/56), local RF-DETR-Nano 0.893 (50/56), local RF-DETR-Small
+0.893 (50/56), local RF-DETR-Base 0.875 (49/56), hosted 0.929 (52/56).
 
 - Gold misses (6): `ext_003` (urinal reflection), `ext_015` (bus cab),
   `ext_019` (head in the zone but the COCO box centre is outside the zone),
@@ -268,6 +327,13 @@ Gold 0.893 (50/56), local RF-DETR-Nano 0.893 (50/56), hosted 0.929 (52/56).
 - Local RF-DETR-Nano misses (6): `ext_004` and `ext_030` (small edge people
   missed), `ext_015`, `ext_038`, `ext_040`, `ext_048` (hand only in the zone).
   `ext_040` is a target miss only; its action (HOVER) agrees.
+- Local RF-DETR-Small misses (6): the same six as local Nano: `ext_004` and
+  `ext_030` (small edge people missed), `ext_015`, `ext_038`, `ext_040` and
+  `ext_048` (hand only in the zone). `ext_040` is a target miss only.
+- Local RF-DETR-Base misses (7): `ext_004`, `ext_010` (woman at the right edge:
+  HOVER/no target vs RIGHT), `ext_015`, `ext_019` (head in the zone, box centre
+  outside), `ext_038`, `ext_040` and `ext_048`. `ext_010` is the new miss
+  compared with Nano and Small.
 - On-screen people and dark-background shapes can still be flagged as
   `target_visible`; small or edge people can be missed. Real warehouse clips
   have fewer TV screens, but small or partly hidden people remain the risk.
@@ -299,12 +365,30 @@ Gold 0.893 (50/56), local RF-DETR-Nano 0.893 (50/56), hosted 0.929 (52/56).
   results/rule_external_coco_local_rfdetr_nano.json --log
   logs/rule_external_coco_local_rfdetr_nano.txt` (threshold 0.4, pick
   `zone_center`, offline, $0, no account).
-- Both detectors are COCO-trained and these are COCO val images (not in the
-  training split, but in-domain), so both detector arms are optimistic.
-  Hosted `coco/40` is RF-DETR Medium; local RF-DETR-Nano is a smaller model,
-  so the gap mixes model size and serving path. Local Nano has now run on
-  these 56 frames; it has not yet run on real HS110D/phone clips (none
-  recorded).
+- **Local RF-DETR-Small and Base (run 31 Dec 2026):** same exporter, eval and
+  venv as Nano (`rfdetr` 1.14.3, torch 2.16.0+cpu), same options
+  (`--score-floor 0.25 --threads 4`), public weights (MD5 checked, cached
+  locally). Small: 198 person + 161 chair boxes (359 total), boxes file
+  43,648 bytes; stored run 20.5 s total, median 369.7 ms/frame, max 548.3
+  ms/frame. Base: 192 person + 179 chair boxes (371 total), boxes file
+  45,049 bytes; stored run 53.9 s total, median 795.2 ms/frame, max 3072.0
+  ms/frame. Files: `dataset_external_eval/boxes_local_rfdetr_{small,base}.json`,
+  `results/rule_external_coco_local_rfdetr_{small,base}.json`,
+  `logs/rule_external_coco_local_rfdetr_{small,base}.txt`,
+  `logs/export_local_boxes_external_{small,base}.txt` (per-frame predict time
+  incl. image load and preprocess, not model load; offline, $0, no account).
+  CPU timing on this shared VM varies run to run (Nano's stored run was 31.6 s,
+  an earlier run 12.6 s), so the stored runs are a rough guide only: Small
+  20.5 s, Nano 31.6 s, Base 53.9 s. Hosted `coco/40` took 5.67 s.
+- All four detectors are COCO-trained and these are COCO val images (not in
+  the training split, but in-domain), so all detector arms are optimistic.
+  Hosted `coco/40` is RF-DETR Medium; the local arms are Nano, Small and Base,
+  so the gap mixes model size and serving path. On these 56 frames hosted is
+  best on action and target (0.804 / 0.929), while local Small has the best
+  chair rule result of all five arms (11 TP, 1 FP, 0 FN, balanced 0.989;
+  gold 0.978, hosted 0.887, Nano 0.932, Base 0.841), and local Base is worst
+  on all headline metrics and the slowest stored run. None of the local arms
+  has run on real HS110D/phone clips (none recorded).
 
 ## 5. What this means
 
@@ -315,30 +399,40 @@ Gold 0.893 (50/56), local RF-DETR-Nano 0.893 (50/56), hosted 0.929 (52/56).
    `ext_027`) with false flags `ext_025` and `ext_034`, and flagged no
    rule-miss frame. Local RF-DETR-Nano caught 10/11 (misses `ext_027`, catches
    `ext_018`) with false flags `ext_033` (rule_miss) and `ext_034`, balanced
-   0.932. No unsafe forward move with a chair ahead in any arm. The 0.55
-   bottom cut lets a mid-distance armchair through (bottom 0.59); 0.60 removed
-   it in gold and hosted, and on local Nano removes `ext_034` (balanced
-   0.943), while the corridor 0.25 change trades a gold false flag for a
-   hosted miss and on local Nano also reaches 0.943 (still `ext_033` FP,
-   `ext_027` FN). Keep the defaults for now and test 0.60 on real clips before
+   0.932. Local RF-DETR-Small caught 11/11 with one false flag (`ext_025`,
+   balanced 0.989; no `rule_miss` flags), the best chair result of all five
+   arms, and local RF-DETR-Base caught 8/11 (misses `ext_018`, `ext_027`,
+   `ext_032`) with false flags `ext_025`, `ext_034` (balanced 0.841). No
+   unsafe forward move with a chair ahead in any arm. The 0.55 bottom cut
+   lets a mid-distance armchair through (bottom 0.59); 0.60 removed it in gold
+   and hosted, and on local Nano removes `ext_034` (balanced 0.943), while the
+   corridor 0.25 change trades a gold false flag for a hosted miss and on
+   local Nano also reaches 0.943 (still `ext_033` FP, `ext_027` FN). On local
+   Small neither knob removes `ext_025` (its box bottom is about 0.75);
+   Small's default 0.989 is already the grid best. Local Base reaches 0.887
+   only with a lower 0.10 height cut and bottom 0.60, which recovers `ext_032`
+   but adds a `rule_miss` false flag (`ext_049`); bottom 0.60 alone gives
+   0.853. Keep the defaults for now and test 0.60 on real clips before
    changing.
-2. **Person action: gold (0.768) and local RF-DETR-Nano (0.750) fail the 0.80
-   bar; hosted passes just above it (0.804).** Most of the gap is not detector
-   error and not the height cuts; it is the 0.38/0.62 centre band: people at
-   0.34-0.38 and 0.63-0.67 get a turn command where a human label says
-   centred. Widening to 1/3-2/3 would lift agreement to 0.875 in gold and
-   hosted and 0.839 with local Nano. That is a label-design decision because
-   the guard gold labels use 0.38/0.62.
-3. **Target visible:** 0.893-0.929 (gold 0.893, local Nano 0.893, hosted
-   0.929); small/edge people and non-person detections (TV image, dark
-   background, a hand) are the errors to watch on real clips.
+2. **Person action: gold (0.768), local Small (0.768), local Nano and Base
+   (0.750) fail the 0.80 bar; hosted passes just above it (0.804).** Most of
+   the gap is not detector error and not the height cuts; it is the 0.38/0.62
+   centre band: people at 0.34-0.38 and 0.63-0.67 get a turn command where a
+   human label says centred. Widening to 1/3-2/3 would lift agreement to 0.875
+   in gold and hosted, 0.839 with local Nano and Small, and 0.821 with local
+   Base. That is a label-design decision because the guard gold labels use
+   0.38/0.62.
+3. **Target visible:** 0.875-0.929 (gold 0.893, local Nano 0.893, local
+   Small 0.893, local Base 0.875, hosted 0.929); small/edge people and
+   non-person detections (TV image, dark background, a hand) are the errors
+   to watch on real clips.
 4. **Still not done:** real HS110D/phone clips. This test used still COCO
    photos from a general photo set, one reviewer who is also the rule's author,
    n=56 (40 main + 16 chair add-on). It is the first external proxy test, not a
    flight result and not a set for tuning thresholds. The frame-extraction and
    local box-export helpers for the real-clip step are in section 6. The local
-   box exporter has now run on the 56 COCO frames (local arm above) and with a
-   stub detector, but not yet on a real clip.
+   box exporter has now run on the 56 COCO frames with Nano, Small and Base
+   (local arms above) and with a stub detector, but not yet on a real clip.
 
 ## 6. Recording and labelling real HS110D/phone clips (next step, not done here)
 
@@ -436,13 +530,13 @@ refused by `load_set` with clear blank/invalid messages, filled labels kept
 and loadable when the extractor runs again with `--overwrite`, mismatched
 labels kept with a warning).
 No real HS110D/phone clip was recorded
-here. Local RF-DETR-Nano was run on the 56 COCO frames on 30 Dec 2026
-(section 4, local arm; stored boxes in
-`dataset_external_eval/boxes_local_rfdetr_nano.json`, results in
-`results/rule_external_coco_local_rfdetr_nano.json`) and the stored local arm
-reproduces offline in `sim/selftest.py` without torch/rfdetr; the exporter has
-not yet run on a real clip. The OpenCV decode path was tested with a stub
-reader only, not with a real phone clip.
+here. Local RF-DETR-Nano ran on the 56 COCO frames on 30 Dec 2026, and
+RF-DETR-Small and Base on 31 Dec 2026 (section 4, local arms; stored boxes in
+`dataset_external_eval/boxes_local_rfdetr_{nano,small,base}.json`, results in
+`results/rule_external_coco_local_rfdetr_{nano,small,base}.json`). All three
+stored local arms reproduce offline in `sim/selftest.py` without torch/rfdetr;
+the exporter has not yet run on a real clip. The OpenCV decode path was tested
+with a stub reader only, not with a real phone clip.
 
 ## 7. Reproduce this test
 
@@ -457,7 +551,8 @@ python sim/build_external_eval.py --cache hf_work/coco_mini500 \
 python sim/eval_external.py --detector gold \
     --out results/rule_external_coco_gold.json --log logs/rule_external_coco_gold.txt
 
-# 4. Local RF-DETR-Nano arm (needs pip install rfdetr + CPU torch; public weights; offline)
+# 4. Local RF-DETR arms: Nano (30 Dec 2026), Small and Base (31 Dec 2026)
+#    (needs pip install rfdetr + CPU torch; public weights; offline)
 python sim/export_local_boxes.py --data dataset_external_eval/rows.jsonl \
     --out dataset_external_eval/boxes_local_rfdetr_nano.json --variant nano \
     --score-floor 0.25 --threads 4 --log logs/export_local_boxes_external.txt
@@ -465,11 +560,25 @@ python sim/eval_external.py --detector boxes \
     --boxes dataset_external_eval/boxes_local_rfdetr_nano.json \
     --out results/rule_external_coco_local_rfdetr_nano.json \
     --log logs/rule_external_coco_local_rfdetr_nano.txt
+python sim/export_local_boxes.py --data dataset_external_eval/rows.jsonl \
+    --out dataset_external_eval/boxes_local_rfdetr_small.json --variant small \
+    --score-floor 0.25 --threads 4 --log logs/export_local_boxes_external_small.txt
+python sim/eval_external.py --detector boxes \
+    --boxes dataset_external_eval/boxes_local_rfdetr_small.json \
+    --out results/rule_external_coco_local_rfdetr_small.json \
+    --log logs/rule_external_coco_local_rfdetr_small.txt
+python sim/export_local_boxes.py --data dataset_external_eval/rows.jsonl \
+    --out dataset_external_eval/boxes_local_rfdetr_base.json --variant base \
+    --score-floor 0.25 --threads 4 --log logs/export_local_boxes_external_base.txt
+python sim/eval_external.py --detector boxes \
+    --boxes dataset_external_eval/boxes_local_rfdetr_base.json \
+    --out results/rule_external_coco_local_rfdetr_base.json \
+    --log logs/rule_external_coco_local_rfdetr_base.txt
 
 # 5. Hosted coco/40 arm (ROBOFLOW_API_KEY, Free Tier only, $0)
 python sim/eval_external.py --detector roboflow-hosted --hosted-model coco/40 \
     --out results/rule_external_coco_hosted.json --log logs/rule_external_coco_hosted.txt
 
-# 6. Offline self-tests, including this set and all three stored arms
+# 6. Offline self-tests, including this set and all five stored arms
 python sim/selftest.py
 ```

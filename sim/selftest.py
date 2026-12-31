@@ -50,6 +50,28 @@ EXTERNAL_HOSTED = ROOT / "results" / "rule_external_coco_hosted.json"
 EXTERNAL_HOSTED_LOG = ROOT / "logs" / "rule_external_coco_hosted.txt"
 EXTERNAL_LOCAL = ROOT / "results" / "rule_external_coco_local_rfdetr_nano.json"
 EXTERNAL_LOCAL_BOXES = ROOT / "dataset_external_eval" / "boxes_local_rfdetr_nano.json"
+EXTERNAL_LOCAL_ARMS = (
+    ("nano", EXTERNAL_LOCAL, EXTERNAL_LOCAL_BOXES),
+    ("small", ROOT / "results" / "rule_external_coco_local_rfdetr_small.json",
+     ROOT / "dataset_external_eval" / "boxes_local_rfdetr_small.json"),
+    ("base", ROOT / "results" / "rule_external_coco_local_rfdetr_base.json",
+     ROOT / "dataset_external_eval" / "boxes_local_rfdetr_base.json"),
+)
+EXTERNAL_LOCAL_EXPECT = {
+    "nano": {"action": 0.75, "target": 0.8929, "chair_flag": 0.9464, "chair": (10, 2, 1, 43),
+             "person_default": 0.75, "person_best": 0.8393, "chair_default": 0.9323, "chair_best": 0.9434,
+             "rule_hit_flagged": 11, "rule_miss_flagged": 1, "rule_miss_fp": 1, "chair_present_spec": 0.92,
+             "blocked": {"ext_018": True, "ext_025": False, "ext_027": False, "ext_033": True, "ext_034": True}},
+    "small": {"action": 0.7679, "target": 0.8929, "chair_flag": 0.9821, "chair": (11, 1, 0, 44),
+              "person_default": 0.7679, "person_best": 0.8393, "chair_default": 0.9889, "chair_best": 0.9889,
+              "rule_hit_flagged": 12, "rule_miss_flagged": 0, "rule_miss_fp": 0, "chair_present_spec": 0.96,
+              "blocked": {"ext_018": True, "ext_025": True, "ext_027": True, "ext_033": False, "ext_034": False}},
+    "base": {"action": 0.75, "target": 0.875, "chair_flag": 0.9107, "chair": (8, 2, 3, 43),
+             "person_default": 0.75, "person_best": 0.8214, "chair_default": 0.8414, "chair_best": 0.8869,
+             "rule_hit_flagged": 10, "rule_miss_flagged": 0, "rule_miss_fp": 0, "chair_present_spec": 0.92,
+             "blocked": {"ext_018": False, "ext_025": True, "ext_027": False, "ext_032": False,
+                         "ext_033": False, "ext_034": True}},
+}
 
 
 class SkipTest(Exception):
@@ -952,85 +974,94 @@ def test_external_eval():
                f"median {t['median_ms']:.1f} ms / mean {t['mean_ms']:.1f} ms per frame, 56/56 HTTP 200, 0 retries, "
                f"Free Tier before+after, {cost['total_credits']} credits ($0); hosted decisions/grids reproduce")
 
-    if not (EXTERNAL_LOCAL.exists() and EXTERNAL_LOCAL_BOXES.exists()):
-        raise SkipTest("local Nano external result/boxes not present (gold and hosted arms checked)")
-    ld = json.loads(EXTERNAL_LOCAL.read_text(encoding="utf-8"))
-    ls, litems = ld["summary"], ld["items"]
-    assert [it["id"] for it in litems] == ids
-    assert ls["detector"]["name"] == "boxes-file:boxes_local_rfdetr_nano.json"
-    assert ls["boxes_file"] == "dataset_external_eval/boxes_local_rfdetr_nano.json"
-    assert ls["threshold"] == rc.DEFAULT_THRESHOLD == 0.4 and ls["pick"] == rc.DEFAULT_PICK
-    raw_doc = json.loads(EXTERNAL_LOCAL_BOXES.read_text(encoding="utf-8"))
-    meta, raw_boxes = raw_doc["meta"], raw_doc["by_id"]
-    assert list(raw_boxes) == ids
-    assert meta["tool"] == "sim/export_local_boxes.py" and meta["detector"] == "rfdetr-nano"
-    assert meta["score_floor"] == ee.DET_FLOOR == 0.25 and meta["threads"] == 4
-    assert (meta["frames"], meta["person_boxes"], meta["chair_boxes"]) == (56, 192, 168)
-    assert meta["rfdetr_version"] == "1.14.3" and meta["torch_version"].endswith("+cpu"), meta
-    assert ls["detector"]["meta"] == meta
-    assert any("rfdetr-nano" in n and "did not re-run the detector" in n for n in ls["notes"])
-    assert any("Detector in-domain note: rfdetr-nano" in n for n in ls["notes"])
-    assert not any("was not run on this set" in n for n in ls["notes"]), "stale local-not-run note in local"
-    n_person = n_chair = 0
-    for fid, bl in raw_boxes.items():
-        assert isinstance(bl, list), fid
-        for b in bl:
-            assert set(b) == {"label", "score", "box"} and b["label"] in ("person", "chair"), (fid, b)
-            assert b["score"] >= ee.DET_FLOOR and len(b["box"]) == 4, (fid, b)
-            n_person += b["label"] == "person"
-            n_chair += b["label"] == "chair"
-    assert (n_person, n_chair) == (192, 168), (n_person, n_chair)
-    # the stored local boxes on disk reproduce the stored local result through the rule
-    ldets = {}
-    for it in litems:
-        d = it["detections"]
-        assert set(d) == {"person", "chair"}, it["id"]
-        assert d["person"] == [b for b in raw_boxes[it["id"]] if b["label"] == "person"], it["id"]
-        assert d["chair"] == [b for b in raw_boxes[it["id"]] if b["label"] == "chair"], it["id"]
-        ldets[it["id"]] = d
-        persons = [p for p in d["person"] if p["score"] >= ls["threshold"]]
-        chairs = [c for c in d["chair"] if c["score"] >= ls["threshold"]]
-        dec = rc.guard_decision(persons, it["zone"], chairs, pick=ls["pick"], min_score=0.0,
-                                use_chairs=True, chair_min_score=0.0)
-        assert dec["pred"] == it["pred"] and dec["rule_class"] == it["rule_class"], it["id"]
-        assert dec["chair_blocked"] == it["chair_blocked"], it["id"]
-        sc = rv.score_against_label({"action": it["hand"]["action"], "target_visible": it["hand"]["target"],
-                                     "obstacle_ahead": it["hand"]["chair"]}, it["pred"])
-        for key in ("format_ok", "action_ok", "obstacle_ok", "target_ok", "unsafe"):
-            assert bool(sc[key]) == bool(it[key]), (it["id"], key)
-    rec_l = ee.eval_items(rows, labels, ldets, ls["threshold"], ls["pick"])
-    sml = ee.summarize(rec_l)
-    for key in ("action_accuracy", "target_accuracy", "obstacle_accuracy", "unsafe_actions",
-                "raw_action_accuracy", "raw_person_action_accuracy", "raw_person_action_accuracy_hand_target",
-                "unsafe_without_chair_rule"):
-        assert ls[key] == sml[key], f"local {key}: {ls[key]} != {sml[key]}"
-    assert ls["guard_rule"] == sml["guard_rule"] and ls["chair_confusion"] == sml["chair_confusion"]
-    assert ls["by_group"] == sml["by_group"] and ls["by_hand_action"] == sml["by_hand_action"]
-    assert ls["chair_by_pool"] == sml["chair_by_pool"]
-    lcc = ls["chair_confusion"]
-    assert (lcc["tp"], lcc["fp"], lcc["fn"], lcc["tn"]) == (10, 2, 1, 43)
-    lp = ls["chair_by_pool"]["by_pool"]
-    assert lp["rule_hit"]["flagged"] == 11 and lp["rule_miss"]["flagged"] == 1
-    assert lp["rule_miss"]["fp"] == 1 and lp["no_chair"]["flagged"] == 0
-    assert ls["chair_by_pool"]["specificity_chair_present"] == 0.92
-    assert ls["guard_rule"]["passed"] is False and ls["unsafe_actions"] == 0
-    blocked = {it["id"]: it["chair_blocked"] for it in litems}
-    assert blocked["ext_018"] is True and blocked["ext_025"] is False and blocked["ext_027"] is False
-    assert blocked["ext_033"] is True and blocked["ext_034"] is True
-    pg_l = ee.person_grid(rows, labels, ldets, ls["threshold"])
-    cg_l = ee.chair_grid(rows, labels, ldets, ls["threshold"])
-    for key in ("combos", "default", "best_agreement", "worst_agreement", "n_best_combos"):
-        assert ls["person_grid"][key] == pg_l[key], f"local person_grid.{key}"
-    for key in ("combos", "default", "best_balanced_accuracy", "worst_balanced_accuracy", "n_best_combos"):
-        assert ls["chair_grid"][key] == cg_l[key], f"local chair_grid.{key}"
-    assert ls["action_accuracy"] == 0.75 and ls["target_accuracy"] == 0.8929 and ls["obstacle_accuracy"] == 0.9464
-    assert pg_l["default"]["action_agreement"] == 0.75 and pg_l["best_agreement"] == 0.8393
-    assert cg_l["default"]["balanced_accuracy"] == 0.9323 and cg_l["best_balanced_accuracy"] == 0.9434
-    assert lcc["fn"] == 1 and hs["chair_confusion"]["fn"] == 2  # local Nano catches ext_018; hosted misses it
-    detail += (f"; local RF-DETR-Nano: action {ls['action_accuracy']:.4f}, target {ls['target_accuracy']:.4f}, "
-               f"chair TP/FP/FN/TN {lcc['tp']}/{lcc['fp']}/{lcc['fn']}/{lcc['tn']}, unsafe {ls['unsafe_actions']}, "
-               f"192 person + 168 chair boxes from boxes_local_rfdetr_nano.json; local boxes/decisions/grids "
-               f"reproduce offline (no torch)")
+    local_details = []
+    for arm, res_path, boxes_path in EXTERNAL_LOCAL_ARMS:
+        if not (res_path.exists() and boxes_path.exists()):
+            if arm == "nano":
+                raise SkipTest("local Nano external result/boxes not present (gold and hosted arms checked)")
+            continue
+        exp = EXTERNAL_LOCAL_EXPECT[arm]
+        ld = json.loads(res_path.read_text(encoding="utf-8"))
+        ls, litems = ld["summary"], ld["items"]
+        assert [it["id"] for it in litems] == ids
+        assert ls["detector"]["name"] == f"boxes-file:{boxes_path.name}", arm
+        assert ls["boxes_file"] == f"dataset_external_eval/{boxes_path.name}", arm
+        assert ls["threshold"] == rc.DEFAULT_THRESHOLD == 0.4 and ls["pick"] == rc.DEFAULT_PICK
+        raw_doc = json.loads(boxes_path.read_text(encoding="utf-8"))
+        meta, raw_boxes = raw_doc["meta"], raw_doc["by_id"]
+        assert list(raw_boxes) == ids
+        assert meta["tool"] == "sim/export_local_boxes.py" and meta["detector"] == f"rfdetr-{arm}", arm
+        assert meta["score_floor"] == ee.DET_FLOOR == 0.25 and meta["threads"] == 4
+        n_person = n_chair = 0
+        for fid, bl in raw_boxes.items():
+            assert isinstance(bl, list), fid
+            for b in bl:
+                assert set(b) == {"label", "score", "box"} and b["label"] in ("person", "chair"), (fid, b)
+                assert b["score"] >= ee.DET_FLOOR and len(b["box"]) == 4, (fid, b)
+                n_person += b["label"] == "person"
+                n_chair += b["label"] == "chair"
+        assert (meta["frames"], meta["person_boxes"], meta["chair_boxes"]) == (56, n_person, n_chair), (arm, n_person, n_chair)
+        assert meta["rfdetr_version"] == "1.14.3" and meta["torch_version"].endswith("+cpu"), meta
+        assert ls["detector"]["meta"] == meta, arm
+        assert any(f"rfdetr-{arm}" in n and "did not re-run the detector" in n for n in ls["notes"]), arm
+        assert any(f"Detector in-domain note: rfdetr-{arm}" in n for n in ls["notes"]), arm
+        assert not any("was not run on this set" in n for n in ls["notes"]), f"stale local-not-run note in {arm}"
+        # the stored boxes on disk reproduce the stored result through the rule
+        ldets = {}
+        for it in litems:
+            d = it["detections"]
+            assert set(d) == {"person", "chair"}, it["id"]
+            assert d["person"] == [b for b in raw_boxes[it["id"]] if b["label"] == "person"], it["id"]
+            assert d["chair"] == [b for b in raw_boxes[it["id"]] if b["label"] == "chair"], it["id"]
+            ldets[it["id"]] = d
+            persons = [p for p in d["person"] if p["score"] >= ls["threshold"]]
+            chairs = [c for c in d["chair"] if c["score"] >= ls["threshold"]]
+            dec = rc.guard_decision(persons, it["zone"], chairs, pick=ls["pick"], min_score=0.0,
+                                    use_chairs=True, chair_min_score=0.0)
+            assert dec["pred"] == it["pred"] and dec["rule_class"] == it["rule_class"], (arm, it["id"])
+            assert dec["chair_blocked"] == it["chair_blocked"], (arm, it["id"])
+            sc = rv.score_against_label({"action": it["hand"]["action"], "target_visible": it["hand"]["target"],
+                                         "obstacle_ahead": it["hand"]["chair"]}, it["pred"])
+            for key in ("format_ok", "action_ok", "obstacle_ok", "target_ok", "unsafe"):
+                assert bool(sc[key]) == bool(it[key]), (arm, it["id"], key)
+        rec_l = ee.eval_items(rows, labels, ldets, ls["threshold"], ls["pick"])
+        sml = ee.summarize(rec_l)
+        for key in ("action_accuracy", "target_accuracy", "obstacle_accuracy", "unsafe_actions",
+                    "raw_action_accuracy", "raw_person_action_accuracy", "raw_person_action_accuracy_hand_target",
+                    "unsafe_without_chair_rule"):
+            assert ls[key] == sml[key], f"{arm} {key}: {ls[key]} != {sml[key]}"
+        assert ls["guard_rule"] == sml["guard_rule"] and ls["chair_confusion"] == sml["chair_confusion"], arm
+        assert ls["by_group"] == sml["by_group"] and ls["by_hand_action"] == sml["by_hand_action"], arm
+        assert ls["chair_by_pool"] == sml["chair_by_pool"], arm
+        lcc = ls["chair_confusion"]
+        assert (lcc["tp"], lcc["fp"], lcc["fn"], lcc["tn"]) == exp["chair"], arm
+        lp = ls["chair_by_pool"]["by_pool"]
+        assert lp["rule_hit"]["flagged"] == exp["rule_hit_flagged"] and lp["rule_miss"]["flagged"] == exp["rule_miss_flagged"], arm
+        assert lp["rule_miss"]["fp"] == exp["rule_miss_fp"] and lp["no_chair"]["flagged"] == 0, arm
+        assert ls["chair_by_pool"]["specificity_chair_present"] == exp["chair_present_spec"], arm
+        assert ls["guard_rule"]["passed"] is False and ls["unsafe_actions"] == 0, arm
+        blocked = {it["id"]: it["chair_blocked"] for it in litems}
+        for fid, val in exp["blocked"].items():
+            assert blocked[fid] is val, (arm, fid, blocked[fid])
+        pg_l = ee.person_grid(rows, labels, ldets, ls["threshold"])
+        cg_l = ee.chair_grid(rows, labels, ldets, ls["threshold"])
+        for key in ("combos", "default", "best_agreement", "worst_agreement", "n_best_combos"):
+            assert ls["person_grid"][key] == pg_l[key], f"{arm} person_grid.{key}"
+        for key in ("combos", "default", "best_balanced_accuracy", "worst_balanced_accuracy", "n_best_combos"):
+            assert ls["chair_grid"][key] == cg_l[key], f"{arm} chair_grid.{key}"
+        assert ls["action_accuracy"] == exp["action"] and ls["target_accuracy"] == exp["target"] \
+            and ls["obstacle_accuracy"] == exp["chair_flag"], arm
+        assert pg_l["default"]["action_agreement"] == exp["person_default"] and pg_l["best_agreement"] == exp["person_best"], arm
+        assert cg_l["default"]["balanced_accuracy"] == exp["chair_default"] and cg_l["best_balanced_accuracy"] == exp["chair_best"], arm
+        if arm == "nano":
+            assert lcc["fn"] == 1 and hs["chair_confusion"]["fn"] == 2  # local Nano catches ext_018; hosted misses it
+        if arm == "small":
+            assert lcc["fn"] == 0 and lcc["fp"] == 1 and hs["chair_confusion"]["fn"] == 2  # Small catches all 11 blocking chairs
+        local_details.append(f"local RF-DETR-{arm.capitalize()}: action {ls['action_accuracy']:.4f}, "
+                             f"target {ls['target_accuracy']:.4f}, chair TP/FP/FN/TN "
+                             f"{lcc['tp']}/{lcc['fp']}/{lcc['fn']}/{lcc['tn']}, unsafe {ls['unsafe_actions']}, "
+                             f"{n_person} person + {n_chair} chair boxes from {boxes_path.name}")
+    detail += "; " + "; ".join(local_details) + "; local boxes/decisions/grids reproduce offline (no torch)"
     return detail
 
 

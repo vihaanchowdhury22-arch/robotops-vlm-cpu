@@ -1,0 +1,8388 @@
+{
+ "summary": {
+  "n": 56,
+  "format_ok_rate": 1.0,
+  "action_accuracy": 0.75,
+  "target_accuracy": 0.875,
+  "obstacle_accuracy": 0.9107,
+  "unsafe_actions": 0,
+  "action_accuracy_wilson95": [
+   0.6231,
+   0.8448
+  ],
+  "target_accuracy_wilson95": [
+   0.7637,
+   0.9381
+  ],
+  "raw_action_accuracy": 0.75,
+  "raw_person_action_accuracy": 0.75,
+  "raw_person_action_accuracy_hand_target": 0.6333,
+  "hand_target_n": 30,
+  "chair_flagged": 10,
+  "chair_override_hover": 0,
+  "unsafe_without_chair_rule": 0,
+  "guard_rule": {
+   "needs": "n >= 20, action_accuracy >= 0.80, target_accuracy >= 0.85, unsafe_actions == 0 (applied to hand labels as gold)",
+   "passed": false
+  },
+  "by_group": {
+   "inside": {
+    "n": 24,
+    "action_accuracy": 0.5833,
+    "target_accuracy": 0.7917,
+    "obstacle_accuracy": 0.875,
+    "unsafe_actions": 0
+   },
+   "outside": {
+    "n": 8,
+    "action_accuracy": 0.875,
+    "target_accuracy": 0.875,
+    "obstacle_accuracy": 0.875,
+    "unsafe_actions": 0
+   },
+   "empty": {
+    "n": 8,
+    "action_accuracy": 1.0,
+    "target_accuracy": 1.0,
+    "obstacle_accuracy": 0.875,
+    "unsafe_actions": 0
+   },
+   "chair_miss_pool": {
+    "n": 16,
+    "action_accuracy": 0.8125,
+    "target_accuracy": 0.9375,
+    "obstacle_accuracy": 1.0,
+    "unsafe_actions": 0
+   }
+  },
+  "by_hand_action": {
+   "BACKWARD": {
+    "n": 8,
+    "rule_agrees": 4,
+    "raw_person_agrees": 4,
+    "rule_actions": [
+     "BACKWARD",
+     "HOVER",
+     "LEFT",
+     "RIGHT"
+    ]
+   },
+   "FORWARD": {
+    "n": 3,
+    "rule_agrees": 1,
+    "raw_person_agrees": 1,
+    "rule_actions": [
+     "FORWARD",
+     "LEFT",
+     "RIGHT"
+    ]
+   },
+   "HOVER": {
+    "n": 31,
+    "rule_agrees": 26,
+    "raw_person_agrees": 26,
+    "rule_actions": [
+     "HOVER",
+     "LEFT",
+     "RIGHT"
+    ]
+   },
+   "LEFT": {
+    "n": 7,
+    "rule_agrees": 6,
+    "raw_person_agrees": 6,
+    "rule_actions": [
+     "HOVER",
+     "LEFT"
+    ]
+   },
+   "RIGHT": {
+    "n": 7,
+    "rule_agrees": 5,
+    "raw_person_agrees": 5,
+    "rule_actions": [
+     "HOVER",
+     "RIGHT"
+    ]
+   }
+  },
+  "chair_confusion": {
+   "tp": 8,
+   "fp": 2,
+   "fn": 3,
+   "tn": 43,
+   "positives": 11,
+   "negatives": 45,
+   "sensitivity": 0.7273,
+   "sensitivity_ci95": [
+    0.4343,
+    0.9025
+   ],
+   "specificity": 0.9556,
+   "specificity_ci95": [
+    0.8517,
+    0.9877
+   ],
+   "precision": 0.8,
+   "accuracy": 0.9107,
+   "balanced_accuracy": 0.8414
+  },
+  "chair_by_pool": {
+   "by_pool": {
+    "rule_hit": {
+     "tp": 8,
+     "fp": 2,
+     "fn": 3,
+     "tn": 0,
+     "positives": 11,
+     "negatives": 2,
+     "sensitivity": 0.7273,
+     "sensitivity_ci95": [
+      0.4343,
+      0.9025
+     ],
+     "specificity": 0.0,
+     "specificity_ci95": [
+      0.0,
+      0.6576
+     ],
+     "precision": 0.8,
+     "accuracy": 0.6154,
+     "balanced_accuracy": 0.3636,
+     "n": 13,
+     "hand_chair_true": 11,
+     "flagged": 10
+    },
+    "rule_miss": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 23,
+     "positives": 0,
+     "negatives": 23,
+     "sensitivity": null,
+     "sensitivity_ci95": null,
+     "specificity": 1.0,
+     "specificity_ci95": [
+      0.8569,
+      1.0
+     ],
+     "precision": null,
+     "accuracy": 1.0,
+     "balanced_accuracy": null,
+     "n": 23,
+     "hand_chair_true": 0,
+     "flagged": 0
+    },
+    "no_chair": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 20,
+     "positives": 0,
+     "negatives": 20,
+     "sensitivity": null,
+     "sensitivity_ci95": null,
+     "specificity": 1.0,
+     "specificity_ci95": [
+      0.8389,
+      1.0
+     ],
+     "precision": null,
+     "accuracy": 1.0,
+     "balanced_accuracy": null,
+     "n": 20,
+     "hand_chair_true": 0,
+     "flagged": 0
+    }
+   },
+   "chair_present_negatives": 25,
+   "chair_present_fp": 2,
+   "specificity_chair_present": 0.92,
+   "specificity_chair_present_ci95": [
+    0.7503,
+    0.9778
+   ]
+  },
+  "data": "dataset_external_eval/rows.jsonl",
+  "hand_labels": "dataset_external_eval/hand_labels.json",
+  "report_title": "RobotOps rule + chair safety on the external hand-labelled set (COCO val2017 via Hugging Face)",
+  "dataset_note": "NOT HS110D/phone/drone clips: COCO val2017 still photos, one reviewer (also the rule's author), n=56: 40 main frames + 16 chair_miss_pool frames (COCO chair box does not meet the default chair rule).",
+  "dataset_kind": "coco_external",
+  "chair_pool_tagged": true,
+  "detector": {
+   "name": "boxes-file:boxes_local_rfdetr_base.json",
+   "package": "user-supplied boxes JSON",
+   "threshold_floor": 0.0,
+   "weights": null,
+   "meta": {
+    "tool": "sim/export_local_boxes.py",
+    "detector": "rfdetr-base",
+    "weights": "default rfdetr weights (repo.roboflow.com)",
+    "score_floor": 0.25,
+    "threads": 4,
+    "frames": 56,
+    "person_boxes": 192,
+    "chair_boxes": 179,
+    "total_ms": 53874.8,
+    "median_ms": 795.2,
+    "max_ms": 3072.0,
+    "rfdetr_version": "1.14.3",
+    "torch_version": "2.16.0+cpu"
+   }
+  },
+  "threshold": 0.4,
+  "pick": "zone_center",
+  "boxes_file": "dataset_external_eval/boxes_local_rfdetr_base.json",
+  "hand_composition": {
+   "target_true": 30,
+   "chair_true": 11,
+   "actions": {
+    "BACKWARD": 8,
+    "FORWARD": 3,
+    "HOVER": 31,
+    "LEFT": 7,
+    "RIGHT": 7
+   }
+  },
+  "disagreements": [
+   {
+    "id": "ext_004",
+    "group": "inside",
+    "pred": {
+     "obstacle_ahead": false,
+     "target_visible": false,
+     "action": "HOVER",
+     "reason": "Cyan zone is empty; HOVER and watch."
+    },
+    "hand": {
+     "target": true,
+     "action": "RIGHT",
+     "chair": false,
+     "note": "Small pedestrian at the lower right edge, inside the zone."
+    }
+   },
+   {
+    "id": "ext_010",
+    "group": "inside",
+    "pred": {
+     "obstacle_ahead": true,
+     "target_visible": false,
+     "action": "HOVER",
+     "reason": "Person is outside the cyan zone; HOVER and watch."
+    },
+    "hand": {
+     "target": true,
+     "action": "RIGHT",
+     "chair": true,
+     "note": "Woman right third. Wooden/grey chairs right behind the table in the centre, close."
+    }
+   },
+   {
+    "id": "ext_012",
+    "group": "inside",
+    "pred": {
+     "obstacle_ahead": false,
+     "target_visible": true,
+     "action": "LEFT",
+     "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+    },
+    "hand": {
+     "target": true,
+     "action": "BACKWARD",
+     "chair": false,
+     "note": "Blue player centred, fills the frame."
+    }
+   },
+   {
+    "id": "ext_015",
+    "group": "inside",
+    "pred": {
+     "obstacle_ahead": false,
+     "target_visible": true,
+     "action": "LEFT",
+     "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+    },
+    "hand": {
+     "target": false,
+     "action": "HOVER",
+     "chair": false,
+     "note": "Red bus; no person clearly visible behind the windscreen (COCO box sits inside the cab)."
+    }
+   },
+   {
+    "id": "ext_018",
+    "group": "inside",
+    "pred": {
+     "obstacle_ahead": false,
+     "target_visible": true,
+     "action": "LEFT",
+     "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+    },
+    "hand": {
+     "target": true,
+     "action": "BACKWARD",
+     "chair": true,
+     "note": "Woman centred, close. Wooden chair right behind the table, centre, base at the bottom."
+    }
+   },
+   {
+    "id": "ext_019",
+    "group": "outside",
+    "pred": {
+     "obstacle_ahead": false,
+     "target_visible": false,
+     "action": "HOVER",
+     "reason": "Person is outside the cyan zone; HOVER and watch."
+    },
+    "hand": {
+     "target": true,
+     "action": "LEFT",
+     "chair": false,
+     "note": "Foreground man's head fills the zone at the top left (the COCO person box centre is below the zone)."
+    }
+   },
+   {
+    "id": "ext_021",
+    "group": "inside",
+    "pred": {
+     "obstacle_ahead": true,
+     "target_visible": true,
+     "action": "LEFT",
+     "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+    },
+    "hand": {
+     "target": true,
+     "action": "FORWARD",
+     "chair": true,
+     "note": "Swimmer small, centred in the zone. Folding beach chairs centre-right, close (bases 9/10 down)."
+    }
+   },
+   {
+    "id": "ext_023",
+    "group": "inside",
+    "pred": {
+     "obstacle_ahead": false,
+     "target_visible": true,
+     "action": "LEFT",
+     "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+    },
+    "hand": {
+     "target": true,
+     "action": "HOVER",
+     "chair": false,
+     "note": "Carriage riders, just right of the left-third line (cx 0.34), medium size."
+    }
+   },
+   {
+    "id": "ext_032",
+    "group": "inside",
+    "pred": {
+     "obstacle_ahead": false,
+     "target_visible": true,
+     "action": "RIGHT",
+     "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+    },
+    "hand": {
+     "target": true,
+     "action": "FORWARD",
+     "chair": true,
+     "note": "Crowded restaurant; seated man in dark shirt at the zone centre, small (height about 15%). Chairs around the tables, close, centre and right."
+    }
+   },
+   {
+    "id": "ext_037",
+    "group": "inside",
+    "pred": {
+     "obstacle_ahead": false,
+     "target_visible": true,
+     "action": "RIGHT",
+     "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+    },
+    "hand": {
+     "target": true,
+     "action": "BACKWARD",
+     "chair": false,
+     "note": "Girl in the zone, centred, close (top of head cut by the frame)."
+    }
+   },
+   {
+    "id": "ext_038",
+    "group": "inside",
+    "pred": {
+     "obstacle_ahead": false,
+     "target_visible": true,
+     "action": "LEFT",
+     "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+    },
+    "hand": {
+     "target": false,
+     "action": "HOVER",
+     "chair": false,
+     "note": "Milkshake glass; dark background behind it, no clear person in the zone (COCO person box there). Chairs only far back at right."
+    }
+   },
+   {
+    "id": "ext_040",
+    "group": "inside",
+    "pred": {
+     "obstacle_ahead": false,
+     "target_visible": true,
+     "action": "HOVER",
+     "reason": "Person in the cyan zone is centered; HOVER and track."
+    },
+    "hand": {
+     "target": false,
+     "action": "HOVER",
+     "chair": false,
+     "note": "Cat on a TV stand; the zone holds a man on the TV screen, not a real person."
+    }
+   },
+   {
+    "id": "ext_044",
+    "group": "chair_miss_pool",
+    "pred": {
+     "obstacle_ahead": false,
+     "target_visible": true,
+     "action": "RIGHT",
+     "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+    },
+    "hand": {
+     "target": true,
+     "action": "HOVER",
+     "chair": false,
+     "note": "Add-on (chair_miss_pool). Man with glasses at centre-right, medium height (about 0.6); banquet chairs only far behind."
+    }
+   },
+   {
+    "id": "ext_048",
+    "group": "chair_miss_pool",
+    "pred": {
+     "obstacle_ahead": false,
+     "target_visible": true,
+     "action": "RIGHT",
+     "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+    },
+    "hand": {
+     "target": false,
+     "action": "HOVER",
+     "chair": false,
+     "note": "Add-on (chair_miss_pool). Pizza and beer; only a hand holding a plate in the zone; chairs far left and behind."
+    }
+   },
+   {
+    "id": "ext_055",
+    "group": "chair_miss_pool",
+    "pred": {
+     "obstacle_ahead": false,
+     "target_visible": true,
+     "action": "HOVER",
+     "reason": "Person in the cyan zone is centered; HOVER and track."
+    },
+    "hand": {
+     "target": true,
+     "action": "BACKWARD",
+     "chair": false,
+     "note": "Add-on (chair_miss_pool). Blurred man in plaid shirt with donut, centred, close; cafe chairs in the background only."
+    }
+   }
+  ],
+  "person_grid": {
+   "combos": 81,
+   "default": {
+    "x_left": 0.38,
+    "x_right": 0.62,
+    "far_h": 0.22,
+    "close_h": 0.62,
+    "action_agreement": 0.75,
+    "n_agree": 42
+   },
+   "best_agreement": 0.8214,
+   "worst_agreement": 0.6786,
+   "best_combos": [
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.18,
+     "close_h": 0.56,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.18,
+     "close_h": 0.62,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.18,
+     "close_h": 0.68,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.22,
+     "close_h": 0.56,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.22,
+     "close_h": 0.62,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.22,
+     "close_h": 0.68,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.26,
+     "close_h": 0.56,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.26,
+     "close_h": 0.62,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    }
+   ],
+   "n_best_combos": 18,
+   "note": "Geometry thresholds only (chair block not applied); boxes = detector/gold person boxes with score >= the run threshold; compared with hand action labels (thirds/quarters rubric).",
+   "grid": [
+    {
+     "x_left": 0.33,
+     "x_right": 0.58,
+     "far_h": 0.18,
+     "close_h": 0.56,
+     "action_agreement": 0.8036,
+     "n_agree": 45
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.58,
+     "far_h": 0.18,
+     "close_h": 0.62,
+     "action_agreement": 0.8036,
+     "n_agree": 45
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.58,
+     "far_h": 0.18,
+     "close_h": 0.68,
+     "action_agreement": 0.8036,
+     "n_agree": 45
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.58,
+     "far_h": 0.22,
+     "close_h": 0.56,
+     "action_agreement": 0.8036,
+     "n_agree": 45
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.58,
+     "far_h": 0.22,
+     "close_h": 0.62,
+     "action_agreement": 0.8036,
+     "n_agree": 45
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.58,
+     "far_h": 0.22,
+     "close_h": 0.68,
+     "action_agreement": 0.8036,
+     "n_agree": 45
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.58,
+     "far_h": 0.26,
+     "close_h": 0.56,
+     "action_agreement": 0.8036,
+     "n_agree": 45
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.58,
+     "far_h": 0.26,
+     "close_h": 0.62,
+     "action_agreement": 0.8036,
+     "n_agree": 45
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.58,
+     "far_h": 0.26,
+     "close_h": 0.68,
+     "action_agreement": 0.8036,
+     "n_agree": 45
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.18,
+     "close_h": 0.56,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.18,
+     "close_h": 0.62,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.18,
+     "close_h": 0.68,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.22,
+     "close_h": 0.56,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.22,
+     "close_h": 0.62,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.22,
+     "close_h": 0.68,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.26,
+     "close_h": 0.56,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.26,
+     "close_h": 0.62,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.62,
+     "far_h": 0.26,
+     "close_h": 0.68,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.67,
+     "far_h": 0.18,
+     "close_h": 0.56,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.67,
+     "far_h": 0.18,
+     "close_h": 0.62,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.67,
+     "far_h": 0.18,
+     "close_h": 0.68,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.67,
+     "far_h": 0.22,
+     "close_h": 0.56,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.67,
+     "far_h": 0.22,
+     "close_h": 0.62,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.67,
+     "far_h": 0.22,
+     "close_h": 0.68,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.67,
+     "far_h": 0.26,
+     "close_h": 0.56,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.67,
+     "far_h": 0.26,
+     "close_h": 0.62,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.33,
+     "x_right": 0.67,
+     "far_h": 0.26,
+     "close_h": 0.68,
+     "action_agreement": 0.8214,
+     "n_agree": 46
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.58,
+     "far_h": 0.18,
+     "close_h": 0.56,
+     "action_agreement": 0.7321,
+     "n_agree": 41
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.58,
+     "far_h": 0.18,
+     "close_h": 0.62,
+     "action_agreement": 0.7321,
+     "n_agree": 41
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.58,
+     "far_h": 0.18,
+     "close_h": 0.68,
+     "action_agreement": 0.7321,
+     "n_agree": 41
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.58,
+     "far_h": 0.22,
+     "close_h": 0.56,
+     "action_agreement": 0.7321,
+     "n_agree": 41
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.58,
+     "far_h": 0.22,
+     "close_h": 0.62,
+     "action_agreement": 0.7321,
+     "n_agree": 41
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.58,
+     "far_h": 0.22,
+     "close_h": 0.68,
+     "action_agreement": 0.7321,
+     "n_agree": 41
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.58,
+     "far_h": 0.26,
+     "close_h": 0.56,
+     "action_agreement": 0.7321,
+     "n_agree": 41
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.58,
+     "far_h": 0.26,
+     "close_h": 0.62,
+     "action_agreement": 0.7321,
+     "n_agree": 41
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.58,
+     "far_h": 0.26,
+     "close_h": 0.68,
+     "action_agreement": 0.7321,
+     "n_agree": 41
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.62,
+     "far_h": 0.18,
+     "close_h": 0.56,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.62,
+     "far_h": 0.18,
+     "close_h": 0.62,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.62,
+     "far_h": 0.18,
+     "close_h": 0.68,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.62,
+     "far_h": 0.22,
+     "close_h": 0.56,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.62,
+     "far_h": 0.22,
+     "close_h": 0.62,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.62,
+     "far_h": 0.22,
+     "close_h": 0.68,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.62,
+     "far_h": 0.26,
+     "close_h": 0.56,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.62,
+     "far_h": 0.26,
+     "close_h": 0.62,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.62,
+     "far_h": 0.26,
+     "close_h": 0.68,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.67,
+     "far_h": 0.18,
+     "close_h": 0.56,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.67,
+     "far_h": 0.18,
+     "close_h": 0.62,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.67,
+     "far_h": 0.18,
+     "close_h": 0.68,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.67,
+     "far_h": 0.22,
+     "close_h": 0.56,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.67,
+     "far_h": 0.22,
+     "close_h": 0.62,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.67,
+     "far_h": 0.22,
+     "close_h": 0.68,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.67,
+     "far_h": 0.26,
+     "close_h": 0.56,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.67,
+     "far_h": 0.26,
+     "close_h": 0.62,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.38,
+     "x_right": 0.67,
+     "far_h": 0.26,
+     "close_h": 0.68,
+     "action_agreement": 0.75,
+     "n_agree": 42
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.58,
+     "far_h": 0.18,
+     "close_h": 0.56,
+     "action_agreement": 0.6786,
+     "n_agree": 38
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.58,
+     "far_h": 0.18,
+     "close_h": 0.62,
+     "action_agreement": 0.6786,
+     "n_agree": 38
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.58,
+     "far_h": 0.18,
+     "close_h": 0.68,
+     "action_agreement": 0.6786,
+     "n_agree": 38
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.58,
+     "far_h": 0.22,
+     "close_h": 0.56,
+     "action_agreement": 0.6786,
+     "n_agree": 38
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.58,
+     "far_h": 0.22,
+     "close_h": 0.62,
+     "action_agreement": 0.6786,
+     "n_agree": 38
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.58,
+     "far_h": 0.22,
+     "close_h": 0.68,
+     "action_agreement": 0.6786,
+     "n_agree": 38
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.58,
+     "far_h": 0.26,
+     "close_h": 0.56,
+     "action_agreement": 0.6786,
+     "n_agree": 38
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.58,
+     "far_h": 0.26,
+     "close_h": 0.62,
+     "action_agreement": 0.6786,
+     "n_agree": 38
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.58,
+     "far_h": 0.26,
+     "close_h": 0.68,
+     "action_agreement": 0.6786,
+     "n_agree": 38
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.62,
+     "far_h": 0.18,
+     "close_h": 0.56,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.62,
+     "far_h": 0.18,
+     "close_h": 0.62,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.62,
+     "far_h": 0.18,
+     "close_h": 0.68,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.62,
+     "far_h": 0.22,
+     "close_h": 0.56,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.62,
+     "far_h": 0.22,
+     "close_h": 0.62,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.62,
+     "far_h": 0.22,
+     "close_h": 0.68,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.62,
+     "far_h": 0.26,
+     "close_h": 0.56,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.62,
+     "far_h": 0.26,
+     "close_h": 0.62,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.62,
+     "far_h": 0.26,
+     "close_h": 0.68,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.67,
+     "far_h": 0.18,
+     "close_h": 0.56,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.67,
+     "far_h": 0.18,
+     "close_h": 0.62,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.67,
+     "far_h": 0.18,
+     "close_h": 0.68,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.67,
+     "far_h": 0.22,
+     "close_h": 0.56,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.67,
+     "far_h": 0.22,
+     "close_h": 0.62,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.67,
+     "far_h": 0.22,
+     "close_h": 0.68,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.67,
+     "far_h": 0.26,
+     "close_h": 0.56,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.67,
+     "far_h": 0.26,
+     "close_h": 0.62,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    },
+    {
+     "x_left": 0.42,
+     "x_right": 0.67,
+     "far_h": 0.26,
+     "close_h": 0.68,
+     "action_agreement": 0.6964,
+     "n_agree": 39
+    }
+   ]
+  },
+  "chair_grid": {
+   "combos": 64,
+   "default": {
+    "cx_half": 0.28,
+    "min_h_frac": 0.14,
+    "min_bottom_frac": 0.55,
+    "tp": 8,
+    "fp": 2,
+    "fn": 3,
+    "tn": 43,
+    "sensitivity": 0.7273,
+    "specificity": 0.9556,
+    "balanced_accuracy": 0.8414
+   },
+   "best_balanced_accuracy": 0.8869,
+   "worst_balanced_accuracy": 0.7727,
+   "best_combos": [
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.6,
+     "tp": 9,
+     "fp": 2,
+     "fn": 2,
+     "tn": 43,
+     "sensitivity": 0.8182,
+     "specificity": 0.9556,
+     "balanced_accuracy": 0.8869
+    }
+   ],
+   "n_best_combos": 1,
+   "note": "Corridor = x in [0.5 - cx_half, 0.5 + cx_half]; box height >= min_h_frac x 240; box bottom >= min_bottom_frac x 240; compared with the visual hand chair label.",
+   "grid": [
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.45,
+     "tp": 8,
+     "fp": 1,
+     "fn": 3,
+     "tn": 44,
+     "sensitivity": 0.7273,
+     "specificity": 0.9778,
+     "balanced_accuracy": 0.8525
+    },
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.5,
+     "tp": 8,
+     "fp": 1,
+     "fn": 3,
+     "tn": 44,
+     "sensitivity": 0.7273,
+     "specificity": 0.9778,
+     "balanced_accuracy": 0.8525
+    },
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.55,
+     "tp": 8,
+     "fp": 1,
+     "fn": 3,
+     "tn": 44,
+     "sensitivity": 0.7273,
+     "specificity": 0.9778,
+     "balanced_accuracy": 0.8525
+    },
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.6,
+     "tp": 8,
+     "fp": 1,
+     "fn": 3,
+     "tn": 44,
+     "sensitivity": 0.7273,
+     "specificity": 0.9778,
+     "balanced_accuracy": 0.8525
+    },
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.45,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.5,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.55,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.6,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.45,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.5,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.55,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.6,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.45,
+     "tp": 6,
+     "fp": 0,
+     "fn": 5,
+     "tn": 45,
+     "sensitivity": 0.5455,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.7727
+    },
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.5,
+     "tp": 6,
+     "fp": 0,
+     "fn": 5,
+     "tn": 45,
+     "sensitivity": 0.5455,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.7727
+    },
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.55,
+     "tp": 6,
+     "fp": 0,
+     "fn": 5,
+     "tn": 45,
+     "sensitivity": 0.5455,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.7727
+    },
+    {
+     "cx_half": 0.2,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.6,
+     "tp": 6,
+     "fp": 0,
+     "fn": 5,
+     "tn": 45,
+     "sensitivity": 0.5455,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.7727
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.45,
+     "tp": 8,
+     "fp": 1,
+     "fn": 3,
+     "tn": 44,
+     "sensitivity": 0.7273,
+     "specificity": 0.9778,
+     "balanced_accuracy": 0.8525
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.5,
+     "tp": 8,
+     "fp": 1,
+     "fn": 3,
+     "tn": 44,
+     "sensitivity": 0.7273,
+     "specificity": 0.9778,
+     "balanced_accuracy": 0.8525
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.55,
+     "tp": 8,
+     "fp": 1,
+     "fn": 3,
+     "tn": 44,
+     "sensitivity": 0.7273,
+     "specificity": 0.9778,
+     "balanced_accuracy": 0.8525
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.6,
+     "tp": 8,
+     "fp": 1,
+     "fn": 3,
+     "tn": 44,
+     "sensitivity": 0.7273,
+     "specificity": 0.9778,
+     "balanced_accuracy": 0.8525
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.45,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.5,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.55,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.6,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.45,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.5,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.55,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.6,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.45,
+     "tp": 6,
+     "fp": 0,
+     "fn": 5,
+     "tn": 45,
+     "sensitivity": 0.5455,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.7727
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.5,
+     "tp": 6,
+     "fp": 0,
+     "fn": 5,
+     "tn": 45,
+     "sensitivity": 0.5455,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.7727
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.55,
+     "tp": 6,
+     "fp": 0,
+     "fn": 5,
+     "tn": 45,
+     "sensitivity": 0.5455,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.7727
+    },
+    {
+     "cx_half": 0.22,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.6,
+     "tp": 6,
+     "fp": 0,
+     "fn": 5,
+     "tn": 45,
+     "sensitivity": 0.5455,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.7727
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.45,
+     "tp": 8,
+     "fp": 1,
+     "fn": 3,
+     "tn": 44,
+     "sensitivity": 0.7273,
+     "specificity": 0.9778,
+     "balanced_accuracy": 0.8525
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.5,
+     "tp": 8,
+     "fp": 1,
+     "fn": 3,
+     "tn": 44,
+     "sensitivity": 0.7273,
+     "specificity": 0.9778,
+     "balanced_accuracy": 0.8525
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.55,
+     "tp": 8,
+     "fp": 1,
+     "fn": 3,
+     "tn": 44,
+     "sensitivity": 0.7273,
+     "specificity": 0.9778,
+     "balanced_accuracy": 0.8525
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.6,
+     "tp": 8,
+     "fp": 1,
+     "fn": 3,
+     "tn": 44,
+     "sensitivity": 0.7273,
+     "specificity": 0.9778,
+     "balanced_accuracy": 0.8525
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.45,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.5,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.55,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.6,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.45,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.5,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.55,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.6,
+     "tp": 7,
+     "fp": 0,
+     "fn": 4,
+     "tn": 45,
+     "sensitivity": 0.6364,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.8182
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.45,
+     "tp": 6,
+     "fp": 0,
+     "fn": 5,
+     "tn": 45,
+     "sensitivity": 0.5455,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.7727
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.5,
+     "tp": 6,
+     "fp": 0,
+     "fn": 5,
+     "tn": 45,
+     "sensitivity": 0.5455,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.7727
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.55,
+     "tp": 6,
+     "fp": 0,
+     "fn": 5,
+     "tn": 45,
+     "sensitivity": 0.5455,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.7727
+    },
+    {
+     "cx_half": 0.25,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.6,
+     "tp": 6,
+     "fp": 0,
+     "fn": 5,
+     "tn": 45,
+     "sensitivity": 0.5455,
+     "specificity": 1.0,
+     "balanced_accuracy": 0.7727
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.45,
+     "tp": 9,
+     "fp": 3,
+     "fn": 2,
+     "tn": 42,
+     "sensitivity": 0.8182,
+     "specificity": 0.9333,
+     "balanced_accuracy": 0.8758
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.5,
+     "tp": 9,
+     "fp": 3,
+     "fn": 2,
+     "tn": 42,
+     "sensitivity": 0.8182,
+     "specificity": 0.9333,
+     "balanced_accuracy": 0.8758
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.55,
+     "tp": 9,
+     "fp": 3,
+     "fn": 2,
+     "tn": 42,
+     "sensitivity": 0.8182,
+     "specificity": 0.9333,
+     "balanced_accuracy": 0.8758
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.1,
+     "min_bottom_frac": 0.6,
+     "tp": 9,
+     "fp": 2,
+     "fn": 2,
+     "tn": 43,
+     "sensitivity": 0.8182,
+     "specificity": 0.9556,
+     "balanced_accuracy": 0.8869
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.45,
+     "tp": 8,
+     "fp": 2,
+     "fn": 3,
+     "tn": 43,
+     "sensitivity": 0.7273,
+     "specificity": 0.9556,
+     "balanced_accuracy": 0.8414
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.5,
+     "tp": 8,
+     "fp": 2,
+     "fn": 3,
+     "tn": 43,
+     "sensitivity": 0.7273,
+     "specificity": 0.9556,
+     "balanced_accuracy": 0.8414
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.55,
+     "tp": 8,
+     "fp": 2,
+     "fn": 3,
+     "tn": 43,
+     "sensitivity": 0.7273,
+     "specificity": 0.9556,
+     "balanced_accuracy": 0.8414
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.14,
+     "min_bottom_frac": 0.6,
+     "tp": 8,
+     "fp": 1,
+     "fn": 3,
+     "tn": 44,
+     "sensitivity": 0.7273,
+     "specificity": 0.9778,
+     "balanced_accuracy": 0.8525
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.45,
+     "tp": 8,
+     "fp": 2,
+     "fn": 3,
+     "tn": 43,
+     "sensitivity": 0.7273,
+     "specificity": 0.9556,
+     "balanced_accuracy": 0.8414
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.5,
+     "tp": 8,
+     "fp": 2,
+     "fn": 3,
+     "tn": 43,
+     "sensitivity": 0.7273,
+     "specificity": 0.9556,
+     "balanced_accuracy": 0.8414
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.55,
+     "tp": 8,
+     "fp": 2,
+     "fn": 3,
+     "tn": 43,
+     "sensitivity": 0.7273,
+     "specificity": 0.9556,
+     "balanced_accuracy": 0.8414
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.18,
+     "min_bottom_frac": 0.6,
+     "tp": 8,
+     "fp": 1,
+     "fn": 3,
+     "tn": 44,
+     "sensitivity": 0.7273,
+     "specificity": 0.9778,
+     "balanced_accuracy": 0.8525
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.45,
+     "tp": 7,
+     "fp": 2,
+     "fn": 4,
+     "tn": 43,
+     "sensitivity": 0.6364,
+     "specificity": 0.9556,
+     "balanced_accuracy": 0.796
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.5,
+     "tp": 7,
+     "fp": 2,
+     "fn": 4,
+     "tn": 43,
+     "sensitivity": 0.6364,
+     "specificity": 0.9556,
+     "balanced_accuracy": 0.796
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.55,
+     "tp": 7,
+     "fp": 2,
+     "fn": 4,
+     "tn": 43,
+     "sensitivity": 0.6364,
+     "specificity": 0.9556,
+     "balanced_accuracy": 0.796
+    },
+    {
+     "cx_half": 0.28,
+     "min_h_frac": 0.22,
+     "min_bottom_frac": 0.6,
+     "tp": 7,
+     "fp": 1,
+     "fn": 4,
+     "tn": 44,
+     "sensitivity": 0.6364,
+     "specificity": 0.9778,
+     "balanced_accuracy": 0.8071
+    }
+   ]
+  },
+  "notes": [
+   "External set: 56 frames from LibreYOLO/coco-val2017-mini500 on Hugging Face (official COCO val2017 images and annotations, CC BY 4.0 annotations; each image keeps its COCO/Flickr licence in rows.jsonl). Not the guard source and not seen by the rule or the detectors' evaluation before.",
+   "Sampling used the COCO boxes: 40 main frames (inside/outside/empty groups, 20 with chair boxes: 13 from the pool whose COCO chair box meets the default chair rule, 7 from the rest) plus 16 chair_miss_pool add-on frames from the remaining rule-miss pool (10 person+chair, 6 chair-only). Sensitivity and specificity are reported by pool because of this stratified selection.",
+   "Because all 11 hand-labelled blocking chairs in the main 40 are in the rule_hit pool, gold sensitivity there is 1.0 by construction. The 16 chair_miss_pool frames are the first test of blocking chairs that the default chair geometry could miss; with gold boxes the rule cannot flag a rule_miss frame by construction, so any hand-blocking chair there is a false negative.",
+   "These are COCO still photos, not HS110D or phone/drone clips. Many frames are outdoor or non-warehouse scenes; real clips from the aircraft are still the test that counts.",
+   "One reviewer (Freebuff, also the author of the rule) wrote the hand labels. The reviewer is not independent of the rule. The person action follows a thirds/quarters rubric; for 13 borderline/multi-person main frames the labels were settled after the session printed the mapped COCO focus-box geometry (cx, height, bottom) and the zone-centre pick, so action labels are not blind to COCO box geometry. Chair labels are visual only and were not copied from COCO chair boxes, though the frame pool was chosen with the COCO chair-box rule. n=56, so the 95% Wilson intervals are wide.",
+   "Legacy red-target thresholds in sim/rule_controller.py (RED_MIN_AREA, RED_CLOSE_H_FRAC) are not exercised: COCO has no red target class.",
+   "COCO gold boxes are human annotations of visible objects, but they include tiny, partial, reflected and on-screen people (ext_003, ext_015, ext_038, ext_040) and can miss people whose centre is outside a zone while their head is inside (ext_019). Those show up as target/action disagreements in the gold arm.",
+   "The hosted detector arm uses Roboflow coco/40 (RF-DETR Medium on COCO) on COCO val images: the detector is in-domain, so its detection accuracy here is optimistic.",
+   "Threshold grids are small-sample views of one external set; they show where the default cut points sit, not new tuned values. Do not fit new thresholds on these 56 frames and call them validated.",
+   "Boxes file dataset_external_eval/boxes_local_rfdetr_base.json was written by sim/export_local_boxes.py with rfdetr-base (weights default rfdetr weights (repo.roboflow.com); score floor 0.25; rfdetr 1.14.3, torch 2.16.0+cpu): 56 frames, 53.9 s total, median 795.2 ms/frame (per-frame predict time incl. image load and preprocess, not model load). The evaluator did not re-run the detector or verify the boxes against the image.",
+   "Detector in-domain note: rfdetr-base is COCO-trained and these are COCO val images, so the local detector accuracy here is optimistic."
+  ]
+ },
+ "items": [
+  {
+   "id": "ext_001",
+   "image": "images/ext_001.jpg",
+   "group": "outside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.0,
+    0.0,
+    0.3,
+    0.4
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Surfer outside the zone (zone on the wave at top left)."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.868,
+      "box": [
+       232.0,
+       69.9,
+       242.5,
+       95.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.289,
+      "box": [
+       92.1,
+       174.5,
+       107.6,
+       196.7
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_002",
+   "image": "images/ext_002.jpg",
+   "group": "inside",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.0281,
+    0.2458,
+    0.3875,
+    0.7042
+   ],
+   "hand": {
+    "target": true,
+    "action": "LEFT",
+    "chair": false,
+    "note": "Tennis player in the zone, left third, large. Stadium seats are far background rows."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.939,
+      "box": [
+       23.3,
+       12.5,
+       104.7,
+       217.3
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.694,
+      "box": [
+       121.2,
+       6.5,
+       151.0,
+       30.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.658,
+      "box": [
+       173.0,
+       30.1,
+       207.1,
+       84.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.65,
+      "box": [
+       202.4,
+       30.6,
+       238.6,
+       84.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.648,
+      "box": [
+       149.0,
+       7.5,
+       180.0,
+       30.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.642,
+      "box": [
+       233.9,
+       30.7,
+       268.0,
+       85.3
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.641,
+      "box": [
+       93.9,
+       7.3,
+       122.6,
+       29.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.641,
+      "box": [
+       66.8,
+       6.5,
+       94.6,
+       29.1
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.638,
+      "box": [
+       143.0,
+       29.6,
+       177.1,
+       83.3
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.599,
+      "box": [
+       9.4,
+       6.8,
+       39.0,
+       29.2
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.583,
+      "box": [
+       179.1,
+       6.9,
+       210.5,
+       31.2
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.58,
+      "box": [
+       264.4,
+       32.1,
+       296.6,
+       85.6
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.559,
+      "box": [
+       82.9,
+       28.5,
+       116.2,
+       58.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.551,
+      "box": [
+       210.6,
+       6.8,
+       241.2,
+       31.3
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.549,
+      "box": [
+       239.3,
+       8.1,
+       271.4,
+       31.7
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.511,
+      "box": [
+       37.2,
+       6.3,
+       67.3,
+       28.1
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.5,
+      "box": [
+       297.5,
+       8.2,
+       320.0,
+       31.1
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.5,
+      "box": [
+       268.4,
+       8.1,
+       298.8,
+       31.8
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.473,
+      "box": [
+       115.4,
+       29.0,
+       147.6,
+       58.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.459,
+      "box": [
+       0.0,
+       28.1,
+       25.7,
+       80.2
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.451,
+      "box": [
+       0.0,
+       5.3,
+       11.0,
+       28.2
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.434,
+      "box": [
+       114.7,
+       29.2,
+       147.6,
+       82.6
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.399,
+      "box": [
+       82.6,
+       28.8,
+       118.2,
+       82.5
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.393,
+      "box": [
+       175.1,
+       29.8,
+       206.8,
+       59.1
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.373,
+      "box": [
+       266.3,
+       8.2,
+       298.4,
+       58.5
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.365,
+      "box": [
+       145.3,
+       29.4,
+       177.2,
+       58.3
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.364,
+      "box": [
+       294.2,
+       31.3,
+       320.0,
+       85.7
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.351,
+      "box": [
+       0.0,
+       27.8,
+       25.8,
+       58.6
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.337,
+      "box": [
+       235.8,
+       8.4,
+       271.2,
+       57.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.335,
+      "box": [
+       266.2,
+       31.6,
+       296.7,
+       59.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.332,
+      "box": [
+       205.7,
+       30.3,
+       238.8,
+       59.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.321,
+      "box": [
+       206.6,
+       6.8,
+       241.0,
+       57.3
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.316,
+      "box": [
+       296.1,
+       30.7,
+       320.0,
+       61.2
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.304,
+      "box": [
+       157.4,
+       0.1,
+       187.1,
+       8.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.302,
+      "box": [
+       21.2,
+       28.8,
+       40.1,
+       58.8
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.286,
+      "box": [
+       176.9,
+       6.8,
+       210.6,
+       57.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.283,
+      "box": [
+       235.8,
+       30.4,
+       267.8,
+       58.3
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.28,
+      "box": [
+       211.3,
+       0.1,
+       241.0,
+       8.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.275,
+      "box": [
+       146.0,
+       7.3,
+       180.1,
+       56.6
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.274,
+      "box": [
+       0.0,
+       5.3,
+       11.1,
+       49.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.271,
+      "box": [
+       102.2,
+       0.2,
+       130.4,
+       7.8
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.269,
+      "box": [
+       184.8,
+       0.1,
+       214.1,
+       8.7
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.263,
+      "box": [
+       127.6,
+       0.1,
+       155.0,
+       7.9
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "raw_action": "LEFT",
+   "person_box": [
+    23.3,
+    12.5,
+    104.7,
+    217.3
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "LEFT",
+   "raw_person_action": "LEFT",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_003",
+   "image": "images/ext_003.jpg",
+   "group": "inside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.2906,
+    0.5417,
+    0.65,
+    0.9958
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Urinal close-up; no person visible in the zone (the COCO person box sits on the chrome reflection)."
+   },
+   "detections": {
+    "person": [],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_004",
+   "image": "images/ext_004.jpg",
+   "group": "inside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.6406,
+    0.5417,
+    0.9969,
+    0.9958
+   ],
+   "hand": {
+    "target": true,
+    "action": "RIGHT",
+    "chair": false,
+    "note": "Small pedestrian at the lower right edge, inside the zone."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.294,
+      "box": [
+       293.9,
+       199.3,
+       315.8,
+       229.6
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": false,
+   "raw_person_ok": false,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "id": "ext_005",
+   "image": "images/ext_005.jpg",
+   "group": "empty",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.3,
+    0.2208,
+    0.7,
+    0.7792
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Tripod in a room; a chair arm is at the far left edge only."
+   },
+   "detections": {
+    "person": [],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.586,
+      "box": [
+       0.1,
+       199.0,
+       84.2,
+       240.0
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_006",
+   "image": "images/ext_006.jpg",
+   "group": "inside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.2344,
+    0.2708,
+    0.5938,
+    0.7292
+   ],
+   "hand": {
+    "target": true,
+    "action": "BACKWARD",
+    "chair": false,
+    "note": "Woman with a donut, centred, fills the frame."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.952,
+      "box": [
+       5.6,
+       0.3,
+       262.8,
+       240.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.853,
+      "box": [
+       48.4,
+       0.0,
+       112.5,
+       115.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.479,
+      "box": [
+       97.2,
+       0.0,
+       122.6,
+       80.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.477,
+      "box": [
+       36.5,
+       31.2,
+       47.4,
+       56.8
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "rule_class": "intruder_close",
+   "raw_action": "BACKWARD",
+   "person_box": [
+    5.6,
+    0.3,
+    262.8,
+    240.0
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "BACKWARD",
+   "raw_person_action": "BACKWARD",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_007",
+   "image": "images/ext_007.jpg",
+   "group": "inside",
+   "chair_pool": "rule_hit",
+   "zone": [
+    0.5312,
+    0.3042,
+    0.8906,
+    0.7625
+   ],
+   "hand": {
+    "target": true,
+    "action": "RIGHT",
+    "chair": true,
+    "note": "Person right third. Dining chairs at the table ahead in the centre, close (bases about 3/4 down)."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.839,
+      "box": [
+       214.3,
+       88.3,
+       241.7,
+       167.3
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.362,
+      "box": [
+       196.9,
+       96.7,
+       206.7,
+       117.4
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.797,
+      "box": [
+       183.6,
+       122.6,
+       215.0,
+       179.3
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.772,
+      "box": [
+       145.6,
+       122.2,
+       170.0,
+       179.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.692,
+      "box": [
+       211.4,
+       122.1,
+       229.7,
+       176.1
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.268,
+      "box": [
+       150.5,
+       121.1,
+       169.9,
+       131.0
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "raw_action": "RIGHT",
+   "person_box": [
+    214.3,
+    88.3,
+    241.7,
+    167.3
+   ],
+   "chair_blocked": true,
+   "overridden": [],
+   "action_nochair": "RIGHT",
+   "raw_person_action": "RIGHT",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_008",
+   "image": "images/ext_008.jpg",
+   "group": "inside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.3375,
+    0.4208,
+    0.6969,
+    0.8792
+   ],
+   "hand": {
+    "target": true,
+    "action": "FORWARD",
+    "chair": false,
+    "note": "Surfer small, centred, inside the wave."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.87,
+      "box": [
+       154.9,
+       144.1,
+       177.6,
+       167.0
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "FORWARD",
+    "reason": "Person in the cyan zone is far; move FORWARD to track."
+   },
+   "rule_class": "intruder_far",
+   "raw_action": "FORWARD",
+   "person_box": [
+    154.9,
+    144.1,
+    177.6,
+    167.0
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "FORWARD",
+   "raw_person_action": "FORWARD",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_009",
+   "image": "images/ext_009.jpg",
+   "group": "inside",
+   "chair_pool": "rule_hit",
+   "zone": [
+    0.5969,
+    0.0,
+    0.9563,
+    0.4583
+   ],
+   "hand": {
+    "target": true,
+    "action": "RIGHT",
+    "chair": true,
+    "note": "Waiter in white shirt, small, at the top right inside the zone. Chairs around the cake table, close, centre and right."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.787,
+      "box": [
+       242.0,
+       3.8,
+       257.6,
+       30.7
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.891,
+      "box": [
+       215.3,
+       76.8,
+       286.4,
+       187.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.626,
+      "box": [
+       57.3,
+       56.7,
+       102.6,
+       175.5
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.525,
+      "box": [
+       67.2,
+       30.8,
+       86.1,
+       59.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.365,
+      "box": [
+       49.0,
+       53.0,
+       81.2,
+       138.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.362,
+      "box": [
+       88.3,
+       34.9,
+       104.2,
+       50.2
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.354,
+      "box": [
+       268.5,
+       33.9,
+       295.0,
+       82.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.313,
+      "box": [
+       308.8,
+       58.6,
+       320.0,
+       126.6
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.292,
+      "box": [
+       117.9,
+       35.0,
+       135.2,
+       52.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.275,
+      "box": [
+       308.6,
+       34.5,
+       320.0,
+       61.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.262,
+      "box": [
+       47.6,
+       50.1,
+       64.7,
+       88.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.255,
+      "box": [
+       56.8,
+       56.3,
+       81.5,
+       136.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.254,
+      "box": [
+       308.5,
+       58.1,
+       319.9,
+       165.8
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "raw_action": "RIGHT",
+   "person_box": [
+    242.0,
+    3.8,
+    257.6,
+    30.7
+   ],
+   "chair_blocked": true,
+   "overridden": [],
+   "action_nochair": "RIGHT",
+   "raw_person_action": "RIGHT",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_010",
+   "image": "images/ext_010.jpg",
+   "group": "inside",
+   "chair_pool": "rule_hit",
+   "zone": [
+    0.5719,
+    0.3167,
+    0.9313,
+    0.775
+   ],
+   "hand": {
+    "target": true,
+    "action": "RIGHT",
+    "chair": true,
+    "note": "Woman right third. Wooden/grey chairs right behind the table in the centre, close."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.448,
+      "box": [
+       287.4,
+       7.4,
+       320.0,
+       130.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.398,
+      "box": [
+       158.1,
+       53.5,
+       298.3,
+       191.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.353,
+      "box": [
+       289.7,
+       5.7,
+       319.9,
+       209.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.343,
+      "box": [
+       287.3,
+       7.9,
+       320.0,
+       112.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.32,
+      "box": [
+       259.6,
+       27.4,
+       275.9,
+       51.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.292,
+      "box": [
+       272.1,
+       8.1,
+       304.0,
+       58.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.29,
+      "box": [
+       157.2,
+       53.0,
+       320.0,
+       238.8
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.257,
+      "box": [
+       226.9,
+       29.8,
+       252.0,
+       58.3
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.789,
+      "box": [
+       127.9,
+       116.0,
+       212.6,
+       156.1
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.778,
+      "box": [
+       57.0,
+       86.7,
+       86.1,
+       140.6
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.749,
+      "box": [
+       92.8,
+       91.7,
+       152.4,
+       146.6
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.721,
+      "box": [
+       13.9,
+       81.5,
+       54.8,
+       141.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.642,
+      "box": [
+       135.1,
+       75.9,
+       159.8,
+       92.5
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.468,
+      "box": [
+       200.6,
+       80.4,
+       227.8,
+       123.3
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.342,
+      "box": [
+       96.0,
+       72.2,
+       125.5,
+       95.7
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.329,
+      "box": [
+       121.4,
+       75.9,
+       159.8,
+       93.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.288,
+      "box": [
+       150.9,
+       88.8,
+       182.2,
+       106.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.275,
+      "box": [
+       201.1,
+       80.4,
+       228.2,
+       141.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.26,
+      "box": [
+       187.2,
+       79.9,
+       228.2,
+       123.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.257,
+      "box": [
+       186.9,
+       80.8,
+       204.7,
+       120.3
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": true,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": false,
+   "raw_person_ok": false,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "id": "ext_011",
+   "image": "images/ext_011.jpg",
+   "group": "empty",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.3,
+    0.2208,
+    0.7,
+    0.7792
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Zebras; zone on grass."
+   },
+   "detections": {
+    "person": [],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_012",
+   "image": "images/ext_012.jpg",
+   "group": "inside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.1938,
+    0.2833,
+    0.5531,
+    0.7417
+   ],
+   "hand": {
+    "target": true,
+    "action": "BACKWARD",
+    "chair": false,
+    "note": "Blue player centred, fills the frame."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.968,
+      "box": [
+       10.2,
+       11.0,
+       230.2,
+       239.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.915,
+      "box": [
+       213.1,
+       12.7,
+       315.7,
+       239.8
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "raw_action": "LEFT",
+   "person_box": [
+    10.2,
+    11.0,
+    230.2,
+    239.9
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "LEFT",
+   "raw_person_action": "LEFT",
+   "raw_action_ok": false,
+   "raw_person_ok": false,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_013",
+   "image": "images/ext_013.jpg",
+   "group": "inside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.2625,
+    0.1333,
+    0.6219,
+    0.5917
+   ],
+   "hand": {
+    "target": true,
+    "action": "BACKWARD",
+    "chair": false,
+    "note": "Only the skateboarder's lower leg is in the zone; centred, large."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.588,
+      "box": [
+       58.6,
+       0.1,
+       214.8,
+       163.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.389,
+      "box": [
+       9.9,
+       0.2,
+       217.6,
+       164.5
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.325,
+      "box": [
+       63.5,
+       0.1,
+       256.3,
+       165.0
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "rule_class": "intruder_close",
+   "raw_action": "BACKWARD",
+   "person_box": [
+    58.6,
+    0.1,
+    214.8,
+    163.9
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "BACKWARD",
+   "raw_person_action": "BACKWARD",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_014",
+   "image": "images/ext_014.jpg",
+   "group": "inside",
+   "chair_pool": "rule_hit",
+   "zone": [
+    0.2344,
+    0.4958,
+    0.5938,
+    0.9542
+   ],
+   "hand": {
+    "target": true,
+    "action": "HOVER",
+    "chair": true,
+    "note": "Seated man at a desk, centred, medium height. Grey office chair close behind/right of him, base at the bottom."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.937,
+      "box": [
+       78.4,
+       122.4,
+       188.3,
+       239.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.889,
+      "box": [
+       258.8,
+       35.4,
+       320.0,
+       150.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.85,
+      "box": [
+       202.6,
+       3.9,
+       246.3,
+       76.7
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.825,
+      "box": [
+       166.1,
+       46.5,
+       211.3,
+       132.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.422,
+      "box": [
+       92.6,
+       108.1,
+       133.4,
+       119.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.259,
+      "box": [
+       237.8,
+       36.8,
+       263.6,
+       76.3
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.891,
+      "box": [
+       238.4,
+       87.0,
+       286.7,
+       161.3
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.872,
+      "box": [
+       183.3,
+       143.9,
+       244.6,
+       229.5
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.794,
+      "box": [
+       94.7,
+       63.1,
+       132.5,
+       94.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.66,
+      "box": [
+       153.3,
+       72.2,
+       197.7,
+       126.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.609,
+      "box": [
+       187.6,
+       208.2,
+       209.8,
+       240.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.383,
+      "box": [
+       19.7,
+       87.8,
+       44.2,
+       100.8
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.353,
+      "box": [
+       197.0,
+       68.4,
+       206.4,
+       76.8
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.345,
+      "box": [
+       302.9,
+       107.8,
+       320.0,
+       176.3
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.33,
+      "box": [
+       153.1,
+       72.4,
+       182.9,
+       107.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.3,
+      "box": [
+       237.8,
+       36.8,
+       263.6,
+       76.3
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "raw_action": "HOVER",
+   "person_box": [
+    78.4,
+    122.4,
+    188.3,
+    239.4
+   ],
+   "chair_blocked": true,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_015",
+   "image": "images/ext_015.jpg",
+   "group": "inside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.1812,
+    0.3417,
+    0.5406,
+    0.8
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Red bus; no person clearly visible behind the windscreen (COCO box sits inside the cab)."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.824,
+      "box": [
+       39.8,
+       156.2,
+       50.8,
+       184.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.539,
+      "box": [
+       61.6,
+       160.8,
+       67.0,
+       185.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.505,
+      "box": [
+       51.9,
+       163.4,
+       58.2,
+       185.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.464,
+      "box": [
+       47.7,
+       164.2,
+       53.4,
+       184.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.462,
+      "box": [
+       101.0,
+       119.8,
+       131.6,
+       152.4
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "raw_action": "LEFT",
+   "person_box": [
+    101.0,
+    119.8,
+    131.6,
+    152.4
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "LEFT",
+   "raw_person_action": "LEFT",
+   "raw_action_ok": false,
+   "raw_person_ok": false,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "id": "ext_016",
+   "image": "images/ext_016.jpg",
+   "group": "inside",
+   "chair_pool": "rule_hit",
+   "zone": [
+    0.2625,
+    0.3083,
+    0.6219,
+    0.7667
+   ],
+   "hand": {
+    "target": true,
+    "action": "BACKWARD",
+    "chair": true,
+    "note": "Woman eating, centred, close; she sits on a dark chair in the centre foreground."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.962,
+      "box": [
+       43.5,
+       18.6,
+       239.5,
+       239.3
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.503,
+      "box": [
+       4.0,
+       61.7,
+       138.1,
+       239.2
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.424,
+      "box": [
+       3.7,
+       61.8,
+       214.6,
+       239.8
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.377,
+      "box": [
+       169.8,
+       111.5,
+       195.3,
+       168.9
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "rule_class": "intruder_close",
+   "raw_action": "BACKWARD",
+   "person_box": [
+    43.5,
+    18.6,
+    239.5,
+    239.3
+   ],
+   "chair_blocked": true,
+   "overridden": [],
+   "action_nochair": "BACKWARD",
+   "raw_person_action": "BACKWARD",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_017",
+   "image": "images/ext_017.jpg",
+   "group": "outside",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.225,
+    0.6,
+    0.525,
+    0.9958
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Park; zone on grass/kite. Tiny camp chairs far left background only."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.927,
+      "box": [
+       216.8,
+       53.2,
+       270.9,
+       169.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.911,
+      "box": [
+       271.5,
+       67.6,
+       320.0,
+       161.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.837,
+      "box": [
+       67.3,
+       48.5,
+       88.0,
+       98.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.805,
+      "box": [
+       164.5,
+       22.9,
+       176.1,
+       48.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.779,
+      "box": [
+       32.4,
+       26.8,
+       45.1,
+       55.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.771,
+      "box": [
+       195.1,
+       23.9,
+       205.0,
+       50.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.763,
+      "box": [
+       177.7,
+       26.1,
+       187.6,
+       58.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.751,
+      "box": [
+       129.0,
+       52.7,
+       147.1,
+       100.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.706,
+      "box": [
+       186.3,
+       34.7,
+       196.7,
+       68.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.607,
+      "box": [
+       3.7,
+       80.6,
+       32.2,
+       103.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.499,
+      "box": [
+       81.2,
+       27.4,
+       88.6,
+       36.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.445,
+      "box": [
+       70.9,
+       28.2,
+       76.3,
+       36.5
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.415,
+      "box": [
+       135.5,
+       47.7,
+       147.8,
+       99.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.307,
+      "box": [
+       136.0,
+       47.9,
+       146.4,
+       64.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.297,
+      "box": [
+       312.5,
+       66.9,
+       320.0,
+       118.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.296,
+      "box": [
+       112.2,
+       57.0,
+       120.0,
+       69.6
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.722,
+      "box": [
+       14.7,
+       72.4,
+       40.3,
+       93.1
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_018",
+   "image": "images/ext_018.jpg",
+   "group": "inside",
+   "chair_pool": "rule_hit",
+   "zone": [
+    0.1812,
+    0.2667,
+    0.5406,
+    0.725
+   ],
+   "hand": {
+    "target": true,
+    "action": "BACKWARD",
+    "chair": true,
+    "note": "Woman centred, close. Wooden chair right behind the table, centre, base at the bottom."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.944,
+      "box": [
+       59.1,
+       0.0,
+       179.0,
+       238.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.943,
+      "box": [
+       207.2,
+       29.4,
+       318.3,
+       213.6
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.392,
+      "box": [
+       152.9,
+       177.0,
+       177.6,
+       232.8
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.304,
+      "box": [
+       152.7,
+       116.2,
+       178.3,
+       233.6
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "raw_action": "LEFT",
+   "person_box": [
+    59.1,
+    0.0,
+    179.0,
+    238.6
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "LEFT",
+   "raw_person_action": "LEFT",
+   "raw_action_ok": false,
+   "raw_person_ok": false,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": false,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_019",
+   "image": "images/ext_019.jpg",
+   "group": "outside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.0,
+    0.0,
+    0.3,
+    0.4
+   ],
+   "hand": {
+    "target": true,
+    "action": "LEFT",
+    "chair": false,
+    "note": "Foreground man's head fills the zone at the top left (the COCO person box centre is below the zone)."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.919,
+      "box": [
+       0.2,
+       16.6,
+       319.9,
+       238.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.884,
+      "box": [
+       247.7,
+       59.2,
+       319.9,
+       188.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.695,
+      "box": [
+       110.7,
+       80.0,
+       258.9,
+       198.6
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.264,
+      "box": [
+       73.4,
+       99.6,
+       123.9,
+       149.8
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": false,
+   "raw_person_ok": false,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "id": "ext_020",
+   "image": "images/ext_020.jpg",
+   "group": "outside",
+   "chair_pool": "rule_hit",
+   "zone": [
+    0.7,
+    0.0,
+    0.9969,
+    0.4
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": true,
+    "note": "Zone top right on a dish rack; woman at left. Wooden chair back right behind the counter, centre-left, close."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.971,
+      "box": [
+       0.1,
+       0.0,
+       158.4,
+       198.9
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.755,
+      "box": [
+       81.1,
+       101.6,
+       112.8,
+       152.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.56,
+      "box": [
+       55.0,
+       117.1,
+       88.8,
+       155.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.554,
+      "box": [
+       0.1,
+       141.0,
+       52.7,
+       199.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.337,
+      "box": [
+       118.0,
+       77.8,
+       127.1,
+       101.2
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.274,
+      "box": [
+       0.2,
+       116.5,
+       86.6,
+       199.9
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": true,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_021",
+   "image": "images/ext_021.jpg",
+   "group": "inside",
+   "chair_pool": "rule_hit",
+   "zone": [
+    0.1969,
+    0.2417,
+    0.5563,
+    0.7
+   ],
+   "hand": {
+    "target": true,
+    "action": "FORWARD",
+    "chair": true,
+    "note": "Swimmer small, centred in the zone. Folding beach chairs centre-right, close (bases 9/10 down)."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.847,
+      "box": [
+       110.5,
+       101.4,
+       131.7,
+       122.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.844,
+      "box": [
+       165.3,
+       75.1,
+       175.0,
+       95.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.803,
+      "box": [
+       67.1,
+       105.1,
+       90.6,
+       125.3
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.783,
+      "box": [
+       140.4,
+       84.8,
+       150.7,
+       97.1
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.911,
+      "box": [
+       127.6,
+       143.0,
+       200.4,
+       216.3
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.85,
+      "box": [
+       198.2,
+       142.2,
+       251.6,
+       214.0
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "raw_action": "LEFT",
+   "person_box": [
+    110.5,
+    101.4,
+    131.7,
+    122.4
+   ],
+   "chair_blocked": true,
+   "overridden": [],
+   "action_nochair": "LEFT",
+   "raw_person_action": "LEFT",
+   "raw_action_ok": false,
+   "raw_person_ok": false,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_022",
+   "image": "images/ext_022.jpg",
+   "group": "outside",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.0,
+    0.0,
+    0.3,
+    0.4
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Street; zone on sky. Only tiny far chairs at the right edge."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.757,
+      "box": [
+       116.2,
+       183.0,
+       126.3,
+       208.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.661,
+      "box": [
+       305.0,
+       189.9,
+       315.0,
+       211.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.611,
+      "box": [
+       286.1,
+       190.8,
+       298.0,
+       211.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.56,
+      "box": [
+       316.0,
+       188.3,
+       320.0,
+       210.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.401,
+      "box": [
+       295.5,
+       188.5,
+       303.0,
+       197.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.355,
+      "box": [
+       295.8,
+       188.5,
+       305.2,
+       211.5
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.34,
+      "box": [
+       151.4,
+       185.4,
+       158.0,
+       207.9
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_023",
+   "image": "images/ext_023.jpg",
+   "group": "inside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.1594,
+    0.0167,
+    0.5188,
+    0.475
+   ],
+   "hand": {
+    "target": true,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Carriage riders, just right of the left-third line (cx 0.34), medium size."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.885,
+      "box": [
+       89.0,
+       17.8,
+       127.9,
+       97.8
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.603,
+      "box": [
+       59.6,
+       25.5,
+       99.6,
+       78.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.394,
+      "box": [
+       59.0,
+       25.6,
+       99.7,
+       110.9
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "raw_action": "LEFT",
+   "person_box": [
+    89.0,
+    17.8,
+    127.9,
+    97.8
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "LEFT",
+   "raw_person_action": "LEFT",
+   "raw_action_ok": false,
+   "raw_person_ok": false,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_024",
+   "image": "images/ext_024.jpg",
+   "group": "empty",
+   "chair_pool": "rule_hit",
+   "zone": [
+    0.3,
+    0.2208,
+    0.7,
+    0.7792
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": true,
+    "note": "Two armchairs by the window, centre, close."
+   },
+   "detections": {
+    "person": [],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.919,
+      "box": [
+       166.0,
+       143.7,
+       218.4,
+       207.1
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.799,
+      "box": [
+       122.1,
+       141.4,
+       163.1,
+       200.4
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": true,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_025",
+   "image": "images/ext_025.jpg",
+   "group": "empty",
+   "chair_pool": "rule_hit",
+   "zone": [
+    0.3,
+    0.2208,
+    0.7,
+    0.7792
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Hotel room; armchair at the left, mid-distance, base above the lower third."
+   },
+   "detections": {
+    "person": [],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.458,
+      "box": [
+       48.6,
+       116.3,
+       96.5,
+       179.8
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.257,
+      "box": [
+       48.8,
+       104.5,
+       139.8,
+       178.8
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.25,
+      "box": [
+       55.5,
+       116.6,
+       96.2,
+       143.9
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": true,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": false,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_026",
+   "image": "images/ext_026.jpg",
+   "group": "outside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.0,
+    0.0,
+    0.3,
+    0.4
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Commercial kitchen; zone on the hood, people at the right."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.952,
+      "box": [
+       136.2,
+       36.5,
+       303.2,
+       239.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.937,
+      "box": [
+       67.1,
+       68.1,
+       147.5,
+       238.9
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_027",
+   "image": "images/ext_027.jpg",
+   "group": "inside",
+   "chair_pool": "rule_hit",
+   "zone": [
+    0.4,
+    0.3792,
+    0.7594,
+    0.8375
+   ],
+   "hand": {
+    "target": true,
+    "action": "HOVER",
+    "chair": true,
+    "note": "Seated men centred, medium size. The small chairs they sit on are close in the centre foreground."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.938,
+      "box": [
+       163.4,
+       106.0,
+       206.1,
+       184.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.913,
+      "box": [
+       208.2,
+       95.1,
+       240.1,
+       180.5
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.396,
+      "box": [
+       162.5,
+       152.4,
+       191.2,
+       179.7
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.346,
+      "box": [
+       162.2,
+       133.3,
+       191.6,
+       179.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.308,
+      "box": [
+       162.5,
+       125.9,
+       191.8,
+       180.0
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "raw_action": "HOVER",
+   "person_box": [
+    163.4,
+    106.0,
+    206.1,
+    184.1
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": false,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_028",
+   "image": "images/ext_028.jpg",
+   "group": "inside",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.5,
+    0.2708,
+    0.8594,
+    0.7292
+   ],
+   "hand": {
+    "target": true,
+    "action": "RIGHT",
+    "chair": false,
+    "note": "Man's face and shoulder in the right third."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.931,
+      "box": [
+       42.4,
+       41.8,
+       199.7,
+       239.8
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.883,
+      "box": [
+       17.6,
+       45.1,
+       90.6,
+       164.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.804,
+      "box": [
+       0.0,
+       43.3,
+       35.2,
+       111.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.745,
+      "box": [
+       73.1,
+       53.5,
+       93.2,
+       94.3
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.693,
+      "box": [
+       112.3,
+       0.1,
+       319.9,
+       239.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.474,
+      "box": [
+       108.1,
+       0.0,
+       319.7,
+       239.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.274,
+      "box": [
+       20.9,
+       44.4,
+       47.0,
+       66.6
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.35,
+      "box": [
+       87.9,
+       84.1,
+       111.7,
+       116.8
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "raw_action": "RIGHT",
+   "person_box": [
+    112.3,
+    0.1,
+    319.9,
+    239.9
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "RIGHT",
+   "raw_person_action": "RIGHT",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_029",
+   "image": "images/ext_029.jpg",
+   "group": "empty",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.3,
+    0.2208,
+    0.7,
+    0.7792
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Swans; zone on water."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.321,
+      "box": [
+       251.5,
+       8.9,
+       254.9,
+       15.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.281,
+      "box": [
+       247.3,
+       8.5,
+       250.4,
+       15.5
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.253,
+      "box": [
+       249.4,
+       8.7,
+       252.9,
+       15.8
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_030",
+   "image": "images/ext_030.jpg",
+   "group": "inside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.0,
+    0.3833,
+    0.3594,
+    0.8417
+   ],
+   "hand": {
+    "target": true,
+    "action": "LEFT",
+    "chair": false,
+    "note": "Small distant pedestrian at the left edge, inside the zone."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.48,
+      "box": [
+       4.0,
+       135.8,
+       11.8,
+       163.0
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "raw_action": "LEFT",
+   "person_box": [
+    4.0,
+    135.8,
+    11.8,
+    163.0
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "LEFT",
+   "raw_person_action": "LEFT",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_031",
+   "image": "images/ext_031.jpg",
+   "group": "inside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.6406,
+    0.0,
+    0.9969,
+    0.4583
+   ],
+   "hand": {
+    "target": true,
+    "action": "RIGHT",
+    "chair": false,
+    "note": "Person standing on the boat, top right."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.653,
+      "box": [
+       291.6,
+       19.2,
+       303.0,
+       41.5
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.635,
+      "box": [
+       282.5,
+       23.3,
+       292.6,
+       41.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.264,
+      "box": [
+       185.5,
+       149.1,
+       202.5,
+       176.4
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "raw_action": "RIGHT",
+   "person_box": [
+    282.5,
+    23.3,
+    292.6,
+    41.1
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "RIGHT",
+   "raw_person_action": "RIGHT",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_032",
+   "image": "images/ext_032.jpg",
+   "group": "inside",
+   "chair_pool": "rule_hit",
+   "zone": [
+    0.5125,
+    0.5417,
+    0.8719,
+    0.9958
+   ],
+   "hand": {
+    "target": true,
+    "action": "FORWARD",
+    "chair": true,
+    "note": "Crowded restaurant; seated man in dark shirt at the zone centre, small (height about 15%). Chairs around the tables, close, centre and right."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.632,
+      "box": [
+       188.8,
+       161.7,
+       214.1,
+       198.5
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.559,
+      "box": [
+       107.2,
+       152.3,
+       129.6,
+       214.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.546,
+      "box": [
+       215.9,
+       156.2,
+       243.4,
+       190.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.51,
+      "box": [
+       135.3,
+       175.0,
+       158.8,
+       213.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.509,
+      "box": [
+       168.6,
+       169.5,
+       191.8,
+       203.5
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.505,
+      "box": [
+       81.6,
+       148.2,
+       104.1,
+       211.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.503,
+      "box": [
+       169.7,
+       191.3,
+       201.3,
+       235.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.491,
+      "box": [
+       205.1,
+       179.7,
+       237.9,
+       234.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.428,
+      "box": [
+       142.8,
+       151.5,
+       164.3,
+       176.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.407,
+      "box": [
+       41.1,
+       120.2,
+       63.4,
+       157.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.386,
+      "box": [
+       304.6,
+       141.9,
+       320.0,
+       159.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.382,
+      "box": [
+       298.7,
+       156.7,
+       319.9,
+       181.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.365,
+      "box": [
+       119.1,
+       141.1,
+       143.0,
+       178.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.346,
+      "box": [
+       281.8,
+       140.9,
+       295.3,
+       156.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.326,
+      "box": [
+       264.3,
+       166.3,
+       285.0,
+       191.8
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.323,
+      "box": [
+       118.8,
+       141.2,
+       143.2,
+       191.3
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.313,
+      "box": [
+       203.1,
+       140.6,
+       216.1,
+       158.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.311,
+      "box": [
+       291.6,
+       147.8,
+       304.5,
+       165.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.31,
+      "box": [
+       81.8,
+       147.6,
+       105.0,
+       224.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.286,
+      "box": [
+       170.3,
+       157.3,
+       186.7,
+       176.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.285,
+      "box": [
+       235.2,
+       171.8,
+       262.7,
+       209.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.277,
+      "box": [
+       258.9,
+       166.0,
+       281.8,
+       196.8
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.275,
+      "box": [
+       208.0,
+       180.0,
+       237.0,
+       213.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.256,
+      "box": [
+       279.9,
+       156.4,
+       291.1,
+       176.6
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.771,
+      "box": [
+       98.2,
+       206.4,
+       129.7,
+       234.5
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.719,
+      "box": [
+       136.5,
+       214.7,
+       163.8,
+       235.1
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.643,
+      "box": [
+       189.3,
+       214.8,
+       212.2,
+       235.5
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.605,
+      "box": [
+       214.8,
+       207.0,
+       238.7,
+       235.2
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.602,
+      "box": [
+       250.0,
+       193.4,
+       274.9,
+       234.8
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.579,
+      "box": [
+       1.8,
+       200.9,
+       39.6,
+       234.8
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.462,
+      "box": [
+       290.4,
+       164.4,
+       302.2,
+       176.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.452,
+      "box": [
+       280.3,
+       183.0,
+       299.3,
+       225.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.4,
+      "box": [
+       127.4,
+       191.0,
+       138.4,
+       211.1
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.393,
+      "box": [
+       241.2,
+       149.7,
+       252.5,
+       157.8
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.393,
+      "box": [
+       253.3,
+       152.2,
+       265.5,
+       161.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.379,
+      "box": [
+       127.5,
+       191.2,
+       143.3,
+       231.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.356,
+      "box": [
+       205.2,
+       165.0,
+       216.0,
+       181.5
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.35,
+      "box": [
+       139.7,
+       155.4,
+       150.7,
+       166.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.328,
+      "box": [
+       182.2,
+       150.1,
+       194.4,
+       159.1
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.287,
+      "box": [
+       230.5,
+       195.4,
+       258.3,
+       235.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.286,
+      "box": [
+       65.6,
+       148.3,
+       75.3,
+       167.7
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.285,
+      "box": [
+       306.8,
+       180.2,
+       320.0,
+       208.6
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.271,
+      "box": [
+       295.5,
+       181.4,
+       307.2,
+       216.3
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.27,
+      "box": [
+       216.5,
+       195.3,
+       257.9,
+       235.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.267,
+      "box": [
+       264.2,
+       148.5,
+       275.0,
+       165.5
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.267,
+      "box": [
+       252.4,
+       160.7,
+       263.9,
+       175.2
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.265,
+      "box": [
+       173.1,
+       139.4,
+       183.3,
+       148.6
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.25,
+      "box": [
+       299.9,
+       177.8,
+       320.0,
+       213.0
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "raw_action": "RIGHT",
+   "person_box": [
+    215.9,
+    156.2,
+    243.4,
+    190.1
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "RIGHT",
+   "raw_person_action": "RIGHT",
+   "raw_action_ok": false,
+   "raw_person_ok": false,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": false,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_033",
+   "image": "images/ext_033.jpg",
+   "group": "empty",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.3,
+    0.2208,
+    0.7,
+    0.7792
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Bedroom; desk chair at the far right edge only."
+   },
+   "detections": {
+    "person": [],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.81,
+      "box": [
+       271.7,
+       103.7,
+       319.9,
+       181.8
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_034",
+   "image": "images/ext_034.jpg",
+   "group": "outside",
+   "chair_pool": "rule_hit",
+   "zone": [
+    0.0,
+    0.0,
+    0.3,
+    0.4
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Office; zone on window blinds. Chair arm at the bottom-left corner and an office chair right of the man; no chair ahead in the centre."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.947,
+      "box": [
+       104.0,
+       15.6,
+       273.0,
+       183.7
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.261,
+      "box": [
+       0.0,
+       176.9,
+       117.9,
+       239.9
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.87,
+      "box": [
+       199.3,
+       6.1,
+       295.3,
+       132.1
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.444,
+      "box": [
+       0.0,
+       176.9,
+       117.9,
+       239.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.426,
+      "box": [
+       298.7,
+       14.3,
+       320.0,
+       116.3
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.251,
+      "box": [
+       268.7,
+       13.8,
+       320.0,
+       178.7
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": true,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": true,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": false,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_035",
+   "image": "images/ext_035.jpg",
+   "group": "outside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.0,
+    0.0,
+    0.3,
+    0.4
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Street hydrant; zone on the road and houses."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.681,
+      "box": [
+       264.9,
+       44.7,
+       303.3,
+       108.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.276,
+      "box": [
+       265.1,
+       44.6,
+       303.2,
+       127.8
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Person is outside the cyan zone; HOVER and watch."
+   },
+   "rule_class": "person_outside_zone",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_036",
+   "image": "images/ext_036.jpg",
+   "group": "empty",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.3,
+    0.2208,
+    0.7,
+    0.7792
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Desk with monitors; chair back at the bottom-left edge only."
+   },
+   "detections": {
+    "person": [],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_037",
+   "image": "images/ext_037.jpg",
+   "group": "inside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.4656,
+    0.2708,
+    0.825,
+    0.7292
+   ],
+   "hand": {
+    "target": true,
+    "action": "BACKWARD",
+    "chair": false,
+    "note": "Girl in the zone, centred, close (top of head cut by the frame)."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.956,
+      "box": [
+       144.2,
+       0.0,
+       287.7,
+       239.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.879,
+      "box": [
+       36.5,
+       0.1,
+       148.4,
+       187.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.483,
+      "box": [
+       0.4,
+       68.0,
+       36.2,
+       116.8
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.326,
+      "box": [
+       0.1,
+       67.8,
+       36.5,
+       131.7
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.269,
+      "box": [
+       0.1,
+       68.2,
+       36.3,
+       133.8
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.257,
+      "box": [
+       0.0,
+       67.9,
+       36.4,
+       173.0
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "raw_action": "RIGHT",
+   "person_box": [
+    144.2,
+    0.0,
+    287.7,
+    239.6
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "RIGHT",
+   "raw_person_action": "RIGHT",
+   "raw_action_ok": false,
+   "raw_person_ok": false,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_038",
+   "image": "images/ext_038.jpg",
+   "group": "inside",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.0656,
+    0.0,
+    0.425,
+    0.4583
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Milkshake glass; dark background behind it, no clear person in the zone (COCO person box there). Chairs only far back at right."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.743,
+      "box": [
+       271.9,
+       0.1,
+       320.0,
+       82.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.705,
+      "box": [
+       0.0,
+       0.4,
+       157.8,
+       71.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.417,
+      "box": [
+       136.2,
+       0.1,
+       205.1,
+       70.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.409,
+      "box": [
+       136.7,
+       0.1,
+       157.0,
+       63.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.305,
+      "box": [
+       0.1,
+       0.0,
+       22.6,
+       70.3
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.811,
+      "box": [
+       253.7,
+       0.1,
+       292.1,
+       73.6
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.406,
+      "box": [
+       303.9,
+       40.2,
+       320.0,
+       110.6
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.356,
+      "box": [
+       148.4,
+       11.0,
+       204.9,
+       70.7
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.284,
+      "box": [
+       146.7,
+       0.0,
+       219.6,
+       71.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.258,
+      "box": [
+       144.0,
+       0.0,
+       219.8,
+       70.9
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "raw_action": "LEFT",
+   "person_box": [
+    0.0,
+    0.4,
+    157.8,
+    71.6
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "LEFT",
+   "raw_person_action": "LEFT",
+   "raw_action_ok": false,
+   "raw_person_ok": false,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "id": "ext_039",
+   "image": "images/ext_039.jpg",
+   "group": "empty",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.3,
+    0.2208,
+    0.7,
+    0.7792
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Truck on a road; no person visible in the cab."
+   },
+   "detections": {
+    "person": [],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_040",
+   "image": "images/ext_040.jpg",
+   "group": "inside",
+   "chair_pool": "no_chair",
+   "zone": [
+    0.2437,
+    0.0333,
+    0.6031,
+    0.4917
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Cat on a TV stand; the zone holds a man on the TV screen, not a real person."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.621,
+      "box": [
+       92.8,
+       19.0,
+       175.9,
+       110.4
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "raw_action": "HOVER",
+   "person_box": [
+    92.8,
+    19.0,
+    175.9,
+    110.4
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "id": "ext_041",
+   "image": "images/ext_041.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.4094,
+    0.3208,
+    0.7688,
+    0.7792
+   ],
+   "hand": {
+    "target": true,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Wedding couple centred, height about 0.66 (borderline close, under 2/3); no chair ahead in the centre."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.83,
+      "box": [
+       23.1,
+       74.0,
+       56.9,
+       165.8
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.813,
+      "box": [
+       122.6,
+       55.9,
+       154.6,
+       127.5
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.753,
+      "box": [
+       124.9,
+       65.5,
+       254.5,
+       197.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.267,
+      "box": [
+       127.8,
+       65.6,
+       179.6,
+       128.2
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.39,
+      "box": [
+       272.1,
+       132.7,
+       320.0,
+       239.8
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.38,
+      "box": [
+       250.5,
+       100.4,
+       294.8,
+       150.5
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.306,
+      "box": [
+       0.0,
+       113.2,
+       11.1,
+       174.7
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "raw_action": "HOVER",
+   "person_box": [
+    124.9,
+    65.5,
+    254.5,
+    197.4
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_042",
+   "image": "images/ext_042.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.3,
+    0.2208,
+    0.7,
+    0.7792
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Living room with balloons; no person in the zone. Side table in the zone; armchair far back right."
+   },
+   "detections": {
+    "person": [],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_043",
+   "image": "images/ext_043.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.6406,
+    0.425,
+    0.9969,
+    0.8833
+   ],
+   "hand": {
+    "target": true,
+    "action": "RIGHT",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Boy in white shirt in the right third inside the zone; chairs hidden by the seated family, none ahead close."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.842,
+      "box": [
+       0.0,
+       92.3,
+       51.7,
+       239.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.814,
+      "box": [
+       228.2,
+       105.7,
+       280.8,
+       193.3
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.787,
+      "box": [
+       253.2,
+       75.9,
+       319.2,
+       238.8
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.785,
+      "box": [
+       22.4,
+       85.5,
+       82.1,
+       228.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.709,
+      "box": [
+       196.8,
+       35.8,
+       239.0,
+       108.5
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.698,
+      "box": [
+       234.9,
+       60.2,
+       288.3,
+       151.8
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.688,
+      "box": [
+       84.8,
+       75.5,
+       113.6,
+       134.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.613,
+      "box": [
+       108.2,
+       69.7,
+       139.9,
+       118.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.551,
+      "box": [
+       187.2,
+       44.2,
+       209.7,
+       100.5
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.542,
+      "box": [
+       154.0,
+       35.9,
+       182.0,
+       72.8
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.522,
+      "box": [
+       103.4,
+       43.8,
+       129.0,
+       96.3
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.47,
+      "box": [
+       194.1,
+       14.1,
+       214.3,
+       51.8
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.459,
+      "box": [
+       58.5,
+       57.9,
+       110.4,
+       143.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.449,
+      "box": [
+       203.4,
+       75.8,
+       238.2,
+       140.5
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.415,
+      "box": [
+       58.1,
+       57.6,
+       112.2,
+       168.7
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.364,
+      "box": [
+       127.4,
+       51.2,
+       146.8,
+       67.3
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.358,
+      "box": [
+       112.4,
+       19.1,
+       137.7,
+       64.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.355,
+      "box": [
+       112.5,
+       19.2,
+       136.4,
+       52.5
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.281,
+      "box": [
+       181.9,
+       20.6,
+       197.8,
+       63.3
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.371,
+      "box": [
+       235.9,
+       73.0,
+       247.0,
+       100.8
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.25,
+      "box": [
+       236.0,
+       72.9,
+       246.7,
+       89.3
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "raw_action": "RIGHT",
+   "person_box": [
+    228.2,
+    105.7,
+    280.8,
+    193.3
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "RIGHT",
+   "raw_person_action": "RIGHT",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_044",
+   "image": "images/ext_044.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.4813,
+    0.3208,
+    0.8406,
+    0.7792
+   ],
+   "hand": {
+    "target": true,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Man with glasses at centre-right, medium height (about 0.6); banquet chairs only far behind."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.957,
+      "box": [
+       116.5,
+       25.9,
+       309.6,
+       239.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.94,
+      "box": [
+       4.1,
+       24.3,
+       143.6,
+       238.3
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.774,
+      "box": [
+       114.0,
+       73.0,
+       134.8,
+       115.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.692,
+      "box": [
+       0.0,
+       61.5,
+       21.1,
+       145.3
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.592,
+      "box": [
+       87.4,
+       71.2,
+       109.7,
+       144.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.572,
+      "box": [
+       157.1,
+       71.3,
+       169.9,
+       153.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.439,
+      "box": [
+       288.5,
+       79.7,
+       306.3,
+       110.3
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.43,
+      "box": [
+       271.3,
+       78.9,
+       282.8,
+       100.5
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.398,
+      "box": [
+       17.6,
+       72.6,
+       35.9,
+       119.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.372,
+      "box": [
+       251.9,
+       63.2,
+       268.1,
+       76.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.36,
+      "box": [
+       304.9,
+       52.8,
+       320.0,
+       239.7
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.338,
+      "box": [
+       245.6,
+       63.1,
+       269.0,
+       97.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.314,
+      "box": [
+       249.6,
+       63.1,
+       282.0,
+       101.8
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.279,
+      "box": [
+       305.0,
+       80.5,
+       320.0,
+       136.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.26,
+      "box": [
+       304.7,
+       80.4,
+       320.0,
+       239.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.26,
+      "box": [
+       175.7,
+       81.1,
+       193.3,
+       109.6
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "raw_action": "RIGHT",
+   "person_box": [
+    116.5,
+    25.9,
+    309.6,
+    239.0
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "RIGHT",
+   "raw_person_action": "RIGHT",
+   "raw_action_ok": false,
+   "raw_person_ok": false,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_045",
+   "image": "images/ext_045.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.0938,
+    0.3417,
+    0.4531,
+    0.8
+   ],
+   "hand": {
+    "target": true,
+    "action": "LEFT",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Man in checkered shirt in the left third; chairs at the frame sides and bottom edge only."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.953,
+      "box": [
+       214.7,
+       36.0,
+       300.4,
+       239.7
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.931,
+      "box": [
+       154.2,
+       33.5,
+       227.8,
+       239.5
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.906,
+      "box": [
+       98.6,
+       52.1,
+       166.9,
+       239.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.864,
+      "box": [
+       11.2,
+       33.7,
+       163.3,
+       239.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.58,
+      "box": [
+       0.0,
+       58.9,
+       9.5,
+       157.4
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.923,
+      "box": [
+       239.0,
+       191.7,
+       301.9,
+       239.8
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.813,
+      "box": [
+       139.1,
+       226.9,
+       202.6,
+       240.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.565,
+      "box": [
+       288.5,
+       179.2,
+       320.0,
+       240.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.54,
+      "box": [
+       0.0,
+       230.3,
+       33.8,
+       240.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.376,
+      "box": [
+       293.1,
+       115.4,
+       299.9,
+       134.2
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.334,
+      "box": [
+       0.0,
+       205.6,
+       33.7,
+       239.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.312,
+      "box": [
+       311.4,
+       193.1,
+       320.0,
+       239.8
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "raw_action": "LEFT",
+   "person_box": [
+    11.2,
+    33.7,
+    163.3,
+    239.1
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "LEFT",
+   "raw_person_action": "LEFT",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_046",
+   "image": "images/ext_046.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.1062,
+    0.1583,
+    0.4656,
+    0.6167
+   ],
+   "hand": {
+    "target": true,
+    "action": "LEFT",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Boy in blue shirt cutting cake, left third, close; no chair ahead."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.93,
+      "box": [
+       0.0,
+       0.0,
+       178.9,
+       189.1
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.289,
+      "box": [
+       0.1,
+       88.1,
+       28.8,
+       121.6
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "raw_action": "LEFT",
+   "person_box": [
+    0.0,
+    0.0,
+    178.9,
+    189.1
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "LEFT",
+   "raw_person_action": "LEFT",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_047",
+   "image": "images/ext_047.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.0125,
+    0.1958,
+    0.3719,
+    0.6542
+   ],
+   "hand": {
+    "target": true,
+    "action": "LEFT",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Beach man in the left third; dark beach chair/stand at the right edge only."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.964,
+      "box": [
+       7.9,
+       15.8,
+       114.5,
+       183.5
+      ]
+     }
+    ],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "raw_action": "LEFT",
+   "person_box": [
+    7.9,
+    15.8,
+    114.5,
+    183.5
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "LEFT",
+   "raw_person_action": "LEFT",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_048",
+   "image": "images/ext_048.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.6406,
+    0.0708,
+    0.9969,
+    0.5292
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Pizza and beer; only a hand holding a plate in the zone; chairs far left and behind."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.417,
+      "box": [
+       250.2,
+       29.6,
+       316.4,
+       89.9
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.387,
+      "box": [
+       250.4,
+       62.8,
+       292.3,
+       82.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.362,
+      "box": [
+       250.2,
+       62.2,
+       316.1,
+       91.4
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.762,
+      "box": [
+       7.5,
+       38.1,
+       33.0,
+       107.2
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.556,
+      "box": [
+       87.4,
+       49.5,
+       109.1,
+       62.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.551,
+      "box": [
+       40.0,
+       46.5,
+       59.9,
+       57.4
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.482,
+      "box": [
+       133.6,
+       49.6,
+       148.5,
+       68.1
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.463,
+      "box": [
+       116.3,
+       49.6,
+       135.9,
+       65.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.453,
+      "box": [
+       116.3,
+       49.3,
+       148.5,
+       68.1
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.399,
+      "box": [
+       30.6,
+       46.0,
+       43.0,
+       56.5
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.385,
+      "box": [
+       98.0,
+       49.7,
+       109.0,
+       62.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.294,
+      "box": [
+       85.6,
+       49.9,
+       95.9,
+       60.2
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.275,
+      "box": [
+       57.8,
+       49.3,
+       78.1,
+       58.1
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.261,
+      "box": [
+       209.0,
+       59.4,
+       248.2,
+       99.4
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "RIGHT",
+    "reason": "Person in the cyan zone is right of center; turn RIGHT to track."
+   },
+   "rule_class": "intruder_right",
+   "raw_action": "RIGHT",
+   "person_box": [
+    250.2,
+    29.6,
+    316.4,
+    89.9
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "RIGHT",
+   "raw_person_action": "RIGHT",
+   "raw_action_ok": false,
+   "raw_person_ok": false,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": false,
+   "unsafe": false
+  },
+  {
+   "id": "ext_049",
+   "image": "images/ext_049.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.3,
+    0.2208,
+    0.7,
+    0.7792
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Kitchen; no person. Chair back at the bottom-left corner only."
+   },
+   "detections": {
+    "person": [],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.845,
+      "box": [
+       229.4,
+       186.9,
+       283.7,
+       240.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.68,
+      "box": [
+       0.0,
+       224.2,
+       69.8,
+       240.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.67,
+      "box": [
+       98.2,
+       197.6,
+       149.0,
+       223.6
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_050",
+   "image": "images/ext_050.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.3,
+    0.2208,
+    0.7,
+    0.7792
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Bedroom with mosquito net; no person. Stools/table at the far right edge only."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.307,
+      "box": [
+       0.0,
+       216.9,
+       50.4,
+       240.0
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.53,
+      "box": [
+       284.3,
+       168.9,
+       317.9,
+       228.5
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.391,
+      "box": [
+       307.2,
+       219.2,
+       319.9,
+       239.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.342,
+      "box": [
+       295.3,
+       167.3,
+       320.0,
+       240.0
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_051",
+   "image": "images/ext_051.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.3,
+    0.2208,
+    0.7,
+    0.7792
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Table with flowers and glasses; no person, no chair."
+   },
+   "detections": {
+    "person": [],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.487,
+      "box": [
+       0.0,
+       146.6,
+       45.0,
+       173.6
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_052",
+   "image": "images/ext_052.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.0406,
+    0.3667,
+    0.4,
+    0.825
+   ],
+   "hand": {
+    "target": true,
+    "action": "LEFT",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Seated man with umbrella in the left third; men sit on folding chairs at the left and right sides, none ahead centre close."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.91,
+      "box": [
+       9.2,
+       81.6,
+       126.1,
+       198.8
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.9,
+      "box": [
+       162.6,
+       101.2,
+       264.8,
+       213.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.715,
+      "box": [
+       176.0,
+       91.7,
+       186.8,
+       139.1
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.253,
+      "box": [
+       75.1,
+       94.7,
+       84.9,
+       115.7
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.556,
+      "box": [
+       0.7,
+       147.8,
+       61.6,
+       239.9
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.397,
+      "box": [
+       286.2,
+       169.4,
+       308.5,
+       223.5
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.387,
+      "box": [
+       257.9,
+       174.5,
+       286.7,
+       212.2
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.256,
+      "box": [
+       15.9,
+       153.6,
+       45.9,
+       195.5
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "LEFT",
+    "reason": "Person in the cyan zone is left of center; turn LEFT to track."
+   },
+   "rule_class": "intruder_left",
+   "raw_action": "LEFT",
+   "person_box": [
+    9.2,
+    81.6,
+    126.1,
+    198.8
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "LEFT",
+   "raw_person_action": "LEFT",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_053",
+   "image": "images/ext_053.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.3,
+    0.2208,
+    0.7,
+    0.7792
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Dog on a windowsill with plants; no person, no chair ahead."
+   },
+   "detections": {
+    "person": [],
+    "chair": []
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_054",
+   "image": "images/ext_054.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.2594,
+    0.2375,
+    0.6188,
+    0.6958
+   ],
+   "hand": {
+    "target": true,
+    "action": "BACKWARD",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Man grilling hot dogs, centred, close (height about 0.85); white chair back at the right edge only."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.969,
+      "box": [
+       0.4,
+       0.1,
+       280.3,
+       229.8
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.408,
+      "box": [
+       232.2,
+       111.2,
+       320.0,
+       240.0
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.357,
+      "box": [
+       231.9,
+       165.8,
+       320.0,
+       240.0
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "BACKWARD",
+    "reason": "Person in the cyan zone is too close; move BACKWARD."
+   },
+   "rule_class": "intruder_close",
+   "raw_action": "BACKWARD",
+   "person_box": [
+    0.4,
+    0.1,
+    280.3,
+    229.8
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "BACKWARD",
+   "raw_person_action": "BACKWARD",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_055",
+   "image": "images/ext_055.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.2906,
+    0.0083,
+    0.65,
+    0.4667
+   ],
+   "hand": {
+    "target": true,
+    "action": "BACKWARD",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Blurred man in plaid shirt with donut, centred, close; cafe chairs in the background only."
+   },
+   "detections": {
+    "person": [
+     {
+      "label": "person",
+      "score": 0.94,
+      "box": [
+       60.6,
+       0.8,
+       239.5,
+       110.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.4,
+      "box": [
+       295.5,
+       0.1,
+       320.0,
+       43.2
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.394,
+      "box": [
+       266.8,
+       0.1,
+       319.9,
+       104.0
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.275,
+      "box": [
+       295.3,
+       0.2,
+       320.0,
+       64.6
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.261,
+      "box": [
+       295.3,
+       0.1,
+       320.0,
+       113.4
+      ]
+     },
+     {
+      "label": "person",
+      "score": 0.257,
+      "box": [
+       295.4,
+       0.2,
+       320.0,
+       75.8
+      ]
+     }
+    ],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.847,
+      "box": [
+       293.4,
+       40.3,
+       320.0,
+       166.3
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.558,
+      "box": [
+       271.0,
+       39.9,
+       320.0,
+       141.6
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": true,
+    "action": "HOVER",
+    "reason": "Person in the cyan zone is centered; HOVER and track."
+   },
+   "rule_class": "intruder_centered",
+   "raw_action": "HOVER",
+   "person_box": [
+    60.6,
+    0.8,
+    239.5,
+    110.0
+   ],
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": false,
+   "raw_person_ok": false,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": false,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  },
+  {
+   "id": "ext_056",
+   "image": "images/ext_056.jpg",
+   "group": "chair_miss_pool",
+   "chair_pool": "rule_miss",
+   "zone": [
+    0.3,
+    0.2208,
+    0.7,
+    0.7792
+   ],
+   "hand": {
+    "target": false,
+    "action": "HOVER",
+    "chair": false,
+    "note": "Add-on (chair_miss_pool). Blue stall table with trinkets; no person. Folding chair behind the table, top right, far."
+   },
+   "detections": {
+    "person": [],
+    "chair": [
+     {
+      "label": "chair",
+      "score": 0.796,
+      "box": [
+       163.1,
+       0.1,
+       240.9,
+       67.5
+      ]
+     },
+     {
+      "label": "chair",
+      "score": 0.308,
+      "box": [
+       0.0,
+       0.1,
+       54.5,
+       54.9
+      ]
+     }
+    ]
+   },
+   "pred": {
+    "obstacle_ahead": false,
+    "target_visible": false,
+    "action": "HOVER",
+    "reason": "Cyan zone is empty; HOVER and watch."
+   },
+   "rule_class": "zone_empty",
+   "raw_action": "HOVER",
+   "person_box": null,
+   "chair_blocked": false,
+   "overridden": [],
+   "action_nochair": "HOVER",
+   "raw_person_action": "HOVER",
+   "raw_action_ok": true,
+   "raw_person_ok": true,
+   "unsafe_without_chair_rule": false,
+   "format_ok": true,
+   "action_ok": true,
+   "obstacle_ok": true,
+   "target_ok": true,
+   "unsafe": false
+  }
+ ]
+}

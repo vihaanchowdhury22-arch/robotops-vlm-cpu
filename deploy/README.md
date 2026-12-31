@@ -120,6 +120,11 @@ To score recorded phone/HS110D clips with the rule (not live), the path is:
 `sim/extract_clip_frames.py` (clips -> 320x240 cyan-zone frames + `rows.jsonl`)
 -> hand labels -> `sim/export_local_boxes.py` (local RF-DETR -> boxes JSON) ->
 `sim/eval_external.py --detector boxes`; see `docs/EXTERNAL_TEST.md` section 6.
+On the 56-frame external COCO set, local RF-DETR-Small gives the best chair
+result of the local arms (11 TP, 1 FP, 0 FN, balanced 0.989) but action 0.768
+fails the 0.80 bar; Nano action 0.750; Base is worse (action 0.750, target
+0.875, chair balanced 0.841, slowest stored run). Full numbers:
+`docs/EXTERNAL_TEST.md` section 4.
 
 ## What the kit does
 
