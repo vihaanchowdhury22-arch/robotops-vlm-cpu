@@ -1068,18 +1068,20 @@ def test_external_eval():
 def test_external_doc_numbers():
     """Numbers quoted in the external-test docs match the stored result and boxes JSON."""
     import check_doc_numbers as cdn
-    paths = (list(cdn.DOC_PATHS.values()) + list(cdn.ARM_RESULTS.values())
-             + list(cdn.ARM_BOXES.values()) + [cdn.ROWS_PATH, cdn.LABELS_PATH])
-    missing = [str(p.relative_to(ROOT)) for p in paths if not p.exists()]
+    missing = cdn.missing_inputs()
     if missing:
-        raise SkipTest(f"doc-number check inputs missing ({len(missing)}): {', '.join(missing[:3])}")
+        raise AssertionError(f"doc-number check inputs missing ({len(missing)}): "
+                             f"{', '.join(missing[:5])}")
     checks, failures = cdn.check()
     if failures:
         raise AssertionError(f"{len(failures)} of {checks} doc-number checks failed; "
                              f"first: {failures[0]}")
+    tamper_problems = cdn.tamper_selftest()
+    if tamper_problems:
+        raise AssertionError(f"doc-number tamper self-test failed: {'; '.join(tamper_problems)}")
     return (f"{checks} checks pass: headline scores, chair counts, main-40/add-on split, chair/person "
-            f"grids, timings and box counts quoted in 6 docs match the stored 5 result JSONs, "
-            f"3 boxes JSONs, rows and hand labels")
+            f"grids, mismatch ids, timings and box counts quoted in 6 docs match the stored 5 result "
+            f"JSONs, 3 boxes JSONs, rows and hand labels; 3 in-memory tamper cases caught")
 
 
 def test_clip_frames_helper():

@@ -15,8 +15,8 @@ the control loop in a small 2D simulation.
 | `extract_clip_frames.py` | Real-clip step 1: extracts 320x240 cyan-zone frames every N seconds from phone/HS110D video clips (OpenCV or ffmpeg), writes `rows.jsonl` in the external-eval format, a `hand_labels.json` template (rubric + blank entry per frame id; never overwrites an existing file) and optional 2x2 contact sheets for hand labelling. |
 | `export_local_boxes.py` | Real-clip step 3: runs local RF-DETR (Nano/Small/Base, same loader as `deploy/roboflow_check.py --local`) over a `rows.jsonl` frame set and writes the boxes JSON for `eval_external.py --detector boxes`. |
 | `run_sim.py` | Closed-loop 2D sim: drone, moving person, chairs; compares guard2 VLM + safety, rule without chairs, rule with chairs. |
-| `check_doc_numbers.py` | Checks that the external-test numbers quoted in the docs (headline scores, chair counts, main-40/add-on split, grids, timings, box counts) match the stored result and boxes JSON. Run by `selftest.py`; exits 1 on a mismatch. |
-| `selftest.py` | Offline tests: rule equals the dataset builder, sim determinism/safety, stored results match a rerun, external doc numbers match the stored JSON. |
+| `check_doc_numbers.py` | Checks that the external-test numbers quoted in the six markdown docs (headline scores, chair counts, main-40/add-on split, grids, mismatch ids, timings, box counts) match the stored result and boxes JSON. Run by `selftest.py`; exits 1 on a mismatch or missing input, and has an in-memory tamper self-test. The findings PDF is not parsed. |
+| `selftest.py` | Offline tests: rule equals the dataset builder, sim determinism/safety, stored results match a rerun, external doc numbers match the stored JSON (tampered copies must fail). |
 
 Results: `results/rule_heldout_rfdetr_nano.json` (also `..._small.json`, `..._base.json`),
 `results/rule_heldout_roboflow_hosted_coco40.json` (hosted `coco/40`, 30 Dec),
@@ -367,7 +367,7 @@ Main 40 alone: gold action 0.750 / hosted 0.775 / local Nano 0.725 / Small 0.750
 ```bash
 # rule + sim self-tests (no weights, no network, no torch)
 python sim/selftest.py
-# doc-number check alone (external-test numbers in docs vs stored result/boxes JSON)
+# doc-number check alone (external-test numbers in docs vs stored result/boxes JSON; exits 1 on drift or missing input)
 python sim/check_doc_numbers.py
 
 # closed-loop sim (fast, pure Python)

@@ -530,10 +530,7 @@ Gold 0.893 (50/56), local RF-DETR-Nano 0.893 (50/56), local RF-DETR-Small
 
 **Status of the helpers (30 Dec 2026):** `sim/extract_clip_frames.py` and
 `sim/export_local_boxes.py` were added and are tested offline in
-`sim/selftest.py`; `sim/check_doc_numbers.py` (also run inside `sim/selftest.py`)
-checks that the numbers quoted in the external-test docs (headline scores, chair
-counts, main-40/add-on split, grids, timings, box counts) match the stored
-result and boxes JSON, so a hand-copied number cannot drift out of sync: a synthetic 3.2 s test clip (ffmpeg backend, 4 frames,
+`sim/selftest.py`: a synthetic 3.2 s test clip (ffmpeg backend, 4 frames,
 320x240 + cyan zone, `rows.jsonl` + contact sheet), a fake OpenCV reader for
 the cv2 frame selection, a stub detector whose boxes are exported and scored
 through `sim/eval_external.py --detector boxes` on a custom 2-frame set (custom
@@ -543,6 +540,11 @@ matches `dataset_external_eval/hand_labels.json`, blank entry per frame id,
 refused by `load_set` with clear blank/invalid messages, filled labels kept
 and loadable when the extractor runs again with `--overwrite`, mismatched
 labels kept with a warning).
+`sim/check_doc_numbers.py` (also run inside `sim/selftest.py`) checks that the
+headline scores, chair counts, main-40/add-on split, grids, mismatch ids,
+timings and box counts quoted in the six markdown docs match the stored result
+and boxes JSON, fails if a tracked input is missing, and runs three in-memory
+tamper cases proving that drift is caught. It does not parse this findings PDF.
 No real HS110D/phone clip was recorded
 here. Local RF-DETR-Nano ran on the 56 COCO frames on 30 Dec 2026, and
 RF-DETR-Small and Base on 31 Dec 2026 (section 4, local arms; stored boxes in
@@ -595,6 +597,6 @@ python sim/eval_external.py --detector roboflow-hosted --hosted-model coco/40 \
 
 # 6. Offline self-tests, including this set, all five stored arms, and the doc-number check
 python sim/selftest.py
-# doc numbers vs stored JSON alone (exit code 1 on any mismatch)
+# doc numbers vs stored JSON alone (exit code 1 on any mismatch or missing input)
 python sim/check_doc_numbers.py
 ```

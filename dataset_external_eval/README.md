@@ -110,9 +110,12 @@ logs in `logs/rule_external_*.txt` (export logs:
 `logs/export_local_boxes_external.txt`, `..._small.txt`, `..._base.txt`);
 summary and limits in [`../docs/EXTERNAL_TEST.md`](../docs/EXTERNAL_TEST.md).
 `python sim/check_doc_numbers.py` (also run inside `sim/selftest.py`) checks
-that the headline scores, chair counts, main-40/add-on split, grids, timings
-and box counts quoted in the docs match these stored result and boxes JSON
-files, and exits 1 if a hand-copied number drifts out of sync.
+that the headline scores, chair counts, main-40/add-on split, grids, mismatch
+ids, timings and box counts quoted in the six markdown docs match these stored
+result and boxes JSON files, and exits 1 if a hand-copied number drifts out of
+sync or a tracked input file is missing. The findings PDF is not parsed by the
+checker; update it by hand when these numbers change. `sim/selftest.py` also
+runs three in-memory tamper cases to prove that drift is still caught.
 
 | Arm (56 frames) | Action | Target | Chair TP/FP/FN/TN | Unsafe |
 |---|---:|---:|---|---:|

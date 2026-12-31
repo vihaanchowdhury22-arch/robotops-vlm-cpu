@@ -11,7 +11,9 @@ Usage:
   python sim/check_doc_numbers.py
 
 Exit code 0 means all quoted numbers match the stored JSON.  Exit code 1
-prints each mismatch with the doc, the quoted value and the stored value.
+prints each mismatch with the doc, the quoted value and the stored value,
+or names missing input files.  tamper_selftest() mutates doc text in memory
+and confirms that each drift is caught.
 """
 from __future__ import annotations
 
@@ -49,6 +51,22 @@ ARM_BOXES = {
 }
 ROWS_PATH = ROOT / "dataset_external_eval" / "rows.jsonl"
 LABELS_PATH = ROOT / "dataset_external_eval" / "hand_labels.json"
+CENTRE_THIRD = (0.33, 0.67)  # hand rubric cut points (thirds)
+
+
+def input_paths():
+    return [*DOC_PATHS.values(), *ARM_RESULTS.values(), *ARM_BOXES.values(), ROWS_PATH, LABELS_PATH]
+
+
+def missing_inputs():
+    out = []
+    for p in input_paths():
+        if not p.exists():
+            try:
+                out.append(str(p.relative_to(ROOT)))
+            except ValueError:
+                out.append(str(p))
+    return out
 
 WORDS = {0: "zero", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
          7: "seven", 8: "eight", 9: "nine", 10: "ten"}
@@ -258,8 +276,12 @@ def load_facts():
 
 
 class DocChecker:
-    def __init__(self):
+    def __init__(self, docs_override=None):
         self.docs = {name: path.read_text(encoding="utf-8") for name, path in DOC_PATHS.items()}
+        for name, text in (docs_override or {}).items():
+            if name not in self.docs:
+                raise KeyError(f"unknown doc in override: {name}")
+            self.docs[name] = text
         self.ndocs = {name: norm(text) for name, text in self.docs.items()}
         self.failures = []
         self.checks = 0
@@ -292,17 +314,32 @@ class DocChecker:
         if got != want:
             self.failures.append(f"{doc}: [{what}] doc has {got}, stored JSON gives {want}")
 
-    def id_sets(self, doc, what, pattern, want_sets):
+    def id_sets(self, doc, what, pattern, want_sets, groups=None):
         self.checks += 1
         m = re.search(pattern, self.ndocs[doc])
         if not m:
             self.failures.append(f"{doc}: [{what}] pattern not found: {pattern[:150]!r}")
             return
-        got = [frozenset(re.findall(r"ext_\d+", g)) for g in m.groups()]
+        idxs = range(len(m.groups())) if groups is None else groups
+        got = [frozenset(re.findall(r"ext_\d+", m.group(i + 1))) for i in idxs]
         want = [frozenset(x) for x in want_sets]
         if got != want:
             self.failures.append(f"{doc}: [{what}] doc ids {[sorted(x) for x in got]}, "
                                  f"stored JSON gives {[sorted(x) for x in want]}")
+
+    def ids_ok_in(self, doc, what, pattern, group, ok_ids, must_include=()):
+        """IDs in one regex group (1-based) must be hand-correct in the arm; must_include must appear."""
+        self.checks += 1
+        m = re.search(pattern, self.ndocs[doc])
+        if not m:
+            self.failures.append(f"{doc}: [{what}] pattern not found: {pattern[:150]!r}")
+            return
+        got = set(re.findall(r"ext_\d+", m.group(group)))
+        bad = sorted(got - set(ok_ids))
+        missing = sorted(set(must_include) - got)
+        if bad or missing:
+            self.failures.append(f"{doc}: [{what}] doc ids not hand-correct in this arm: {bad}; "
+                                 f"missing correct ids: {missing}")
 
     def row(self, doc, first, what, prefix=False):
         for line in self.docs[doc].splitlines():
@@ -574,6 +611,21 @@ def check_external_test(chk, F, S):
               (len(b["fns"]), b["fns"][0], b["fns"][1], r3(base18), r3(base27), b["fns"][2],
                f"{ee.CHAIR_DEFAULT[1]:.2f}") + ("0.10",))
 
+    # Threshold-grid headings: combo counts and axis values from the stored grids.
+    cg_grid = g["cg"]["grid"]
+    cg_cx = "/".join(f"{v:.2f}" for v in sorted({x["cx_half"] for x in cg_grid}))
+    cg_hh = "/".join(f"{v:.2f}" for v in sorted({x["min_h_frac"] for x in cg_grid}))
+    cg_bb = "/".join(f"{v:.2f}" for v in sorted({x["min_bottom_frac"] for x in cg_grid}))
+    chk.regex(doc, "chair grid heading",
+              r"Chair-threshold grid\*\* \((\d+) combos: corridor half-width ([0-9./]+), min height "
+              r"([0-9./]+), min bottom ([0-9./]+)\):",
+              (g["cg"]["combos"], cg_cx, cg_hh, cg_bb))
+    chk.eq(doc, "all arms share chair grid axes",
+           all(f["cg"]["combos"] == g["cg"]["combos"]
+               and sorted({(x["cx_half"], x["min_h_frac"], x["min_bottom_frac"]) for x in f["cg"]["grid"]})
+               == sorted({(x["cx_half"], x["min_h_frac"], x["min_bottom_frac"]) for x in cg_grid})
+               for f in F.values()), True)
+
     # Chair-threshold grid bullets.
     def cg_desc(f):
         pg = f["cg"]
@@ -584,7 +636,7 @@ def check_external_test(chk, F, S):
                 f"{'/'.join(f'{v:.2f}' for v in cx25)}, or +-0.28 with bottom "
                 f"{'/'.join(f'{v:.2f}' for v in cx28)}.")
 
-    gbest, gbest_fps, gbest_fns = combo_info(g, (0.25, 0.14, 0.60))
+    gbest, _, _ = combo_info(g, (0.25, 0.14, 0.60))
     chk.has(doc,
             f"Gold: default balanced accuracy {r3(g['cg']['default']['balanced_accuracy'])}; range "
             f"{r3(g['cg']['worst_balanced_accuracy'])}-{r3(g['cg']['best_balanced_accuracy'])}; best "
@@ -690,6 +742,9 @@ def check_external_test(chk, F, S):
             f"0.60 removed it in gold, removed `ext_034` in hosted, and on local Nano removes `ext_034` "
             f"(balanced {r3(n2860['balanced_accuracy'])}),",
             "bottom cut narrative in section 5")
+    chk.has(doc,
+            f"The 0.55 bottom cut lets a mid-distance armchair through (bottom {r2(gold25_bottom)});",
+            "section 5 bottom cut value")
 
     # Section 4.3: hand-target agreement, mismatch counts, person grid.
     chk.has(doc,
@@ -713,6 +768,91 @@ def check_external_test(chk, F, S):
     chk.has(doc, f"{word(len(dead)).capitalize()} are the **x deadband**", "deadband count word")
     for arm in ("hosted", "nano", "small", "base"):
         chk.has(doc, f"the same {word(len(dead))} deadband frames", f"{arm} deadband wording")
+
+    # Section 4.3 mismatch ids: deadband split, annotation/height-cut ids, per-arm lists.
+    gold_by_id = {it["id"]: it for it in g["items"]}
+
+    def pcx(frame_id):
+        pb = gold_by_id[frame_id]["person_box"]
+        return (pb[0] + pb[2]) / 2.0 / W
+
+    dead_left = [i for i in dead if pcx(i) < 0.5]
+    dead_right = [i for i in dead if pcx(i) > 0.5]
+    rule_left, rule_right = ee.PERSON_DEFAULT[0], ee.PERSON_DEFAULT[1]
+    chk.has(doc,
+            f"{word(len(dead)).capitalize()} are the **x deadband**: the rule turns when the person centre is "
+            f"outside {rule_left:.2f}-{rule_right:.2f}, the hand rubric only when it is outside the centre third "
+            f"({CENTRE_THIRD[0]:.2f}-{CENTRE_THIRD[1]:.2f}).",
+            "deadband rule thresholds")
+    chk.id_sets(doc, "deadband left/right ids",
+                rf"People at cx {min(pcx(i) for i in dead_left):.2f}-{rule_left:.2f} get rule `LEFT` where the "
+                rf"hand label says centred \((.*?)\); people at cx {min(pcx(i) for i in dead_right):.2f}-"
+                rf"{CENTRE_THIRD[1]:.2f} get rule `RIGHT` \((.*?)\)\.",
+                [dead_left, dead_right])
+
+    def is_height_cut(it):
+        pb = it.get("person_box")
+        if it["action_ok"] or pb is None or not it["hand"]["target"]:
+            return False
+        hf = (pb[3] - pb[1]) / H
+        return (it["raw_person_action"] == "HOVER" and it["hand"]["action"] == "BACKWARD"
+                and ee.PERSON_DEFAULT[2] < hf <= ee.PERSON_DEFAULT[3])
+
+    height_cuts = [it["id"] for it in g["items"] if is_height_cut(it)]
+    chk.eq(doc, "gold height-cut misses", height_cuts, ["ext_055"])
+    gold_non_dead = sorted(set(g["action_misses"]) - set(dead))
+    gold_hcut = [i for i in gold_non_dead if i in set(height_cuts)]
+    gold_annot = [i for i in gold_non_dead if i not in set(height_cuts)]
+    chk.has(doc, f"{word(len(gold_annot)).capitalize()} follow target/annotation problems:",
+            "gold annotation miss count")
+    chk.id_sets(doc, "gold annotation/height-cut ids",
+                rf"follow target/annotation problems: (.*?)\.\s+- {word(len(gold_hcut)).capitalize()} is the "
+                rf"height cut: `?(ext_\d+)",
+                [gold_annot, gold_hcut])
+
+    hosted_non_dead = sorted(set(h["action_misses"]) - set(dead))
+    hosted_fixed = sorted(set(g["action_misses"]) - set(h["action_misses"]))
+    chk.id_sets(doc, "hosted mismatch/fixed ids",
+                rf"Hosted `coco/40`, action mismatches \({len(h['action_misses'])}\):\*\* the same "
+                rf"{word(len(dead))} deadband frames, (.*?)\. The hosted boxes fixed the gold annotation "
+                rf"problems on (.*?) \(all now agree with the hand label\)\.",
+                [hosted_non_dead, hosted_fixed])
+    for arm, label in (("nano", "Local RF-DETR-Nano"), ("small", "Local RF-DETR-Small"),
+                       ("base", "Local RF-DETR-Base")):
+        f = F[arm]
+        non_dead = sorted(set(f["action_misses"]) - set(dead))
+        hcut = [i for i in non_dead if i in set(height_cuts)]
+        det = [i for i in non_dead if i not in set(height_cuts)]
+        fixed = sorted(set(g["action_misses"]) - set(f["action_misses"]))
+        agree = {it["id"] for it in f["items"] if it["action_ok"]}
+        if arm == "nano":
+            pattern = (rf"{label}, action mismatches \({len(f['action_misses'])}\):\*\* the same "
+                       rf"{word(len(dead))} deadband frames \((.*?)\), `(ext_\d+)` \(HOVER vs BACKWARD\), "
+                       rf"and {word(len(det))} detector-driven mismatches: (.*?)\. It agrees with the hand "
+                       rf"label on (.*?)\.")
+            chk.id_sets(doc, "nano deadband/height-cut/detector ids", pattern, [dead, hcut, det],
+                        groups=(0, 1, 2))
+            chk.id_sets(doc, "nano agrees ids", pattern, [fixed], groups=(3,))
+        else:
+            pattern = (rf"{label}, action mismatches \({len(f['action_misses'])}\):\*\* the same "
+                       rf"{word(len(dead))} deadband frames, `(ext_\d+)` \(HOVER vs BACKWARD\), and "
+                       rf"{word(len(det))} detector-driven mismatches: (.*?)\. It agrees with the hand "
+                       rf"label on (.*?)\.")
+            chk.id_sets(doc, f"{arm} height-cut/detector ids", pattern, [hcut, det], groups=(0, 1))
+            if arm == "small":
+                agree_expected = sorted((set(g["action_misses"]) | set(n["action_misses"]))
+                                        - set(f["action_misses"]))
+                chk.id_sets(doc, "small agrees ids", pattern, [agree_expected], groups=(2,))
+            else:
+                chk.ids_ok_in(doc, f"{arm} agrees ids", pattern, 3, agree, fixed)
+        chk.eq(doc, f"{arm} mismatches covered", sorted(set(dead) | set(hcut) | set(det)),
+               sorted(f["action_misses"]))
+    chk.eq(doc, "gold mismatches covered",
+           sorted(set(dead) | set(gold_hcut) | set(gold_annot)), sorted(g["action_misses"]))
+    chk.eq(doc, "hosted mismatches covered",
+           sorted(set(dead) | set(hosted_non_dead)), sorted(h["action_misses"]))
+    chk.eq(doc, "hosted height cut like gold",
+           [i for i in hosted_non_dead if i in set(height_cuts)], ["ext_055"])
 
     def pg_desc(f, kind):
         pg = f["pg"]
@@ -758,6 +898,22 @@ def check_external_test(chk, F, S):
            all(F[k]["pg"]["best_agreement"] < g["pg"]["best_agreement"] for k in ("nano", "small", "base")), True)
     chk.has(doc, f"No local variant reaches the {r3(g['pg']['best_agreement'])} best of gold and hosted.",
             "local person-grid best caveat")
+    pg_grid = g["pg"]["grid"]
+    pg_axes = (
+        "/".join(f"{v:.2f}" for v in sorted({x["x_left"] for x in pg_grid})),
+        "/".join(f"{v:.2f}" for v in sorted({x["x_right"] for x in pg_grid})),
+        "/".join(f"{v:.2f}" for v in sorted({x["far_h"] for x in pg_grid})),
+        "/".join(f"{v:.2f}" for v in sorted({x["close_h"] for x in pg_grid})),
+    )
+    chk.regex(doc, "person grid heading",
+              r"Person-threshold grid\*\* \((\d+) combos: left cut ([0-9./]+), right cut ([0-9./]+), "
+              r"far height ([0-9./]+), close height ([0-9./]+);",
+              (g["pg"]["combos"],) + pg_axes)
+    chk.eq(doc, "all arms share person grid axes",
+           all(f["pg"]["combos"] == g["pg"]["combos"]
+               and sorted({(x["x_left"], x["x_right"], x["far_h"], x["close_h"]) for x in f["pg"]["grid"]})
+               == sorted({(x["x_left"], x["x_right"], x["far_h"], x["close_h"]) for x in pg_grid})
+               for f in F.values()), True)
 
     # Section 4.4: target visible and miss lists.
     chk.has(doc,
@@ -896,6 +1052,25 @@ def check_dataset_readme(chk, F, S):
             f"(`rule_hit` {S['pools']['rule_hit']} / `rule_miss` {S['pools']['rule_miss']} / `no_chair` "
             f"{S['pools']['no_chair']})",
             "frame group and pool counts")
+    pg_def = g["pg"]["default"]
+    chk.has(doc,
+            f"bins (`({pg_def['x_left']:.2f}, {pg_def['x_right']:.2f})` x "
+            f"`({pg_def['far_h']:.2f}, {pg_def['close_h']:.2f})` bins from the COCO box).",
+            "dataset focus-person bins")
+    for grp in ("inside", "outside", "empty"):
+        rows = [r for r in S["rows"] if r["group"] == grp]
+        with_chairs = [r for r in rows if r["chairs"]]
+        without_chairs = len(rows) - len(with_chairs)
+        if grp == "inside":
+            chk.has(doc, f"{len(with_chairs)} frames have COCO chair boxes, {without_chairs} have none.",
+                    "dataset inside chair split")
+        elif grp == "outside":
+            chk.has(doc, f"{len(with_chairs)} frames have chair boxes, {without_chairs} have none.",
+                    "dataset outside chair split")
+        else:
+            chair_only = sum(1 for r in with_chairs if not r["persons"])
+            chk.has(doc, f"{chair_only} chair-only frames, {len(rows) - chair_only} frames with neither.",
+                    "dataset empty chair split")
     for arm in ("nano", "small", "base"):
         cells = chk.row(doc, f"`boxes_local_rfdetr_{arm}.json`", f"{arm} boxes file row")
         if not cells:
@@ -1221,6 +1396,17 @@ def check_root_readme(chk, F, S):
         return verdict(f)
 
     hosted_v = "marginal PASS" if h["passed"] else "FAIL"
+    addon_ids = sorted(r["id"] for r in S["rows"] if int(r["id"].split("_")[1]) > 40)
+    nmeta = n["meta"]
+    chk.has(doc, f"{S['n']} hand-labelled COCO val2017 frames", "README frame count")
+    chk.has(doc, f"{S['main_n']} main frames + {S['addon_n']} chair-miss add-on frames "
+                 f"(`{addon_ids[0]}`..`{addon_ids[-1]}`, COCO chair box does not meet the default chair rule)",
+            "README frame composition")
+    chk.eq(doc, "README add-on id range contiguous",
+           addon_ids == [f"ext_{k:03d}" for k in range(int(addon_ids[0].split("_")[1]),
+                                                         int(addon_ids[-1].split("_")[1]) + 1)], True)
+    chk.has(doc, f"{S['n']} frames, floor {nmeta['score_floor']:.2f}, `--threads {nmeta['threads']}`",
+            "README local frame count/floor/threads")
     chk.has(doc,
             f"rule + chair safety scores action {r3(g['action'])} (gold boxes, {v(g)}) / {r3(h['action'])} "
             f"(hosted `coco/40`, {hosted_v}) / {r3(n['action'])} (local RF-DETR-Nano, {v(n)}) / "
@@ -1387,6 +1573,20 @@ def check_guard_mode(chk, F, S):
             f"{ci_plain(ee.wilson(g['pools']['rule_miss']['hand_chair_true'], g['pools']['rule_miss']['n']))}).",
             "GUARD_MODE recall caveat")
     chk.has(doc, f"{S['main_n']} main + {S['addon_n']} chair-miss add-on", "GUARD_MODE composition")
+    gold_by_id = {it["id"]: it for it in g["items"]}
+    dead = deadband_ids(g)
+
+    def dcx(frame_id):
+        pb = gold_by_id[frame_id]["person_box"]
+        return (pb[0] + pb[2]) / 2.0 / W
+
+    left = [dcx(i) for i in dead if dcx(i) < 0.5]
+    right = [dcx(i) for i in dead if dcx(i) > 0.5]
+    chk.has(doc,
+            f"Most action misses are the {ee.PERSON_DEFAULT[0]:.2f}/{ee.PERSON_DEFAULT[1]:.2f} centre band: "
+            f"people at cx {min(left):.2f}-{ee.PERSON_DEFAULT[0]:.2f} or {min(right):.2f}-"
+            f"{CENTRE_THIRD[1]:.2f} get LEFT/RIGHT where the hand rubric (thirds) says centred.",
+            "GUARD_MODE cx deadband band")
 
 
 def check_deploy_readme(chk, F, S):
@@ -1406,10 +1606,10 @@ def check_deploy_readme(chk, F, S):
                                                                    for a in ("nano", "small", "base")), True)
 
 
-def check():
+def check(docs_override=None):
     """Run all doc-vs-JSON checks; return (number_of_checks, list_of_failure_strings)."""
     F, S = load_facts()
-    chk = DocChecker()
+    chk = DocChecker(docs_override=docs_override)
     check_external_test(chk, F, S)
     check_dataset_readme(chk, F, S)
     check_sim_readme(chk, F, S)
@@ -1419,7 +1619,30 @@ def check():
     return chk.finish()
 
 
+def tamper_selftest():
+    """Mutate doc text in memory and confirm the checker reports each drift."""
+    cases = (
+        ("docs/EXTERNAL_TEST.md", "0.7679", "0.7680", "headline action gold"),
+        ("dataset_external_eval/README.md", "43,775 bytes", "43,776 bytes", "nano file size"),
+        ("sim/README.md", "Nano 14.6 s total", "Nano 14.7 s total", "sim local timing"),
+    )
+    problems = []
+    for doc, old, new, tag in cases:
+        text = DOC_PATHS[doc].read_text(encoding="utf-8")
+        if old not in text:
+            problems.append(f"tamper case {doc}: base text {old!r} not found")
+            continue
+        _, failures = check(docs_override={doc: text.replace(old, new, 1)})
+        if not any(f" [{tag}]" in f for f in failures):
+            problems.append(f"tamper case {doc}: {old!r} -> {new!r} not caught with [{tag}]")
+    return problems
+
+
 def main() -> int:
+    missing = missing_inputs()
+    if missing:
+        print(f"DOC NUMBER CHECK: {len(missing)} input file(s) missing: {', '.join(missing[:5])}")
+        return 1
     checks, failures = check()
     if failures:
         print(f"DOC NUMBER CHECK: {len(failures)} of {checks} checks FAILED")
