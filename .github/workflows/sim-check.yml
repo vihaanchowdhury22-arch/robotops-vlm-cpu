@@ -6,6 +6,15 @@ on:
   push:
     paths:
       - "sim/**"
+      - "README.md"
+      - "docs/EXTERNAL_TEST.md"
+      - "docs/GUARD_MODE.md"
+      - "deploy/README.md"
+      - "dataset_external_eval/README.md"
+      - "dataset_external_eval/rows.jsonl"
+      - "dataset_external_eval/hand_labels.json"
+      - "dataset_external_eval/boxes_local_rfdetr_*.json"
+      - "results/rule_external_coco_*.json"
       - "deploy/robotops_vlm.py"
       - "deploy/roboflow_check.py"
       - "dataset_guard_eval/dataset_heldout.jsonl"
@@ -17,6 +26,15 @@ on:
   pull_request:
     paths:
       - "sim/**"
+      - "README.md"
+      - "docs/EXTERNAL_TEST.md"
+      - "docs/GUARD_MODE.md"
+      - "deploy/README.md"
+      - "dataset_external_eval/README.md"
+      - "dataset_external_eval/rows.jsonl"
+      - "dataset_external_eval/hand_labels.json"
+      - "dataset_external_eval/boxes_local_rfdetr_*.json"
+      - "results/rule_external_coco_*.json"
       - "deploy/robotops_vlm.py"
       - ".github/workflows/sim-check.yml"
   workflow_dispatch:
