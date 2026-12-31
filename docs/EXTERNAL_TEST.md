@@ -635,7 +635,7 @@ Data: `dataset_real_clips/` (README, `sources.json`, `rows.jsonl`, 60 frames,
   were final; labels were written before the hosted run and frozen after
   scoring. No second reviewer. Rubric is the same thirds/quarters rubric as
   section 3 (`target` 38/60 true, `chair` 15/60 true; actions BACKWARD 12,
-  FORWARD 10, HOVER 37, LEFT 1).
+  FORWARD 10, HOVER 37, LEFT 1, RIGHT 0).
 - **Detector:** hosted Roboflow Serverless Cloud API `coco/40` (RF-DETR Medium
   on COCO), score threshold 0.4, pick `zone_center`, chair rule `cx` 0.22-0.78,
   height >= 0.14, bottom >= 0.55. Free Tier before and after, $0; 60/60 frames
@@ -650,10 +650,10 @@ Data: `dataset_real_clips/` (README, `sources.json`, `rows.jsonl`, 60 frames,
 |---|---:|---:|---:|---:|---|
 | Hosted `coco/40` + rule + chair safety | 0.7333 (44/60), 95% CI 0.6099-0.8287 | 1.0000 (60/60), 95% CI 0.9398-1.0 | 0.8500 (51/60) | 1 | **FAIL** |
 
-- Bar: n >= 20, action >= 0.80, target >= 0.85, unsafe == 0. Action and
-  target fall in the same range as the 56-photo COCO test (0.733 vs 0.768-0.804
-  action; 1.000 vs 0.875-0.929 target), but the single unsafe frame fails the
-  bar even without the action gap.
+- Bar: n >= 20, action >= 0.80, target >= 0.85, unsafe == 0. Action is close
+  to the 56-photo COCO test range (0.733 vs 0.750-0.804 action; 1.000 vs
+  0.875-0.929 target). The single unsafe frame fails the bar even without the
+  action gap.
 - Raw person geometry before chair block: action 0.7500; no-chair-rule person
   action 0.7500 (0.6053 on the 38 hand-target frames). Chair rule flagged 22
   frames and changed FORWARD->HOVER on 8; unsafe FORWARD-with-chair: 8 without
@@ -679,9 +679,11 @@ Data: `dataset_real_clips/` (README, `sources.json`, `rows.jsonl`, 60 frames,
   0.22-0.78), and the left box has `cx` 0.09. So the miss is detector geometry
   (short boxes for chairs hidden behind a table) meeting the height and
   corridor cuts, not a missing chair class.
-- **False flags (8):** `clip_001` (corridor includes a chair at `cx` 0.76 that
-  the hand note calls right edge), `clip_008` (narrow chair sliver, width 0.05,
-  at `cx` 0.36), `clip_030` (red chair at `cx` 0.26, left edge in the hand
+- **False flags (8):** `clip_001` (corridor includes a chair at `cx` 0.76 on
+  the right behind the seated man; the hand note is about the close person
+  filling the centre, not a chair), `clip_008` (narrow chair sliver, width
+  0.05, at `cx` 0.36; hand note: chair only at right edge), `clip_030` (red
+  chair at `cx` 0.26, left edge in the hand
   note), `clip_033` (right-side chair at `cx` 0.74), `clip_037` and
   `clip_038` (far background office chair; height 0.28-0.32 and bottom
   0.55-0.57 just pass the cuts), `clip_047` (bottom-left foreground armchair,
@@ -741,10 +743,14 @@ Data: `dataset_real_clips/` (README, `sources.json`, `rows.jsonl`, 60 frames,
 
 ### 8.4 What this changes in the recommendation
 
-1. **The rule theory holds on real video frames where it failed least:**
-   target detection is 60/60 and the chair rule caught 14/15 close chairs and
-   blocked 7 of 8 dangerous forward moves. That is consistent with the 2D sim
-   and the 56-photo test: target + chair safety are usable; steering is the gap.
+1. **Mixed result: target detection and chair safety hold up, steering still
+   fails and is under-tested.** Target detection is 60/60 and the chair rule
+   caught 14/15 close chairs and blocked 7 of 8 dangerous forward moves. But
+   the set fails the bar on 1 unsafe frame (`clip_004`), and steering coverage
+   is thin: 1 LEFT and 0 RIGHT hand labels, so left/right turning is
+   practically untested. This is consistent with the 56-photo test: target and
+   chair safety look usable; steering needs more data and a fix to the person
+   pick.
 2. **The `zone_center` person pick is the wrong pick for real scenes with
    crowds.** On held-out CCTV frames it won because there was usually one
    person; on restaurant and corridor clips a distant person near the zone
@@ -761,9 +767,10 @@ Data: `dataset_real_clips/` (README, `sources.json`, `rows.jsonl`, 60 frames,
    error. Report both the raw rubric agreement (44/60 = 0.7333) and the
    safe-action agreement (49/60 = 0.8167), and keep unsafe as the hard gate.
    Under either reading this set fails on `clip_004`.
-5. **Still not done:** HS110D/drone footage, a second reviewer, more than one
-   detector arm, and enough clips to tune or validate thresholds. The next
-   useful step is recording 6+ short phone/HS110D clips with the section 6
-   protocol (now using the same extractor; local RF-DETR arms still need
-   torch/rfdetr installed) and asking a reviewer who has not seen the rule to
-   label a subset.
+5. **Still not done:** HS110D/drone footage, right-side people (0 RIGHT hand
+   labels here, 1 LEFT), a second reviewer, more than one detector arm, and
+   enough clips to tune or validate thresholds. The next useful step is
+   recording 6+ short phone/HS110D clips with the section 6 protocol (now
+   using the same extractor; local RF-DETR arms still need torch/rfdetr
+   installed), including people at left and right, and asking a reviewer who
+   has not seen the rule to label a subset.

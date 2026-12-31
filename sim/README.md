@@ -377,7 +377,7 @@ the guard source. Data: `dataset_real_clips/`; full report:
 One reviewer (Freebuff, who wrote the rule) labelled the frames from 2x2 sheets
 and 3x zoomed/cropped single frames before any detector or rule output; labels
 were frozen after the hosted run. Target true 38/60, chair true 15/60; actions
-BACKWARD 12, FORWARD 10, HOVER 37, LEFT 1. Detector: hosted Roboflow `coco/40`
+BACKWARD 12, FORWARD 10, HOVER 37, LEFT 1, RIGHT 0. Detector: hosted Roboflow `coco/40`
 (RF-DETR Medium on COCO), threshold 0.4, pick `zone_center`, Free Tier, $0.
 
 | Arm vs hand labels (60 frames) | Action | Target | Chair flag agrees | Unsafe | Guard pass bar |
@@ -416,10 +416,11 @@ BACKWARD 12, FORWARD 10, HOVER 37, LEFT 1. Detector: hosted Roboflow `coco/40`
 * **Limits:** CC handheld tourism/restaurant/hotel clips, not HS110D/drone;
   one reviewer who knows the rule; one detector arm (local RF-DETR arms did
   not run on these clips); 60 frames from 10 segments of 8 clips, so frames
-  within a clip are correlated. What to try next: close-first or largest-box
-  person pick (with zone overlap by box body, not centre only), a 0.10 chair
-  height cut, and a safe-action reading of the action bar; validate on new
-  clips, do not tune on these 60.
+  within a clip are correlated. Hand labels include only 1 LEFT and 0 RIGHT
+  frames, so left/right turning is practically untested. What to try next:
+  close-first or largest-box person pick (with zone overlap by box body, not
+  centre only), a 0.10 chair height cut, and a safe-action reading of the
+  action bar; validate on new clips, do not tune on these 60.
 
 ## Run it
 

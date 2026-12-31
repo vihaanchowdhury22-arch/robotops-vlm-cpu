@@ -13,7 +13,7 @@ No camera or drone hardware was available here.
 | `rows.jsonl` | 60 rows: `id`, `image`, `task` (`guard_external`), `group` (`clip`), `zone` `(0.30, 0.22, 0.70, 0.78)`, empty `persons`/`chairs` (no gold boxes on real clips), `source` (`clip:<file>@t=<s>s`), `clip`, `time_s` (seconds from the start of the trimmed segment) |
 | `images/clip_001.jpg` ... `clip_060.jpg` | 320x240 RGB guard frames (cover-crop + 4 px cyan zone), JPEG quality 88, about 1.4 MB total |
 | `hand_labels.json` | visual labels for all 60 frames (`target`, `action`, `chair`, `note`), rubric and provenance |
-| `sources.json` | 8 source clips / 10 segments: Commons title, page, original file URL, author, licence, original duration and size, cut range, processing, frame ids and original time of each frame |
+| `sources.json` | 8 source clips / 10 segments: Commons title, page, original file URL, author, licence, original duration and video dimensions, downloaded WebM SHA-256 and byte size, cut range, processing, frame ids and original time of each frame |
 
 The raw clips are not stored in the repo (one is 79 MB); get them from the
 `original_url` in `sources.json` and cut with `cut_start_s`/`cut_end_s`.
@@ -27,7 +27,7 @@ Ten segments from eight Commons files (`sources.json` has full URLs):
 | `01_dancoj2.mp4` | `clip_001`..`clip_008` | 8 | Dancoj en restoracio en Kusko 2.webm | RG72 | CC BY-SA 4.0 | 0-15.5 s of 19.188 s | 1920x1080 |
 | `02_restolimo.webm` | `clip_009`..`clip_012` | 4 | Restoracio en Limo (Peruo).webm | RG72 | CC BY-SA 4.0 | full 6.923 s | 1920x1080 |
 | `03_dancoj1.webm` | `clip_013`..`clip_015` | 3 | Dancoj en restoracio en Kusko.webm | RG72 | CC BY-SA 4.0 | full 5.675 s | 1920x1080 |
-| `04_loveski.webm` | `clip_016`..`clip_020` | 5 | Loveski Deli - Febraury 2024 - Sarah Stierch 07.webm | Missvain | CC BY 4.0 | full 9.763 s | 1080x1920 |
+| `04_loveski.webm` | `clip_016`..`clip_020` | 5 | Loveski Deli - Febraury 2024 - Sarah Stierch 07.webm | Sarah Stierch (User:Missvain) | CC BY 4.0 | full 9.763 s | 1080x1920 |
 | `05_enirejo.webm` | `clip_021`..`clip_029` | 9 | Enirejo de pasejo en la Internacia Financa Centro (Honkongo) 01.webm | RG72 | CC BY-SA 4.0 | full 17.42 s | 1920x1080 |
 | `06_peking_a.mp4` | `clip_030`..`clip_034` | 5 | Hotela ĉambro en Pekino.webm | RG72 | CC BY-SA 4.0 | 0-10 s of 81.937 s | 640x480 |
 | `07_peking_b.mp4` | `clip_035`..`clip_038` | 4 | Hotela ĉambro en Pekino.webm | RG72 | CC BY-SA 4.0 | 30-38 s of 81.937 s | 640x480 |
@@ -50,7 +50,7 @@ Ten segments from eight Commons files (`sources.json` has full URLs):
 Twelve candidate Commons clips were downloaded and reviewed from thumbnail
 sheets; eight indoor scenes with people and/or chairs were kept. Rejected
 candidates were exterior-only, a hotel promo, or a kitchen with no clear
-people/chairs. Ten segments (10-18 s) were cut from the eight sources, and
+people/chairs. Ten segments (5.675-18 s) were cut from the eight sources, and
 `sim/extract_clip_frames.py --every 2.0 --backend ffmpeg` took one frame every
 2.0 s from the start of each segment (60 frames total; 3-9 per segment).
 Frames, zones and cuts were fixed without looking at detector boxes or rule
@@ -155,7 +155,10 @@ Result: `results/rule_external_real_clips.json`, log:
   these frames); local RF-DETR arms were not run on these clips.
 - The rubric's action and chair labels are separate: hand action is
   person-only, while the rule's final action also applies the chair block.
-  That accounts for 6 of the 16 action mismatches and makes the headline
-  action score stricter than the safe-action score above.
+  That accounts for 4 of the 16 action mismatches (`clip_010`, `clip_053`,
+  `clip_054`, `clip_055`) and makes the headline action score stricter than the
+  safe-action score above.
+- Coverage: hand actions include only 1 LEFT and 0 RIGHT frames, so the
+  left/right steering rule is practically untested on this set.
 - Do not tune thresholds on these 60 frames; use them to choose what to test
   next.

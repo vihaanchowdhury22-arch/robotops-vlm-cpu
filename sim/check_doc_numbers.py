@@ -1651,9 +1651,21 @@ def check_real_clips(chk):
     chk.eq(ds, "real source fields", all(all(x.get(k) for k in ("source_title", "source_page", "original_url",
            "author", "license", "license_url")) for x in segs), True)
     chk.eq(ds, "real source licences", (lic["CC BY-SA 4.0"], lic["CC BY 4.0"], lic["CC BY 3.0"]), (6, 1, 3))
+    by_clip = {}
+    for r in rows:
+        by_clip.setdefault(r["clip"], []).append(r)
+    chk.eq(ds, "real source times match rows", all(
+        x["sample_times_s"] == [r["time_s"] for r in by_clip[x["clip"]]]
+        and x["original_time_of_frame"] == [round(x["cut_start_s"] + r["time_s"], 2) for r in by_clip[x["clip"]]]
+        for x in segs), True)
+    chk.eq(ds, "real source urls and hashes complete", all(
+        "utm" not in x["original_url"] and len(x.get("original_sha256", "")) == 64
+        and x.get("original_bytes", 0) > 0 for x in segs), True)
+    lens = [x["cut_end_s"] - x["cut_start_s"] for x in segs]
 
     hc = s["hand_composition"]
     act = Counter(v["action"] for v in labels.values())
+    act_r = act.get("RIGHT", 0)
     target_l = sum(1 for v in labels.values() if v["target"])
     chair_l = sum(1 for v in labels.values() if v["chair"])
     chk.eq(ds, "real hand counts vs result",
@@ -1755,6 +1767,12 @@ def check_real_clips(chk):
     # dataset_real_clips/README.md
     chk.has(ds, "# dataset_real_clips - 60 hand-labelled frames from CC handheld clips", "real dataset title")
     chk.has(ds, "Ten segments from eight Commons files (`sources.json` has full URLs)", "real source sentence")
+    chk.has(ds, f"Ten segments ({min(lens):g}-{max(lens):g} s)", "real segment duration range")
+    chk.has(ds, "downloaded WebM SHA-256 and byte size", "real source hash mention")
+    chk.has(ds, "Sarah Stierch (User:Missvain)", "real loveski author")
+    chk.has(ds, f"That accounts for {len(blocked_safe)} of the {len(mism)} action mismatches", "real mismatch cause count")
+    chk.has(ds, f"Coverage: hand actions include only {act['LEFT']} LEFT and {act_r} RIGHT frames, so the "
+                 f"left/right steering rule is practically untested on this set.", "real steering coverage")
     chk.has(ds, f"`target_visible=true` {target_l}/{n}, `chair_ahead=true` {chair_l}/{n}; actions BACKWARD "
                  f"{act['BACKWARD']}, FORWARD {act['FORWARD']}, HOVER {act['HOVER']}, LEFT {act['LEFT']}", "real label counts")
     chk.has(ds, f"| Hosted `coco/40` + rule + chair safety | {a_cell} | {t_cell} | {c_cell} | {unsafe} | FAIL |",
@@ -1783,6 +1801,14 @@ def check_real_clips(chk):
                 f"{cc['precision']:.4f}, balanced accuracy {cc['balanced_accuracy']:.4f}.", "real chair stats")
     chk.has(ex, raw_phrase, "real raw/chair-rule counts")
     chk.has(ex, "**Unsafe `clip_004` (FN):**", "real unsafe frame")
+    arm_actions = [json.loads(p.read_text(encoding="utf-8"))["summary"]["action_accuracy"] for p in ARM_RESULTS.values()]
+    arm_targets = [json.loads(p.read_text(encoding="utf-8"))["summary"]["target_accuracy"] for p in ARM_RESULTS.values()]
+    chk.has(ex, f"0.733 vs {min(arm_actions):.3f}-{max(arm_actions):.3f} action; 1.000 vs "
+                f"{min(arm_targets):.3f}-{max(arm_targets):.3f} target", "real vs COCO ranges")
+    chk.has(ex, "`clip_001` (corridor includes a chair at `cx` 0.76 on the right behind the seated man; "
+                "the hand note is about the close person filling the centre, not a chair)", "real clip_001 FP reason")
+    chk.has(ex, f"{act['LEFT']} LEFT and {act_r} RIGHT hand labels, so left/right turning is practically "
+                f"untested", "real steering coverage")
     fp_bullet = chk.bullet(ex, "- **False flags (8):**")
     for fid in fps:
         chk.has_in(ex, fp_bullet, f"`{fid}`", f"real FP {fid}")
@@ -1814,6 +1840,8 @@ def check_real_clips(chk):
             "real chair grid")
     chk.has(sim, f"best {bc['action_agreement']:.4f} in-sample at x {bc['x_left']:.2f}/{bc['x_right']:.2f}, "
                  f"far {bc['far_h']:.2f}, close {bc['close_h']:.2f}.", "real person grid")
+    chk.has(sim, f"Hand labels include only {act['LEFT']} LEFT and {act_r} RIGHT frames, so left/right turning "
+                 f"is practically untested.", "real steering coverage")
 
     # README.md
     chk.has(root, f"Hosted `coco/40` + rule + chair safety: action **{s['action_accuracy']:.4f}** ({action_k}/{n}, "
@@ -1828,6 +1856,8 @@ def check_real_clips(chk):
             "real mismatch breakdown")
     chk.has(root, "10 segments from 8 CC Wikimedia Commons handheld clips, 60 hand-labelled frames",
             "real dataset sentence")
+    chk.has(root, f"Hand labels include {act['LEFT']} LEFT and {act_r} RIGHT frame, so left/right steering is "
+                  f"practically untested.", "real steering coverage")
     chk.has(root, "`rule_external_real_clips.json`", "real result file in layout")
     chk.has(root, "`rule_external_real_clips.txt`", "real log file in layout")
 
